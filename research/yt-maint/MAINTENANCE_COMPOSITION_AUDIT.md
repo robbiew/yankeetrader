@@ -147,6 +147,12 @@ using retained rules/captures; do not repeat these phases/chains/CLI profiles.
 The [day309/310 survivor/gateway port phase](GO_SURVIVOR_PORTS.md) is now
 implemented using existing captures and Python rules:60 modeled phases,360
 qualified native block comparisons and port-only Go two-day continuation.
-Earlier admissions remain strict. The next unresolved dependency is gateway
-planet economy, then home/cache/mobile continuation; the original numbered gap
-list above is historical where subsequent implementation notes supersede it.
+Earlier admissions remain strict. Gateway planet economy now consumes Go port output
+for all 36 modeled phases. The neutral cache produces from its prior rates
+before the minimum rate applies. Recheck with
+`python3 scripts/test_export_gateway_planet_fixture.py` and
+`go test ./internal/qbmaint -run TestGatewayPlanet`. The exporter checks the
+existing 216 six-file comparisons and 1,962 child RNG witnesses. Only hashes,
+clocks, modeled states and comparison rows are added to the planet fixture.
+The next dependency is home/cache/mobile continuation from the resulting
+world and state. Full four- and five-day Go chains remain open.

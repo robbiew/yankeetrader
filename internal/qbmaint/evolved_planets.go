@@ -182,7 +182,9 @@ func replayQualifiedPlanetEconomy(before []byte, in EvolvedPlanetInputs, context
 			if read(r, 57+4*j) > f(10*rate) {
 				rate = f(read(r, 57+4*j) / 10)
 			}
-			put(r, o, f(rate+f(f(rate*elapsed)*f(.01))))
+			// The zero-rate gateway produces from the old rates before the
+			// minimum applies. Earlier profiles already require rates >= 1.
+			put(r, o, math.Max(1, f(rate+f(f(rate*elapsed)*f(.01)))))
 		}
 		production := f(f(read(r, 45)+read(r, 49)) + read(r, 53))
 		row := PlanetEconomyRow{Record: r, Day: c.Day, Elapsed: portSingleBytes(float32(elapsed)), Ground: int(read(r, 77))}
