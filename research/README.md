@@ -235,3 +235,7 @@ Next compose the downstream tail/final metadata and complete occupied Go outputs
 - [Evolved occupied-combat recipe/CLI v4](yt-maint/REPLAY_CLI.md#evolved-occupied-combat-three-day-profile-v4):
   12 clock-only recipes, compiled 36 six-file results, strict original/layout
   admission and existing atomic publication; sysop research usage updated.
+
+- [Bounded Go survivor/gateway port economy](yt-maint/GO_SURVIVOR_PORTS.md):
+  retained day309/310 port phases, portable fixtures and independent existing
+  Python/native qualification; complete later Go world chains remain separate.
