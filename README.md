@@ -3111,5 +3111,19 @@ comparisons /2160 files and separate survivor/gateway RNG witness audits; this
 is not a complete five-day Go world chain or new native acquisition.
 [Scope and verification](research/yt-maint/GO_SURVIVOR_PORTS.md). Gameplay, live
 maintenance, research CLI v1–v4, save35 and release packages are unchanged.
-Next is bounded gateway planet economy and home/mobile continuation, followed
-by missing outcomes, lottery/reports and complete Go stock/gateway chains.
+
+## Gateway planet economy on days 309 and 310
+
+The research API `ReplayGatewayPlanets` now processes the three home planets
+and the neutral Gateway Cache in sector 3000. The cache starts with zero rates
+on day 309. Production runs before the minimum rate of one takes effect, so the
+cache gains no fighters that day. On day 310 it adds three to the remaining
+stock, giving 3 or 40 in the retained cases. Each planet consumes three event
+draws. Unsupported layouts and selected event damage fail with no partial world.
+
+Tests feed the Go gateway port block into all 36 modeled planet phases and
+compare full world hashes, raw rates, clocks, ground and RNG progression.
+The [existing gateway replay](research/yt-maint/GATEWAY_HAZARD_REPLAY.md)
+separately checks the full Python chains against 216 six-file DOS comparisons
+and 1,962 RNG witnesses. Live maintenance, save format 35 and CLI profiles
+v1–v4 are unchanged. Gateway home and mobile routing follow this phase.

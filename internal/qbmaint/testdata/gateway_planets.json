@@ -1,0 +1,3478 @@
+{
+  "format": "qb-gateway-planet-v1",
+  "sources": {
+    "scripts/export_gateway_planet_fixture.py": "c03ebed4404e79c15795bb9221c801933550126c016458563d467afbb223c6ab",
+    "scripts/replay_maintenance_gateway_planets.py": "95b838342346adbb8723c854bd5eb27197d5915b825e434d7da6307028ae90fd",
+    "scripts/replay_maintenance_gateway_records.py": "704f6c5910499e21e37d6e63aa5c4c4e0ec4ea7a53ecc98eafea35ea78ebbb9d",
+    "scripts/replay_maintenance_gateway_ports.py": "38a84559ad357726d9a7eb225763300fe23ebcfb371b18e58fbb27b69060f67e",
+    "scripts/replay_maintenance_gateway_npcs.py": "774f1cb1e6551db6f837eacac2c853e95bf48d5b0fac47ed898a1d218c00be97",
+    "scripts/replay_maintenance_gateway_aux.py": "852e7125a24be136d31c5f9a7a9655539a5849c3fbb2814f1a40a0f920e4c980",
+    "scripts/replay_maintenance_evolved_combat_records.py": "f01527ce15bc036fed8a2422c2cda8b94f17b0634ab9905df7b155cc2924edf4",
+    "scripts/replay_maintenance_gateway_mercenary.py": "b8d35e358e1a4c1008ef67ee429371046ac34fff85244439698a60f111a04ea5",
+    "scripts/replay_maintenance_collision_npcs.py": "ba4ab7267755c3941d90f5f6fe7c10b64b50f32b80b829da01858457f1bd185c",
+    "scripts/replay_maintenance_collision_records.py": "0ad8ca3d0625680e05a6523bfbb45473a2917e57822696925119c9fcf2bd4e1d",
+    "scripts/verify_maintenance_gateway_hazards.py": "5ea880b572259beb2cb3591d10208031215769bdbc24d35a7e8c348f9d1c4c95",
+    "research/yt-maint/gateway-hazard-controls/pins.json": "fff8758c16f18302ceda4115c1960f4bc859a3bd5333a29df1b5da3b70aa8e90",
+    "archive/dos-original/YTMAINT.EXE": "8fdb4d0a13a8a1f5dae9d41c22cfe5f55fb58f2de58a62fe163165a774ec26a6"
+  },
+  "cases": [
+    {
+      "before_sha256": "cdd607bbd4a50dccac6c8021c47d8f177a48cb89f5b173d8c94d6ac8a46e3030",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "30a635310acb2db45f1eead2e5de4a8ce3503a526f3dca5db3e5e6226f25deb3",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/empty/child-1/observed-a"
+    },
+    {
+      "before_sha256": "954dff12259e4ce86f90fe97ffa3b4660608fee13505b1ed5808ff98a336115d",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "eeadd583eaf9ed928ea83bcc538f38d9877dec0a4f05d27da88d0067e0536928",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/empty/child-2/observed-a"
+    },
+    {
+      "before_sha256": "cdd607bbd4a50dccac6c8021c47d8f177a48cb89f5b173d8c94d6ac8a46e3030",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "30a635310acb2db45f1eead2e5de4a8ce3503a526f3dca5db3e5e6226f25deb3",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/empty/child-1/observed-b"
+    },
+    {
+      "before_sha256": "954dff12259e4ce86f90fe97ffa3b4660608fee13505b1ed5808ff98a336115d",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "eeadd583eaf9ed928ea83bcc538f38d9877dec0a4f05d27da88d0067e0536928",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/empty/child-2/observed-b"
+    },
+    {
+      "before_sha256": "cdd607bbd4a50dccac6c8021c47d8f177a48cb89f5b173d8c94d6ac8a46e3030",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "30a635310acb2db45f1eead2e5de4a8ce3503a526f3dca5db3e5e6226f25deb3",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/empty/child-1/observed-c"
+    },
+    {
+      "before_sha256": "954dff12259e4ce86f90fe97ffa3b4660608fee13505b1ed5808ff98a336115d",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "eeadd583eaf9ed928ea83bcc538f38d9877dec0a4f05d27da88d0067e0536928",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/empty/child-2/observed-c"
+    },
+    {
+      "before_sha256": "4beca9cfa3e14ee419fa6d94ce6d27a91e668ccf3ea8fe74be33f3096e347853",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "234ea4e3563abd59e8a6cc78d5fcd04187a9df504cf6a3917604301e354216b3",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/pickup/child-1/observed-a"
+    },
+    {
+      "before_sha256": "295e0c60e4db4e481ced64fcae18200d093984da8e1b18811bf6f123e4b9b6b9",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "a88a119fee93b938751d39f5ed0f6c6fa7448335f7524fae513f9e8ac01972c7",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/pickup/child-2/observed-a"
+    },
+    {
+      "before_sha256": "4beca9cfa3e14ee419fa6d94ce6d27a91e668ccf3ea8fe74be33f3096e347853",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "234ea4e3563abd59e8a6cc78d5fcd04187a9df504cf6a3917604301e354216b3",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/pickup/child-1/observed-b"
+    },
+    {
+      "before_sha256": "295e0c60e4db4e481ced64fcae18200d093984da8e1b18811bf6f123e4b9b6b9",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "a88a119fee93b938751d39f5ed0f6c6fa7448335f7524fae513f9e8ac01972c7",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/pickup/child-2/observed-b"
+    },
+    {
+      "before_sha256": "4beca9cfa3e14ee419fa6d94ce6d27a91e668ccf3ea8fe74be33f3096e347853",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "234ea4e3563abd59e8a6cc78d5fcd04187a9df504cf6a3917604301e354216b3",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/pickup/child-1/observed-c"
+    },
+    {
+      "before_sha256": "295e0c60e4db4e481ced64fcae18200d093984da8e1b18811bf6f123e4b9b6b9",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "a88a119fee93b938751d39f5ed0f6c6fa7448335f7524fae513f9e8ac01972c7",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/pickup/child-2/observed-c"
+    },
+    {
+      "before_sha256": "7a01e585cf5be99ff271f858490e50934a88e24e77bc290b3c1a62180c1ad932",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "373721dc27aec7032355db4b8813cd8e9277c2fd9ae5394be8757ade6aa464ef",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/mine-pickup/child-1/observed-a"
+    },
+    {
+      "before_sha256": "2be9f7ca00f541dbef39d4f87fccf644a8488d3a2f8a8a7201d289d95805c2fd",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "765efc13ea474c53fc0c51b8b9ea36d28ef9a80c44db9a608f8ca9ce07227110",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/mine-pickup/child-2/observed-a"
+    },
+    {
+      "before_sha256": "7a01e585cf5be99ff271f858490e50934a88e24e77bc290b3c1a62180c1ad932",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "373721dc27aec7032355db4b8813cd8e9277c2fd9ae5394be8757ade6aa464ef",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/mine-pickup/child-1/observed-b"
+    },
+    {
+      "before_sha256": "2be9f7ca00f541dbef39d4f87fccf644a8488d3a2f8a8a7201d289d95805c2fd",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "765efc13ea474c53fc0c51b8b9ea36d28ef9a80c44db9a608f8ca9ce07227110",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/mine-pickup/child-2/observed-b"
+    },
+    {
+      "before_sha256": "7a01e585cf5be99ff271f858490e50934a88e24e77bc290b3c1a62180c1ad932",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "373721dc27aec7032355db4b8813cd8e9277c2fd9ae5394be8757ade6aa464ef",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/mine-pickup/child-1/observed-c"
+    },
+    {
+      "before_sha256": "2be9f7ca00f541dbef39d4f87fccf644a8488d3a2f8a8a7201d289d95805c2fd",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "765efc13ea474c53fc0c51b8b9ea36d28ef9a80c44db9a608f8ca9ce07227110",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/mine-pickup/child-2/observed-c"
+    },
+    {
+      "before_sha256": "0b54935157c52e074c46dea6e38309e44c888a9a2e9f576c5d332f80eedc8c86",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "9b15f94991bdea6a8f30547b9c4672738f49df8d6826487da4e36b7fb69ac493",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/guarded-pickup/child-1/observed-a"
+    },
+    {
+      "before_sha256": "a343f794011949bc8de8710584e5fef17848f75fb37c84eab9cdb736aacbce58",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "9179680414cc4e620ded78d8ca716b3726e7df72e2e36dc5f7bf7136bb62fc52",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/guarded-pickup/child-2/observed-a"
+    },
+    {
+      "before_sha256": "0b54935157c52e074c46dea6e38309e44c888a9a2e9f576c5d332f80eedc8c86",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "9b15f94991bdea6a8f30547b9c4672738f49df8d6826487da4e36b7fb69ac493",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/guarded-pickup/child-1/observed-b"
+    },
+    {
+      "before_sha256": "a343f794011949bc8de8710584e5fef17848f75fb37c84eab9cdb736aacbce58",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "9179680414cc4e620ded78d8ca716b3726e7df72e2e36dc5f7bf7136bb62fc52",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/guarded-pickup/child-2/observed-b"
+    },
+    {
+      "before_sha256": "0b54935157c52e074c46dea6e38309e44c888a9a2e9f576c5d332f80eedc8c86",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "9b15f94991bdea6a8f30547b9c4672738f49df8d6826487da4e36b7fb69ac493",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/guarded-pickup/child-1/observed-c"
+    },
+    {
+      "before_sha256": "a343f794011949bc8de8710584e5fef17848f75fb37c84eab9cdb736aacbce58",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "9179680414cc4e620ded78d8ca716b3726e7df72e2e36dc5f7bf7136bb62fc52",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/guarded-pickup/child-2/observed-c"
+    },
+    {
+      "before_sha256": "91235da0282246161e0f3c0ce55acb17e0413935e4b5918ad791e7c3ffe539f2",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "14d8546be8de63cf5b4c57a3d53314a4fd3a639e2903206d1842e7c3c71a8f54",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/mine-guarded/child-1/observed-a"
+    },
+    {
+      "before_sha256": "cc837e0269536e54ced7fca3524b7c8e03c2e64f3c0cd065d7cab12d5a07db07",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "0da031b6f5b1b28868662837698da32c617cabd73339931da80653726790070e",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/mine-guarded/child-2/observed-a"
+    },
+    {
+      "before_sha256": "91235da0282246161e0f3c0ce55acb17e0413935e4b5918ad791e7c3ffe539f2",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "14d8546be8de63cf5b4c57a3d53314a4fd3a639e2903206d1842e7c3c71a8f54",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/mine-guarded/child-1/observed-b"
+    },
+    {
+      "before_sha256": "cc837e0269536e54ced7fca3524b7c8e03c2e64f3c0cd065d7cab12d5a07db07",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "0da031b6f5b1b28868662837698da32c617cabd73339931da80653726790070e",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/mine-guarded/child-2/observed-b"
+    },
+    {
+      "before_sha256": "91235da0282246161e0f3c0ce55acb17e0413935e4b5918ad791e7c3ffe539f2",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "14d8546be8de63cf5b4c57a3d53314a4fd3a639e2903206d1842e7c3c71a8f54",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/mine-guarded/child-1/observed-c"
+    },
+    {
+      "before_sha256": "cc837e0269536e54ced7fca3524b7c8e03c2e64f3c0cd065d7cab12d5a07db07",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "0da031b6f5b1b28868662837698da32c617cabd73339931da80653726790070e",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/mine-guarded/child-2/observed-c"
+    },
+    {
+      "before_sha256": "193bb64b81055af52c32aaba2742993163f53a91547fcfd0680e8b16ac333b7c",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "5a06d5a901c9dcc11ef4b846bcb063ac2bc52198f92c5232dfb008b0e670d13d",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/fatal-before-pickup/child-1/observed-a"
+    },
+    {
+      "before_sha256": "2d043bfb867f724bb06db153bf5a05c385112b41dd33c70394f5c3b1eeaf6f35",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "828d2718d864513179848e1295cadc1ee5e9794c8f27a5e9c48339b47c8d68e9",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/fatal-before-pickup/child-2/observed-a"
+    },
+    {
+      "before_sha256": "193bb64b81055af52c32aaba2742993163f53a91547fcfd0680e8b16ac333b7c",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "5a06d5a901c9dcc11ef4b846bcb063ac2bc52198f92c5232dfb008b0e670d13d",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/fatal-before-pickup/child-1/observed-b"
+    },
+    {
+      "before_sha256": "2d043bfb867f724bb06db153bf5a05c385112b41dd33c70394f5c3b1eeaf6f35",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "828d2718d864513179848e1295cadc1ee5e9794c8f27a5e9c48339b47c8d68e9",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/fatal-before-pickup/child-2/observed-b"
+    },
+    {
+      "before_sha256": "193bb64b81055af52c32aaba2742993163f53a91547fcfd0680e8b16ac333b7c",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "5a06d5a901c9dcc11ef4b846bcb063ac2bc52198f92c5232dfb008b0e670d13d",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 310,
+          "cargo_rates": [
+            "0403428d",
+            "2170418d",
+            "2b3f418d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 309,
+          "elapsed": "05000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 505000,
+          "cargo_rates": [
+            "00000081",
+            "00000081",
+            "00000081"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 199374,
+          "cargo_rates": [
+            "a2407891",
+            "98aa7491",
+            "95787391"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 309,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 570,
+          "cargo_rates": [
+            "0d3b4991",
+            "0d3b4991",
+            "0d3b4991"
+          ]
+        }
+      ],
+      "name": "gateway/fatal-before-pickup/child-1/observed-c"
+    },
+    {
+      "before_sha256": "2d043bfb867f724bb06db153bf5a05c385112b41dd33c70394f5c3b1eeaf6f35",
+      "initial_state": 51205,
+      "clocks": [
+        {
+          "record": 4052,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "timer_minutes": "0e745a76"
+        }
+      ],
+      "expected_sha256": "828d2718d864513179848e1295cadc1ee5e9794c8f27a5e9c48339b47c8d68e9",
+      "final_state": 12943809,
+      "draws": 12,
+      "rows": [
+        {
+          "record": 4052,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "6835117f",
+            "4e3d697f",
+            "ce1e5680"
+          ],
+          "ground": 333,
+          "cargo_rates": [
+            "0db2558d",
+            "fe04558d",
+            "51cb548d"
+          ]
+        },
+        {
+          "record": 4054,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "64e9437e",
+            "c09d127d",
+            "3607117f"
+          ],
+          "ground": 510050,
+          "cargo_rates": [
+            "ae470181",
+            "ae470181",
+            "ae470181"
+          ]
+        },
+        {
+          "record": 4150,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "40fe677b",
+            "ed265780",
+            "fc1d3380"
+          ],
+          "ground": 204159,
+          "cargo_rates": [
+            "8ef00892",
+            "c4d30692",
+            "7f1f0692"
+          ]
+        },
+        {
+          "record": 4151,
+          "day": 310,
+          "elapsed": "00000081",
+          "event_draws": [
+            "cf346c80",
+            "56fc4980",
+            "c1814580"
+          ],
+          "ground": 692,
+          "cargo_rates": [
+            "343e4b91",
+            "343e4b91",
+            "343e4b91"
+          ]
+        }
+      ],
+      "name": "gateway/fatal-before-pickup/child-2/observed-c"
+    }
+  ],
+  "native_six_file_comparisons": 216,
+  "native_rng_witnesses": 1962
+}

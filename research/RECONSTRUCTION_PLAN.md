@@ -7,7 +7,7 @@ Build a modern Go BBS door using godoors, grounded in the supplied original 3.6 
 ## Current implementation and next work — checked 2026-12-15
 
 This section is the current planning baseline, checked against merged `main`
-through `7852b622` after #191, plus the day309/310 port milestone, including the later composition/stock phases audited below
+through `f2bc91cc` after #192, plus the gateway planet milestone, including the later composition/stock phases audited below
 (earlier recovery includes bounded maintenance replay PRs #151–155 and #158–163 and merged numeric PRs #117–138 and #140–150 and merged maintenance PRs #88, #90–94 and #97–116, cursor fix #95 and smoke evidence #96), including PRs [#73](https://github.com/robbiew/yankeetrader/pull/73)
 (port rules/pricing), [#74](https://github.com/robbiew/yankeetrader/pull/74)
 (warp rules), [#75](https://github.com/robbiew/yankeetrader/pull/75)
@@ -434,10 +434,15 @@ Existing captures/Python full-chain qualification provide360 complete native
 block comparisons; Go port-only handoffs and corruption/provenance tests are
 separate from full-world composition. No native observation hashes changed.
 
-**Next: bounded gateway planet economy, then home/cache/mobile continuation.**
-Reuse the existing gateway Python writers/captures and calculated parent outputs.
-Admit slot3, zero starting rates and actual evolved stocks explicitly; preserve
-earlier phase guards. Then add missing gateway outcomes, post-Mercenary lottery
+Gateway planet economy now follows Go port replay across all 36 retained
+day 309/310 cases. The new phase handles slot 3, clamps zero rates after
+production and computes 3 or 40 fighters on the second day. Tests compare 144
+planet updates and 432 event draws against the Python model. The existing
+gateway evidence independently qualifies the full Python chains.
+
+**Next is gateway home, cache and mobile continuation.** Begin with the Go
+planet output and calculated RNG state. Reuse the retained Python routing and
+helper clocks through the Mercenary boundary. Then add missing gateway outcomes, post-Mercenary lottery
 and reports before composing four/five-day stock/gateway chains and their CLI.
 Do not repeat completed three-day chains, CLI profiles, ports or numeric recovery.
 Encounter/interception actions, complete maintenance and production integration
