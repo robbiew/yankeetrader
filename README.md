@@ -3126,4 +3126,19 @@ compare full world hashes, raw rates, clocks, ground and RNG progression.
 The [existing gateway replay](research/yt-maint/GATEWAY_HAZARD_REPLAY.md)
 separately checks the full Python chains against 216 six-file DOS comparisons
 and 1,962 RNG witnesses. Live maintenance, save format 35 and CLI profiles
-v1–v4 are unchanged. Gateway home and mobile routing follow this phase.
+v1–v4 are unchanged.
+
+## Gateway homes and mobile groups on days 309 and 310
+
+`ReplayGatewayHomeMobile` takes the Go planet world, its final RNG state and
+the phase’s helper clocks. It relocates the Wanderer, reinforces Xannoron and
+counts each physical group sector once. The 37 fighters guarding sector 3000
+in two scenarios stay there for Mercenary movement. Mobile groups can lose
+their entire force at the Wanderer or Mercenary Base. Unsupported encounters
+return no world or partial results.
+
+Tests compare 36 modeled worlds, 684 routes and 324 fatal assaults with
+the existing Python replay. All 12 guarded phases also feed directly into
+`ReplayGatewayVictoryMercenary`. The other four Mercenary scenarios, lottery
+and reports still need integration. This research API leaves playable
+maintenance, saves and CLI profiles unchanged.

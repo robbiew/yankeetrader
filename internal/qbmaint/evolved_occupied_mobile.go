@@ -18,8 +18,23 @@ type EvolvedOccupiedMobileStats struct {
 // integrated; entered mines/foreign defenses and other assaults fail atomically.
 // It ends before the Mercenary/lottery tail and accepts no captured endpoints.
 func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]byte, EvolvedOccupiedMobileStats, error) {
+	return replayOccupiedHomeMobile(before, in, false)
+}
+
+// ReplayGatewayHomeMobile continues the day 309/310 gateway planet output up
+// to Mercenary movement. A physical guard at the cache is outside the group
+// pointers. Only fatal, unscreened Wanderer and Base assaults are modeled.
+func ReplayGatewayHomeMobile(before []byte, in ContinuationInputs) ([]byte, EvolvedOccupiedMobileStats, error) {
+	return replayOccupiedHomeMobile(before, in, true)
+}
+
+func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool) ([]byte, EvolvedOccupiedMobileStats, error) {
+	context, firstDay, ordinarySlot := "evolved occupied mobile", 307, 2
+	if gateway {
+		context, firstDay, ordinarySlot = "gateway mobile", 309, 3
+	}
 	fail := func(s string) ([]byte, EvolvedOccupiedMobileStats, error) {
-		return nil, EvolvedOccupiedMobileStats{}, fmt.Errorf("evolved occupied mobile: %s", s)
+		return nil, EvolvedOccupiedMobileStats{}, fmt.Errorf("%s: %s", context, s)
 	}
 	if len(before) != WorldRecords*RecordSize || in.State > 0xffffff || len(in.Helpers) < 1 || len(in.Helpers) > 256 {
 		return fail("world/state/clock extent")
@@ -42,7 +57,7 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 		}
 	}
 	day := get(1, 81) + 1
-	if day != 307 && day != 308 {
+	if day != firstDay && day != firstDay+1 {
 		return fail("post-economy existing-home day")
 	}
 	for r := 2; r <= 51; r++ {
@@ -58,8 +73,14 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 	if number(72, 105) != 0 {
 		return fail("pending revenge")
 	}
-	names := map[int]string{4052: "The Wanderer", 4053: "Route Haven", 4150: "Mercenary Base", 4151: "Xannoron"}
-	owners := map[int]int{4052: 0, 4053: 0, 4150: -2, 4151: -1}
+	names := map[int]string{4052: "The Wanderer", 4150: "Mercenary Base", 4151: "Xannoron"}
+	owners := map[int]int{4052: 0, 4150: -2, 4151: -1}
+	if gateway {
+		names[4054] = "Gateway Cache"
+	} else {
+		names[4053] = "Route Haven"
+	}
+	owners[4051+ordinarySlot] = 0
 	for r := 4052; r <= 4151; r++ {
 		name, active := names[r]
 		if r == 4053 && number(r, 85) == 0 {
@@ -90,7 +111,7 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 	var warps [3001][6]int
 	links := map[int][]int{}
 	total := 0
-	physicalTotal := 0
+	physicalTotal, mercenaries := 0, 0
 	for s := 1; s <= 3000; s++ {
 		r := 51 + s
 		force, owner, link, mine := get(r, 81), get(r, 85), get(r, 93), get(r, 129)
@@ -100,9 +121,11 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 		physicalTotal += force
 		if owner == -1 {
 			total += force
+		} else if owner == -2 {
+			mercenaries += force
 		}
 
-		if link < -1 || link > 100 || link > 0 && link != 1 && link != 2 && link != 99 && link != 100 {
+		if link < -1 || link > 100 || link > 0 && link != 1 && link != ordinarySlot && link != 99 && link != 100 {
 			return fail("known planet links")
 		}
 		if link > 0 {
@@ -127,7 +150,35 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 			return fail("one existing home link")
 		}
 	}
-	if number(4053, 85) != 0 {
+	// Only the day-309 gateway guard may remain outside the pointer cache.
+	gatewayGuard := 0
+	if gateway {
+		if len(links[3]) != 1 || links[3][0] != 3000 || number(4054, 117) != 0 || mercenaries > 100000 {
+			return fail("gateway layout, bank or Mercenary total")
+		}
+		stock, force, owner, mines := get(4054, 129), get(3051, 81), get(3051, 85), get(3051, 129)
+		if force == 0 && owner != 0 {
+			return fail("empty gateway owner")
+		}
+		if day == 309 {
+			if get(4054, 77) != 505000 || (stock != 0 && stock != 37) || (mines != 0 && mines != 1 && mines != 3) || (stock == 0 && (mines != 0 || force != 0)) {
+				return fail("first gateway stock or mines")
+			}
+			if force != 0 {
+				if force != 37 || owner != -1 || mines > 1 {
+					return fail("gateway guard")
+				}
+				gatewayGuard = force
+			}
+		} else {
+			// After pickup, Mercenaries occupy the cache and only new stock remains.
+			occupied := stock == 3 && owner == -2 && force > 0 && mines == 0
+			vacant := stock == 40 && force == 0 && owner == 0 && (mines == 0 || mines == 2)
+			if get(4054, 77) != 510050 || !(occupied || vacant) {
+				return fail("second gateway stock or occupants")
+			}
+		}
+	} else if number(4053, 85) != 0 {
 		if len(links[2]) != 1 {
 			return fail("one Route Haven link")
 		}
@@ -152,6 +203,9 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 		if s < 0 || s > 3000 {
 			return fail("bounded group pointer")
 		}
+		if gateway && s == 3000 {
+			return fail("gateway outside group cache")
+		}
 		stats.Cache[g].Sector = s
 		if s > 0 && !consumed[s] && get(51+s, 85) == -1 {
 			stats.Cache[g].Strength = get(51+s, 81)
@@ -175,7 +229,7 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 		}
 		cacheTotal += stats.Cache[i].Strength
 	}
-	if cacheTotal != total || stats.Cache[0].Sector != hq || stats.Cache[0].Strength < 1 {
+	if cacheTotal+gatewayGuard != total || stats.Cache[0].Sector != hq || stats.Cache[0].Strength < 1 {
 		return fail("complete conserved normalized cache")
 	}
 	rng := qbrng.New(in.State)
@@ -337,10 +391,16 @@ func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]by
 					return fail("foreign defense")
 				}
 				if slot := get(51+s, 93); slot > 0 && get(4051+slot, 85) != 0 && get(4051+slot, 73) != -1 {
-					if s != 854 || slot != 2 || get(51+s, 81) != 0 || get(4053, 73) != 0 || get(4053, 77) < 1 || get(4053, 77) > 600000 {
+					qualified := s == 854 && slot == 2
+					if gateway {
+						qualified = s >= 8 && (slot == 1 || slot == 99)
+					}
+					record := 4051 + slot
+					defenders := get(record, 77)
+					if !qualified || get(51+s, 81) != 0 || defenders < 1 || defenders > 600000 {
 						return fail("unqualified planet combat")
 					}
-					next, event, err := replayQualifiedNeutralGround(work, NeutralGroundInputs{Group: g + 1, Sector: s, Force: strength, State: rng.State()}, get(4053, 77))
+					next, event, err := replayQualifiedPlanetGround(work, NeutralGroundInputs{Group: g + 1, Sector: s, Force: strength, State: rng.State()}, record, defenders)
 					if err != nil {
 						return fail(err.Error())
 					}

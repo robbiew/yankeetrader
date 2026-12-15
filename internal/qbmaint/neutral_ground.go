@@ -49,16 +49,16 @@ func ReplayNeutralGroundAssault(before []byte, in NeutralGroundInputs) ([]byte, 
 	if !named || length != 11 || !bytes.Equal(before[at:at+41], []byte(fmt.Sprintf("%-41s", "Route Haven"))) || raw(4053, 73)[3] != 0 || ground <= 500000 || ground > 505000 {
 		return fail("strong neutral Route Haven required")
 	}
-	return replayQualifiedNeutralGround(before, in, int(ground))
+	return replayQualifiedPlanetGround(before, in, 4053, int(ground))
 }
 
-// replayQualifiedNeutralGround runs only the positive-ground fatal calculation;
+// replayQualifiedPlanetGround runs only the positive-ground fatal calculation;
 // public callers independently validate their measured sector/name/ground scope.
-func replayQualifiedNeutralGround(before []byte, in NeutralGroundInputs, ground int) ([]byte, NeutralGroundStats, error) {
+func replayQualifiedPlanetGround(before []byte, in NeutralGroundInputs, record, ground int) ([]byte, NeutralGroundStats, error) {
 	fail := func(s string) ([]byte, NeutralGroundStats, error) {
 		return nil, NeutralGroundStats{}, fmt.Errorf("neutral ground assault: %s", s)
 	}
-	at := (4053 - 1) * RecordSize
+	at := (record - 1) * RecordSize
 	stats := NeutralGroundStats{InitialForce: in.Force, RawForce: in.Force, InitialGround: int(ground), Ground: int(ground), InitialState: in.State}
 	rng := qbrng.New(in.State)
 	for stats.RawForce > 0 {
