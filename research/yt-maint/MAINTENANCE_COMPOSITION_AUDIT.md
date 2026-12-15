@@ -143,3 +143,10 @@ now implemented too. The [full original-input three-day Go parent](GO_EVOLVED_OC
 now implemented. Its separate [research recipe/CLI v4](REPLAY_CLI.md#evolved-occupied-combat-three-day-profile-v4)
 is now implemented as well. Next is day-309/310 survivor/gateway port economy
 using retained rules/captures; do not repeat these phases/chains/CLI profiles.
+
+The [day309/310 survivor/gateway port phase](GO_SURVIVOR_PORTS.md) is now
+implemented using existing captures and Python rules:60 modeled phases,360
+qualified native block comparisons and port-only Go two-day continuation.
+Earlier admissions remain strict. The next unresolved dependency is gateway
+planet economy, then home/cache/mobile continuation; the original numbered gap
+list above is historical where subsequent implementation notes supersede it.

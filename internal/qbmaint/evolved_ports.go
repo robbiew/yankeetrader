@@ -9,7 +9,7 @@ import (
 )
 
 // EvolvedPortSchedule carries caller-authenticated calendar and raw TIMER/60
-// observations for the retained three-day convergence profile.
+// observations for the retained convergence and survivor/gateway port profiles.
 type EvolvedPortSchedule struct {
 	Days         []int
 	TimerMinutes [][4]byte
@@ -28,15 +28,20 @@ type EvolvedPortStats struct {
 // asking prices. It returns only the port block. It takes no native target,
 // child before-world, RNG or correction inputs; errors return no partial block.
 func ReplayEvolvedPorts(before []byte, s EvolvedPortSchedule) ([]byte, EvolvedPortStats, error) {
+	return replayEvolvedPorts(before, s, false)
+}
+
+// replayEvolvedPorts shares only the bounded arithmetic; public admissions stay separate.
+func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor bool) ([]byte, EvolvedPortStats, error) {
 	fail := func(message string) ([]byte, EvolvedPortStats, error) {
-		return nil, EvolvedPortStats{}, fmt.Errorf("evolved ports: %s", message)
+		return nil, EvolvedPortStats{}, fmt.Errorf("bounded ports: %s", message)
 	}
 	if len(before) != WorldRecords*RecordSize || len(s.Days) != 1000 || len(s.TimerMinutes) != 1000 {
 		return fail("default world and complete source schedule required")
 	}
 	day := s.Days[0]
-	if day < 306 || day > 308 {
-		return fail("only convergence days 306..308 admitted")
+	if (!survivor && (day < 306 || day > 308)) || (survivor && (day < 309 || day > 310)) {
+		return fail("source day outside selected convergence (306..308) or survivor (309..310) profile")
 	}
 	read := func(b []byte, o int) [4]byte { return [4]byte(b[o : o+4]) }
 	for o, n := range map[int]int{53: 51, 57: 3051, 61: 4051, 93: 4151} {
@@ -80,7 +85,11 @@ func ReplayEvolvedPorts(before []byte, s EvolvedPortSchedule) ([]byte, EvolvedPo
 			rates[j] = read(rec, 61+4*j)
 			rate := portSingleValue(rates[j])
 			stock := get(49 + 4*j)
-			if rate < 1000 || rate > 40000 {
+			maximumRate := 40000.0
+			if survivor {
+				maximumRate = 70000
+			}
+			if rate < 1000 || rate > maximumRate {
 				return fail("bounded retained cargo rates")
 			}
 			v, ok := integer(read(rec, 73+4*j))

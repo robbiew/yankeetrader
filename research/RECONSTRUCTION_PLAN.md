@@ -4,10 +4,10 @@ Build a modern Go BBS door using godoors, grounded in the supplied original 3.6 
 
 <a id="current-work"></a>
 
-## Current implementation and next work — checked 2026-11-24
+## Current implementation and next work — checked 2026-12-15
 
 This section is the current planning baseline, checked against merged `main`
-through `426afc58` after #190, including the later composition/stock phases audited below
+through `7852b622` after #191, plus the day309/310 port milestone, including the later composition/stock phases audited below
 (earlier recovery includes bounded maintenance replay PRs #151–155 and #158–163 and merged numeric PRs #117–138 and #140–150 and merged maintenance PRs #88, #90–94 and #97–116, cursor fix #95 and smoke evidence #96), including PRs [#73](https://github.com/robbiew/yankeetrader/pull/73)
 (port rules/pricing), [#74](https://github.com/robbiew/yankeetrader/pull/74)
 (warp rules), [#75](https://github.com/robbiew/yankeetrader/pull/75)
@@ -428,11 +428,18 @@ four-home child clock layouts. Compiled CLI matches 36 six-file results /216 fil
 and receipts with exclusive publication, raw clocks and no endpoint/oracle input.
 Existing v1–v3 admission and historical evidence hashes remain unchanged.
 
-**Next: bounded Go survivor/gateway port economy for days 309/310, reusing
-`scripts/replay_maintenance_survivor_ports.py`, the gateway adapter and retained
-captures. Preserve the current day306–308 port profile's guard; verify actual
-later port clocks/bytes before gateway planet/mobile and stock-chain extension.
-Do not repeat completed three-day chains, CLI profiles or numeric recovery.**
+[Bounded Go survivor/gateway port economy](yt-maint/GO_SURVIVOR_PORTS.md) now
+reproduces all60 modeled day309/310 phases with unchanged earlier admission.
+Existing captures/Python full-chain qualification provide360 complete native
+block comparisons; Go port-only handoffs and corruption/provenance tests are
+separate from full-world composition. No native observation hashes changed.
+
+**Next: bounded gateway planet economy, then home/cache/mobile continuation.**
+Reuse the existing gateway Python writers/captures and calculated parent outputs.
+Admit slot3, zero starting rates and actual evolved stocks explicitly; preserve
+earlier phase guards. Then add missing gateway outcomes, post-Mercenary lottery
+and reports before composing four/five-day stock/gateway chains and their CLI.
+Do not repeat completed three-day chains, CLI profiles, ports or numeric recovery.
 Encounter/interception actions, complete maintenance and production integration
 remain separate. Do not repeat completed
 SINGLE/DOUBLE arithmetic or integer conversions. General error/unwind behavior,

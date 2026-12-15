@@ -3092,5 +3092,24 @@ receipt share the existing atomic publication path; source hashes bind declared
 provenance, not a new native endpoint attestation. README/plan, research usage and
 sysop cheat sheet now describe the profile. [Usage and validation](research/yt-maint/REPLAY_CLI.md#evolved-occupied-combat-three-day-profile-v4).
 No captures, native hashes, modern-save policy or release packages changed.
-Next is bounded Go survivor/gateway port economy for days 309/310, reusing
+The subsequently implemented bounded Go survivor/gateway port economy below reuses
 retained captures and Python rules before extending later stock/gateway chains.
+
+## Bounded Go day-309/310 survivor and gateway port economy
+
+The separate `ReplaySurvivorPorts` and `ReplayGatewayPorts` research APIs now
+reproduce all 60 retained later port phases, reusing the existing Python rules
+and captures. The gateway API also requires the neutral Gateway Cache and unique
+sector link. Complete 1000-port clocks, consecutive dates, full stocks and bounded
+rates are mandatory; the phase draws no RNG and refuses unsupported inputs
+without partial output. Earlier day306–308 admission remains unchanged.
+
+Portable Go tests cover complete block hashes/statistics, port-only two-day Go
+handoffs, preserved fields, raw clocks, owned output and atomic refusal. Exporter
+corruption/provenance controls retain the existing 360 six-file Python/native
+comparisons /2160 files and separate survivor/gateway RNG witness audits; this
+is not a complete five-day Go world chain or new native acquisition.
+[Scope and verification](research/yt-maint/GO_SURVIVOR_PORTS.md). Gameplay, live
+maintenance, research CLI v1–v4, save35 and release packages are unchanged.
+Next is bounded gateway planet economy and home/mobile continuation, followed
+by missing outcomes, lottery/reports and complete Go stock/gateway chains.
