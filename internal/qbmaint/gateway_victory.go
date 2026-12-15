@@ -13,9 +13,11 @@ type GatewayVictoryBattle struct {
 	Gate                                                                                    [4]byte
 }
 
-// GatewayVictoryStats keeps casualty accounting separate from uncollected stock.
+// GatewayMercenaryStats separates losses and stock. A non-nil Pickup also
+// records a stop at an empty cache, where the taking amount is zero.
 // Physical columns are Mercenary, Xannor, neutral; rows are before and after.
-type GatewayVictoryStats struct {
+type GatewayMercenaryStats struct {
+	Pickup                                                               *FriendlyStockPickup
 	InitialState, FinalState                                             uint32
 	Draws, TargetDraws, InitialForce, FinalForce, Losses, DefenderLosses int
 	Physical                                                             [2][3]int
@@ -27,13 +29,28 @@ type GatewayVictoryStats struct {
 	EventOrder                                                           []string
 }
 
+// GatewayVictoryStats retains the guarded API's receipt name.
+type GatewayVictoryStats = GatewayMercenaryStats
+
 // ReplayGatewayVictoryMercenary derives the two retained guarded gateway profiles
 // and next-day empty-route continuations from modeled bytes/state/source clocks.
 // A victory never falls through into stock pickup. Other outcomes, encounters
 // and batch combat are refused atomically; older phase admissions stay unchanged.
 func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte, GatewayVictoryStats, error) {
-	fail := func(e any) ([]byte, GatewayVictoryStats, error) {
-		return nil, GatewayVictoryStats{}, fmt.Errorf("gateway victory: %v", e)
+	return replayGatewayMercenary(before, in, true)
+}
+
+// ReplayUnguardedGatewayMercenary models empty, pickup, mine-pickup and
+// fatal-before-pickup, including the next day's hold or absent deployment.
+// Inputs are the post-mobile world, its RNG state and source helper clocks.
+// The phase ends before lottery. Errors return no partial world or receipt.
+func ReplayUnguardedGatewayMercenary(before []byte, in EvolvedTailInputs) ([]byte, GatewayMercenaryStats, error) {
+	return replayGatewayMercenary(before, in, false)
+}
+
+func replayGatewayMercenary(before []byte, in EvolvedTailInputs, guarded bool) ([]byte, GatewayMercenaryStats, error) {
+	fail := func(e any) ([]byte, GatewayMercenaryStats, error) {
+		return nil, GatewayMercenaryStats{}, fmt.Errorf("gateway Mercenary: %v", e)
 	}
 	if len(before) != WorldRecords*RecordSize || in.State > 0xffffff || len(in.Helpers) > 256 {
 		return fail("world/state/helper extent")
@@ -69,7 +86,30 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 		return fail("neutral zero-bank Gateway Cache identity")
 	}
 	first := day == 308
-	if first {
+	stock, mines := get(4054, 129), get(3051, 129)
+	absent := false
+	if !guarded {
+		if get(4054, 41) != day+1 {
+			return fail("post-economy gateway date")
+		}
+		force, owner := get(3051, 81), get(3051, 85)
+		switch day {
+		case 308:
+			clear := mines == 0 && (stock == 0 || stock == 37)
+			mined := (mines == 1 || mines == 3) && stock == 37
+			if force != 0 || owner != 0 || !(clear || mined) {
+				return fail("unguarded first-day gateway")
+			}
+		case 309:
+			held := stock == 3 && mines == 0 && owner == -2 && (force == 97337 || force == 97374 || force == 96662)
+			absent = stock == 40 && mines == 2 && force == 0 && owner == 0
+			if !held && !absent {
+				return fail("held or post-fatal gateway")
+			}
+		default:
+			return fail("gateway day")
+		}
+	} else if first {
 		if get(3051, 81) != 37 || get(3051, 85) != -1 || (get(3051, 129) != 0 && get(3051, 129) != 1) || raw(4054, 129) != encode(37) {
 			return fail("guarded first-phase context")
 		}
@@ -81,11 +121,14 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 		return fail("only two retained phase days")
 	}
 	var warps [3001][6]int
-	s := GatewayVictoryStats{InitialState: in.State}
+	s := GatewayMercenaryStats{InitialState: in.State}
 	initialOrigin := 0
 	total := 0
 	for sector := 1; sector <= 3000; sector++ {
 		r := 51 + sector
+		if !guarded && sector != 3000 && get(r, 93) == 3 {
+			return fail("duplicate gateway link")
+		}
 		force, owner := get(r, 81), get(r, 85)
 		if force < 0 || force > 100000 {
 			return fail("bounded whole physical force")
@@ -115,8 +158,16 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 				initialOrigin = sector
 				s.InitialForce = force
 				if first {
-					if sector != 2368 || force != 97337 || get(r, 93) != 0 || get(r, 129) != 0 {
+					expected := 97337
+					if !guarded && mines == 3 {
+						expected = 1
+					}
+					if sector != 2368 || force != expected || get(r, 93) != 0 || get(r, 129) != 0 {
 						return fail("first-phase origin")
+					}
+				} else if !guarded {
+					if sector != 3000 {
+						return fail("unexpected next-day deployment")
 					}
 				} else if !(sector == 2192 && force == 97303 || sector == 2054 && force == 96779) {
 					return fail("retained next-phase origin/force")
@@ -131,7 +182,7 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 			warps[sector][j] = n
 		}
 	}
-	if initialOrigin == 0 || total > 110000 || s.Physical[0][1] > 10000 {
+	if (initialOrigin == 0) != absent || total > 110000 || s.Physical[0][1] > 10000 {
 		return fail("physical inventory")
 	}
 	last := float64(-1)
@@ -171,7 +222,16 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 		if len(s.Activations) >= 16 || force < 1 || force > 100000 {
 			return fail("activation/force guard")
 		}
-		a := FriendlyStockActivation{MercenaryActivation: MercenaryActivation{Origin: origin, Force: force, Gate: portSingleBytes(draw())}}
+		gate := draw()
+		a := FriendlyStockActivation{MercenaryActivation: MercenaryActivation{Origin: origin, Force: force, Gate: portSingleBytes(gate)}}
+		if !guarded && !first {
+			if gate >= float32(.66) {
+				return fail("departing occupied gateway")
+			}
+			a.Held = true
+			s.Activations = append(s.Activations, a)
+			continue
+		}
 		if get(r, 93) > 0 {
 			return fail("occupied-origin branch excluded")
 		}
@@ -222,29 +282,51 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 		for _, sector := range route[1:] {
 			a.Entered = append(a.Entered, sector)
 			rr := 51 + sector
+			if !guarded && sector != 3000 {
+				return fail("expected immediate gateway entry")
+			}
 			if num(rr, 129) != 0 {
-				if !first || sector != 3000 || force != 97337 || get(rr, 129) != 1 || get(rr, 93) != 3 || len(s.Mines) != 0 {
-					return fail("only retained one-mine gateway")
+				if !first || sector != 3000 || len(s.Mines) != 0 {
+					return fail("unexpected mine encounter")
 				}
-				m := GatewayMineStats{InitialState: rng.State(), InitialForce: force, InitialMines: 1}
-				if e := reseed(2, 0x4aa4); e != nil {
-					return fail(e)
+				m := GatewayMineStats{InitialState: rng.State(), InitialForce: force, InitialMines: mines, Mines: mines}
+				// Every initial mine reseeds and rolls twice, even after force reaches zero.
+				// Only a positive loss spends a mine.
+				for range mines {
+					if e := reseed(2, 0x4aa4); e != nil {
+						return fail(e)
+					}
+					bound := 10000
+					for range 2 {
+						bound = int(float32(draw()*float32(bound))) + 1
+						m.Draws++
+					}
+					m.Rolls = append(m.Rolls, bound)
+					if force > 0 {
+						force -= min(force, bound)
+						m.Spent++
+						m.Mines--
+						putraw(rr, 129, encode(m.Mines))
+					}
 				}
-				bound := 10000
-				for range 2 {
-					bound = int(float32(draw()*float32(bound))) + 1
-					m.Draws++
-				}
-				m.Rolls = []int{bound}
-				m.Losses = min(force, bound)
-				force -= m.Losses
+				m.Losses = m.InitialForce - force
 				m.Force = force
-				m.Spent = 1
 				m.FinalState = rng.State()
 				s.Losses += m.Losses
 				s.Mines = append(s.Mines, m)
 				s.EventOrder = append(s.EventOrder, "mine")
-				putraw(rr, 129, encode(0))
+				if force == 0 {
+					break
+				}
+			}
+			if !guarded {
+				s.Pickup = &FriendlyStockPickup{Incoming: force, Actor: force, Amount: stock, Force: force + stock, RawStock: raw(4054, 129), Taking: stock > 0}
+				force += stock
+				putraw(4054, 129, [4]byte{0, 0, 0x80, 0})
+				s.EventOrder = append(s.EventOrder, "pickup")
+				a.StoppedForPickup = true
+				target = sector
+				break
 			}
 			// Source selects pickup using the owner/link entering this sector. Its
 			// negative-owner attack must continue to the NEXT edge after victory.
@@ -286,13 +368,15 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 				s.EventOrder = append(s.EventOrder, "attack")
 			}
 		}
-		a.FinalSector = target
-		a.FinalForce = force
-		putraw(51+target, 81, encode(force))
-		putraw(51+target, 85, encode(-2))
+		if force > 0 {
+			a.FinalSector = target
+			a.FinalForce = force
+			putraw(51+target, 81, encode(force))
+			putraw(51+target, 85, encode(-2))
+		}
 		s.Activations = append(s.Activations, a)
 	}
-	if index != len(in.Helpers) || first && len(s.Battles) != 1 || !first && (len(s.Battles) != 0 || len(s.Mines) != 0) {
+	if index != len(in.Helpers) || guarded && first && len(s.Battles) != 1 || !first && (len(s.Battles) != 0 || len(s.Mines) != 0) {
 		return fail("complete event/clock inventory")
 	}
 	for sector := 1; sector <= 3000; sector++ {
@@ -310,7 +394,11 @@ func ReplayGatewayVictoryMercenary(before []byte, in EvolvedTailInputs) ([]byte,
 		}
 		s.Physical[1][column] += force
 	}
-	if s.FinalForce+s.Losses != s.InitialForce || s.Physical[1][1]+s.DefenderLosses != s.Physical[0][1] || s.Physical[1][2] != s.Physical[0][2] {
+	picked := 0
+	if s.Pickup != nil {
+		picked = s.Pickup.Amount
+	}
+	if s.FinalForce+s.Losses != s.InitialForce+picked || s.Physical[1][1]+s.DefenderLosses != s.Physical[0][1] || s.Physical[1][2] != s.Physical[0][2] {
 		return fail("separate faction casualty conservation")
 	}
 	s.FinalState = rng.State()
