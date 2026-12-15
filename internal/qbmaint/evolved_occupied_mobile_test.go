@@ -41,54 +41,9 @@ func TestEvolvedOccupiedMobilePhasesAndEconomyHandoff(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			if digest(world) != c.SHA || stats.InitialState != c.State || stats.FinalState != c.Final || stats.Draws != c.Draws || stats.Groups != c.Groups || stats.WandererSector != c.Wanderer || stats.BaseSector != c.Base || stats.Allocations != c.Allocations || stats.Cache != c.Cache || stats.XannoronIncrement != c.Increment {
-				t.Fatalf("complete phase/receipt mismatch: state %x/%x draws %d/%d", stats.FinalState, c.Final, stats.Draws, c.Draws)
-			}
-			if !reflect.DeepEqual(stats.WandererAttempts, c.Attempts) || stats.Births != nil {
-				t.Fatal("existing homes only")
-			}
-			if len(stats.Seeds) != len(c.Seeds) || len(stats.Routes) != len(c.Paths) || len(stats.Entered) != len(c.Paths) || len(stats.Events) != len(c.Events) {
-				t.Fatal("receipt inventories")
-			}
-			for i, s := range stats.Seeds {
-				v := c.Seeds[i]
-				if s.Clock.Family != v.Family || s.Clock.Caller != v.Caller || s.Clock.Timer != planetRaw(t, v.Timer) || s.OldState != v.Old || s.SeededState != v.Seed {
-					t.Fatal("computed helper reseed", i)
-				}
-			}
 			routes += len(stats.Routes)
-			for i, r := range stats.Routes {
-				if r.Group == 20 && len(stats.Entered[i]) == 0 && r.Strength > 0 {
-					noTravel++
-					at := (51+r.Target-1)*137 + 129
-					if !bytes.Equal(world[at:at+4], before[at:at+4]) {
-						t.Fatal("non-travel group20 must skip mine increment")
-					}
-				}
-				v := c.Paths[i]
-				want := ContinuationRoute{Group: v.Group, Origin: v.Origin, Target: v.Target, Fallback: v.Fallback, Candidate: v.Candidate, Preferred: v.Preferred, Strength: v.Strength, CandidateDraws: v.CandidateDraws, InterceptionDraws: v.InterceptionDraws, Route: v.Route}
-				if !reflect.DeepEqual(r, want) || !reflect.DeepEqual(stats.Entered[i], v.Entered) {
-					t.Fatal("source traversal/pursuit/scans", i)
-				}
-			}
-			for i, event := range stats.Events {
-				v := c.Events[i]
-				events++
-				if event.Kind != v.Kind || event.Group != v.Group || event.Sector != v.Sector {
-					t.Fatal("event order/context")
-				}
-				if event.Kind == "defense" {
-					want := ForeignDefenseStats{InitialForce: v.InitialForce, Force: v.Force, InitialDefenders: v.InitialDefenders, Defenders: v.Defenders, XDamage: v.XDamage, DefenderDamage: v.DefenderDamage, Draws: v.Draws, InitialState: v.InitialState, FinalState: v.FinalState, PreferredCleared: v.Defenders == 0}
-					if event.Defense == nil || event.Ground != nil || !reflect.DeepEqual(*event.Defense, want) {
-						t.Fatal("defense handoff")
-					}
-				} else {
-					want := NeutralGroundStats{InitialForce: v.InitialForce, RawForce: v.RawForce, Force: v.Force, InitialGround: v.InitialGround, Ground: v.Ground, Draws: v.Draws, InitialState: v.InitialState, FinalState: v.FinalState}
-					if event.Ground == nil || event.Defense != nil || !reflect.DeepEqual(*event.Ground, want) {
-						t.Fatal("ground handoff")
-					}
-				}
-			}
+			events += len(stats.Events)
+			noTravel += checkMobilePhase(t, c, before, world, stats)
 			after, _ := json.Marshal(in)
 			if !bytes.Equal(recipe, after) || !bytes.Equal(saved, before) {
 				t.Fatal("source mutation")
@@ -200,4 +155,59 @@ func TestEvolvedOccupiedMobileAtomicRefusals(t *testing.T) {
 	if _, _, e := ReplayEvolvedOccupiedHomeMobile(w[:100], i); e == nil {
 		t.Fatal("short world")
 	}
+}
+
+func checkMobilePhase(t *testing.T, c occupiedRouteCase, before, world []byte, stats EvolvedOccupiedMobileStats) int {
+	t.Helper()
+	noTravel := 0
+	if digest(world) != c.SHA || stats.InitialState != c.State || stats.FinalState != c.Final || stats.Draws != c.Draws || stats.Groups != c.Groups || stats.WandererSector != c.Wanderer || stats.BaseSector != c.Base || stats.Allocations != c.Allocations || stats.Cache != c.Cache || stats.XannoronIncrement != c.Increment {
+		t.Fatalf("complete phase/receipt mismatch: state %x/%x draws %d/%d", stats.FinalState, c.Final, stats.Draws, c.Draws)
+	}
+	if !reflect.DeepEqual(stats.WandererAttempts, c.Attempts) || stats.Births != nil {
+		t.Fatal("existing homes only")
+	}
+	if len(stats.Seeds) != len(c.Seeds) || len(stats.Routes) != len(c.Paths) || len(stats.Entered) != len(c.Paths) || len(stats.Events) != len(c.Events) {
+		t.Fatal("receipt inventories")
+	}
+	for i, s := range stats.Seeds {
+		v := c.Seeds[i]
+		if s.Clock.Family != v.Family || s.Clock.Caller != v.Caller || s.Clock.Timer != planetRaw(t, v.Timer) || s.OldState != v.Old || s.SeededState != v.Seed {
+			t.Fatal("computed helper reseed", i)
+		}
+	}
+
+	for i, r := range stats.Routes {
+		if r.Group == 20 && len(stats.Entered[i]) == 0 && r.Strength > 0 {
+			noTravel++
+			at := (51+r.Target-1)*137 + 129
+			if !bytes.Equal(world[at:at+4], before[at:at+4]) {
+				t.Fatal("non-travel group20 must skip mine increment")
+			}
+		}
+		v := c.Paths[i]
+		want := ContinuationRoute{Group: v.Group, Origin: v.Origin, Target: v.Target, Fallback: v.Fallback, Candidate: v.Candidate, Preferred: v.Preferred, Strength: v.Strength, CandidateDraws: v.CandidateDraws, InterceptionDraws: v.InterceptionDraws, Route: v.Route}
+		if !reflect.DeepEqual(r, want) || !reflect.DeepEqual(stats.Entered[i], v.Entered) {
+			t.Fatal("source traversal/pursuit/scans", i)
+		}
+	}
+	for i, event := range stats.Events {
+		v := c.Events[i]
+
+		if event.Kind != v.Kind || event.Group != v.Group || event.Sector != v.Sector {
+			t.Fatal("event order/context")
+		}
+		if event.Kind == "defense" {
+			want := ForeignDefenseStats{InitialForce: v.InitialForce, Force: v.Force, InitialDefenders: v.InitialDefenders, Defenders: v.Defenders, XDamage: v.XDamage, DefenderDamage: v.DefenderDamage, Draws: v.Draws, InitialState: v.InitialState, FinalState: v.FinalState, PreferredCleared: v.Defenders == 0}
+			if event.Defense == nil || event.Ground != nil || !reflect.DeepEqual(*event.Defense, want) {
+				t.Fatal("defense handoff")
+			}
+		} else {
+			want := NeutralGroundStats{InitialForce: v.InitialForce, RawForce: v.RawForce, Force: v.Force, InitialGround: v.InitialGround, Ground: v.Ground, Draws: v.Draws, InitialState: v.InitialState, FinalState: v.FinalState}
+			if event.Ground == nil || event.Defense != nil || !reflect.DeepEqual(*event.Ground, want) {
+				t.Fatal("ground handoff")
+			}
+		}
+	}
+
+	return noTravel
 }

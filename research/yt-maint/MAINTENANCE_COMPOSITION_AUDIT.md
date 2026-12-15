@@ -154,5 +154,15 @@ before the minimum rate applies. Recheck with
 `go test ./internal/qbmaint -run TestGatewayPlanet`. The exporter checks the
 existing 216 six-file comparisons and 1,962 child RNG witnesses. Only hashes,
 clocks, modeled states and comparison rows are added to the planet fixture.
-The next dependency is home/cache/mobile continuation from the resulting
-world and state. Full four- and five-day Go chains remain open.
+
+`ReplayGatewayHomeMobile` now carries all 36 gateway planet results through
+the last mobile write before Mercenary movement. The fixture stores hashes
+and calculated receipts alongside helper clocks. Tests derive the phase inputs
+from Go ports and planets. They compare all 684 routes, 324 home assaults,
+18 group 20 no-travel cases and the RNG handoff. All 12 guarded outputs
+continue through the existing victory API. Verify with
+`python3 scripts/test_export_gateway_mobile_fixture.py` and
+`go test ./internal/qbmaint -run TestGatewayMobile`. The full native file
+comparisons still qualify the Python chains. Next are the four remaining
+Mercenary scenarios in item 4, then lottery and reports. Full four- and
+five-day Go chains remain open.

@@ -7,7 +7,7 @@ Build a modern Go BBS door using godoors, grounded in the supplied original 3.6 
 ## Current implementation and next work — checked 2026-12-15
 
 This section is the current planning baseline, checked against merged `main`
-through `f2bc91cc` after #192, plus the gateway planet milestone, including the later composition/stock phases audited below
+through `625d7b9e` after #193, plus gateway home and mobile continuation, including the later composition/stock phases audited below
 (earlier recovery includes bounded maintenance replay PRs #151–155 and #158–163 and merged numeric PRs #117–138 and #140–150 and merged maintenance PRs #88, #90–94 and #97–116, cursor fix #95 and smoke evidence #96), including PRs [#73](https://github.com/robbiew/yankeetrader/pull/73)
 (port rules/pricing), [#74](https://github.com/robbiew/yankeetrader/pull/74)
 (warp rules), [#75](https://github.com/robbiew/yankeetrader/pull/75)
@@ -440,9 +440,13 @@ production and computes 3 or 40 fighters on the second day. Tests compare 144
 planet updates and 432 event draws against the Python model. The existing
 gateway evidence independently qualifies the full Python chains.
 
-**Next is gateway home, cache and mobile continuation.** Begin with the Go
-planet output and calculated RNG state. Reuse the retained Python routing and
-helper clocks through the Mercenary boundary. Then add missing gateway outcomes, post-Mercenary lottery
+Gateway home and mobile replay now consumes the calculated planet world and
+RNG state in all 36 phases. Tests cover cache normalization, home assaults,
+group 20 travel and the 12 guarded Mercenary handoffs.
+
+**Next is the remaining gateway Mercenary matrix.** Reuse the existing
+`empty`, `pickup`, `mine-pickup` and `fatal-before-pickup` cases. Keep the
+two guarded paths already covered. Then add the post-Mercenary lottery
 and reports before composing four/five-day stock/gateway chains and their CLI.
 Do not repeat completed three-day chains, CLI profiles, ports or numeric recovery.
 Encounter/interception actions, complete maintenance and production integration

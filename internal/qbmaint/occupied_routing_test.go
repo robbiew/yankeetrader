@@ -10,6 +10,8 @@ import (
 )
 
 type occupiedRouteCase struct {
+	Cleared    []int `json:"cleared_sectors"`
+	Normalized int   `json:"normalized_total"`
 	continuationCase
 	WandererDay    int    `json:"wanderer_day"`
 	XannoronDay    int    `json:"xannoron_day"`
