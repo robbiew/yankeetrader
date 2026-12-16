@@ -10,6 +10,7 @@ import (
 	"time"
 )
 
+const cloakExpiryText = "Your cloaking energy ran out during daily maintenance."
 const MaxRadioMessages = 4096
 const MaxRadioText = 74
 
@@ -71,6 +72,10 @@ func (w *World) validateRadio() error {
 		case "":
 			if m.From == 0 || m.PortSale != nil {
 				return errors.New("invalid player radio")
+			}
+		case "cloak-expiry":
+			if !w.DailyCloakDecay || m.From != 0 || m.FromAlias != "Maintenance" || m.PortSale != nil || m.Text != cloakExpiryText {
+				return errors.New("invalid cloak expiry radio")
 			}
 		case "super-planet":
 			if m.From != 0 || m.FromAlias != "Super Lottery" || m.PortSale != nil {

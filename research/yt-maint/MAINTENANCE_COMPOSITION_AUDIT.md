@@ -10,8 +10,7 @@ full campaign run or production-maintenance qualification.
 The local [v5 work](REPLAY_CLI.md#stock-and-gateway-chains-v5) completes
 items 1–7 for all six stock and gateway families. The sections below record
 the original audit and milestone sequence. Their gaps describe the audited
-revision. The separately scoped survivor profiles and production maintenance
-remain outside this matrix.
+revision. The [v6 survivor profiles](REPLAY_CLI.md#five-day-survivors-v6) now cover all four additional five-day chains. [Active player replay](../yt-maintenance-lottery/IMPLEMENTATION.md) covers player blocks and cleanup side files. Playable maintenance shares optional daily cloak wear. Full active-world DOS composition and [target-host acceptance](../../docs/MAINTENANCE_ACCEPTANCE.md) remain open.
 
 ## Complete Go compositions at the original audit
 

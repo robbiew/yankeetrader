@@ -358,3 +358,34 @@ python3 scripts/export_gateway_chains.py --check
 python3 scripts/test_gateway_cli_recipes.py
 go test ./internal/qbmaint -run 'TestGateway(Chains|Lottery)'
 ```
+
+## Five-day survivors (v6)
+
+Use a checkout with the original evidence and a new temporary directory.
+The following example runs the mine survivor. Substitute `planet-survivor`,
+`neutral-survivor` or `mercenary-survivor` for the other families.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/export_survivor_chains.py --check
+python3 scripts/export_survivor_cli_recipes.py --out "$scratch/recipes"
+case_dir="$scratch/recipes/mine-survivor-observed-a"
+go run ./cmd/qbmaint-replay -recipe "$case_dir/recipe.json" \
+  -before "$case_dir/before" -source-root . -out "$scratch/result"
+python3 scripts/test_gateway_cli_recipes.py SurvivorCLI
+```
+
+The format is `qbmaint-replay-v6`, profile `survivor-five-day`. The original
+world hash selects the route. Three original files and five ordered clock
+sets produce `result/replay/day-1/` through `day-5/` and a receipt. Each
+day starts a new DOS RNG stream. Only the previous modeled six files carry
+over. The mine case requires the second-two November 3 clock and consumes
+the fatal mine helper on November 4. A failed final day publishes nothing.
+The CLI never reads the adjacent comparison oracles.
+
+Three schedules per family give 60 daily bundles, 360 files. Compare
+the final state and draw count for each day as well as every output hash.
+The [survivor study](SURVIVOR_CHAIN_REPLAY.md) describes the 144 independent
+child comparisons and 1,182 RNG checks. These five-day profiles have inactive
+human slots. The [player controls](../yt-maintenance-lottery/IMPLEMENTATION.md)
+are separate and cannot be supplied as v6 saves.

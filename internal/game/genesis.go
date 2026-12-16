@@ -177,6 +177,7 @@ func (w *World) genesisCandidate(e GenesisIntent, now time.Time, seed int64, gen
 		return nil, out, errors.New("new season generation returned no candidate")
 	}
 	candidate.Season = w.Season + 1
+	candidate.DailyCloakDecay = w.DailyCloakDecay
 	if w.GenesisPorts != nil {
 		n := *w.GenesisPorts
 		candidate.GenesisPorts = &n
@@ -214,6 +215,7 @@ func (w *World) AdministrativeCandidate(expected uint64, now time.Time, seed int
 		return nil, err
 	}
 	candidate.Season = w.Season + 1
+	candidate.DailyCloakDecay = w.DailyCloakDecay
 	if w.GenesisPorts != nil {
 		n := *w.GenesisPorts
 		candidate.GenesisPorts = &n

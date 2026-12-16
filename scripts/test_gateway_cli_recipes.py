@@ -3,12 +3,13 @@ from pathlib import Path
 import export_gateway_cli_recipes as e
 
 class GatewayCLI(unittest.TestCase):
+    exporter, count, version = e, 132, 5
     @classmethod
     def setUpClass(cls):
         cls.tmp=tempfile.TemporaryDirectory();cls.root=Path(cls.tmp.name);cls.binary=cls.root/'qbmaint-replay'
         env=dict(os.environ);env.setdefault('GOCACHE',str(cls.root/'go-cache'))
-        subprocess.run(['go','build','-o',str(cls.binary),'./cmd/qbmaint-replay'],cwd=e.ROOT,env=env,check=True)
-        cls.rows=e.build();cls.export=cls.root/'recipes';assert e.export(cls.export)==132
+        subprocess.run(['go','build','-buildvcs=false','-o',str(cls.binary),'./cmd/qbmaint-replay'],cwd=e.ROOT,env=env,check=True)
+        cls.rows=cls.exporter.build();cls.export=cls.root/'recipes';assert cls.exporter.export(cls.export)==cls.count
     @classmethod
     def tearDownClass(cls):cls.tmp.cleanup()
     def invoke(self,folder,out,source=None):
@@ -21,7 +22,7 @@ class GatewayCLI(unittest.TestCase):
             (folder/'oracles.json').write_text('poisoned comparison side file')
             run=self.invoke(folder,out);self.assertEqual(run.returncode,0,run.stderr)
             receipt=json.loads((out/'replay/receipt.json').read_text())
-            self.assertEqual(receipt['format'],'qbmaint-receipt-v5');self.assertEqual(receipt['profile'],row['recipe']['profile'])
+            self.assertEqual(receipt['format'],f'qbmaint-receipt-v{self.version}');self.assertEqual(receipt['profile'],row['recipe']['profile'])
             self.assertEqual(receipt['state_evidence'],'modeled-not-native-endpoint');self.assertEqual(len(receipt['days']),len(row['oracles']))
             self.assertEqual(len(receipt['output_sha256']),6*len(row['oracles']))
             self.assertEqual(receipt['recipe_sha256'],e.SHA((folder/'recipe.json').read_bytes()))
@@ -55,18 +56,22 @@ class GatewayCLI(unittest.TestCase):
             if label=='late-helper':recipe['days'][-1]['home_helpers'][-1]['caller']^=1
             if label=='late-report':recipe['days'][-1]['aux']['score_clock']='00:00:02'
             if label=='before-hash':(folder/'before/YTNEWS.DAT').write_bytes(b'changed')
-            if label=='source-hash':recipe['source_sha256']['scripts/export_gateway_cli_recipes.py']='0'*64
+            if label=='source-hash':recipe['source_sha256']['scripts/'+Path(self.exporter.__file__).name]='0'*64
             if label=='unknown-endpoint':recipe['days'][2]['final_state']=0
             (folder/'recipe.json').write_text(json.dumps(recipe));out=self.root/('failed-'+label)
             result=self.invoke(folder,out);self.assertNotEqual(result.returncode,0,label);self.assertFalse(out.exists(),label)
         self.assertFalse(list(self.root.glob('.qbmaint-replay-*')))
     def test_export_is_exclusive_and_clock_only(self):
-        with self.assertRaises(FileExistsError):e.export(self.export)
+        with self.assertRaises(FileExistsError):self.exporter.export(self.export)
         for row in self.rows:
             self.assertEqual(set(row['recipe']),{'format','profile','name','before_sha256','source_sha256','days'})
             for index,day in enumerate(row['recipe']['days']):
                 self.assertEqual(set(day),{'day','initial_state','ports','planets','creation','home_helpers','tail_helpers','aux'})
                 self.assertEqual(len(day['creation']),1 if index==0 else 0)
             for name,sha in row['recipe']['source_sha256'].items():self.assertEqual(e.SHA((e.ROOT/name).read_bytes()),sha)
+
+class SurvivorCLI(GatewayCLI):
+    import export_survivor_cli_recipes as exporter
+    count, version = 12, 6
 
 if __name__=='__main__':unittest.main()

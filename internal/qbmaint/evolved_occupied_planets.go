@@ -12,16 +12,17 @@ import (
 // Existing convergence/initial admission stays strict. Unsupported and late event
 // paths return nil world/zero statistics without modifying input storage.
 func ReplayEvolvedOccupiedPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, EvolvedPlanetStats, error) {
-	return replayOccupiedChildPlanets(before, in, false, nil)
+	return replayOccupiedChildPlanets(before, in, occupiedChild, nil)
 }
 
 // ReplayGatewayPlanets applies the four-planet economy after gateway ports
 // and before mobile routing. It accepts only the retained day 309/310 layouts.
 func ReplayGatewayPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, EvolvedPlanetStats, error) {
-	return replayOccupiedChildPlanets(before, in, true, nil)
+	return replayOccupiedChildPlanets(before, in, gatewayChild, nil)
 }
 
-func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, gateway bool, profile *gatewayScenario) ([]byte, EvolvedPlanetStats, error) {
+func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode childMode, profile *gatewayScenario) ([]byte, EvolvedPlanetStats, error) {
+	gateway := mode == gatewayChild
 	context := "evolved occupied planets"
 	if gateway {
 		context = "gateway planets"
@@ -45,7 +46,7 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, gateway b
 		}
 	}
 	prior := get(1, 81)
-	if gateway {
+	if mode != occupiedChild {
 		if prior != 308 && prior != 309 {
 			return fail("only gateway days 309/310")
 		}
@@ -70,6 +71,10 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, gateway b
 	}
 	names := map[int]string{4052: "The Wanderer", 4053: "Route Haven", 4054: "Gateway Cache", 4150: "Mercenary Base", 4151: "Xannoron"}
 	owners := map[int]int{4052: 0, 4053: 0, 4054: 0, 4150: -2, 4151: -1}
+	if mode == mineChild {
+		names[4053] = "Convergence Haven"
+		owners[4053] = -1
+	}
 	if profile != nil {
 		owners[4054] = profile.governor
 	}

@@ -290,3 +290,19 @@ For a binary rollback, restore its matching stopped backup on every node; do not
 simply install an older binary over newer saves. A reset or export is not a schema
 downgrade. Full backup/restore and native Windows crash durability still require
 acceptance on the actual BBS host; the automated tests use disposable worlds.
+
+## Optional daily cloak wear
+
+For new worlds only, add `-daily-cloak-decay` to the initialization command.
+It works with ordinary and QB generation. Omit the switch on every later
+launch, including scheduled `-maint`. Default and existing worlds continue
+to consume cloak through turns. The optional rule also deducts five points
+before NPC actions once per advancing UTC maintenance run. Missed dates do
+not cause multiple charges. Players whose energy reaches zero receive a
+private message if the radio archive and ID counter have capacity.
+
+Genesis and admin reset retain this policy. Opted-in worlds and their
+archives require this or a compatible newer build. Older strict decoders
+reject the optional field even though the world version remains 35.
+Use the [host checks](MAINTENANCE_ACCEPTANCE.md) before claiming native
+Windows or live BBS readiness.

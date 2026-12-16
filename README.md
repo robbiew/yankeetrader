@@ -841,7 +841,7 @@ Port purchases cost `floor(sum of production / 10) + 1` credits and no turns. Bu
 
 Maintenance runs automatically at login as well. Days use **UTC**. On a new date it updates port supply, taxes ordinary port treasuries by `floor(treasury/10)`, restores players to 500 turns, and invalidates outstanding docking sessions. Repeating the command on the same day, or moving the clock backward, does not repeat daily phases. A missed interval gets at most ten days of port production; missing days do not accumulate extra player turns. Taxes and Mercenary desertion, routes, hiring and base restoration run once when advancing the maintenance marker, not once for every missed day.
 
-Planet maintenance also produces stocks and weapons, grows rates and ground defenses, and pays bank interest. Inactive dead-player retirement runs before production; bounded Mercenary and Xannor actions and the one-shot super-planet lottery follow it. Other remaining daily phases are deferred. Cloak decay follows turn spending, rather than daily maintenance.
+Planet maintenance also produces stocks and weapons, grows rates and ground defenses, and pays bank interest. Inactive dead-player retirement runs before production; bounded Mercenary and Xannor actions and the one-shot super-planet lottery follow it. Other remaining daily phases are deferred. Cloak decay follows turn spending by default. New worlds can also enable daily wear with `-init -daily-cloak-decay`.
 
 ## Fidelity and deliberate changes
 
@@ -1305,7 +1305,7 @@ candidates in revenge mode and one ordinarily, with finite safe fallbacks and
 current living players. Shared pursuit, top-player overrides and final HQ return
 ordering are preserved. Discovery uses strict `RND>cloak`; actual ship encounters
 now permit equality at `cloak-.33` for every group. Revenge never removes the
-combat cloak check, and cloak remains turn-based.
+combat cloak check. Optional daily wear is separate from turn-based consumption.
 
 Save version 27 retains the ship-generation-bound pending target introduced in
 version 17, along with existing assets and histories. Queue creation and daily
@@ -3148,3 +3148,24 @@ repeated parent days. The checks compare file hashes, RNG states and draws
 with the existing Python rules. The separate native checks reuse the original
 captures. No new save format, playable maintenance mode or release is involved.
 Use `yt -maint` for live maintenance.
+
+## Survivor replay and active players
+
+The [five-day survivor CLI](research/yt-maint/REPLAY_CLI.md#five-day-survivors-v6)
+covers the Mercenary, planet, neutral and mine profiles across 12 schedules.
+The [player replay](research/yt-maintenance-lottery/IMPLEMENTATION.md) matches
+2,050 player records and the name and radio files for 24 cleanup runs.
+Both engines use the same inventory and deployed-fighter score weights.
+Live scores still use actual port titles and the modern balance limit.
+The player controls are separate from the inactive-human six-file chains.
+
+For a new playable world, add `-daily-cloak-decay` to `-init` for five
+extra points of daily cloak wear. Existing worlds retain turn-only wear.
+Login and `-maint` use the same daily lock and watermark. An expired cloak
+generates private mail when space and IDs are available. The flag survives
+both forms of season reset. This optional version-35 field is absent by
+default. Older strict readers reject saves that enable it.
+
+[Host verification](docs/MAINTENANCE_ACCEPTANCE.md) covers loopback Door32,
+concurrent maintenance, process exit and Windows checks. Full arbitrary
+DOS maintenance, native Windows runtime and live BBS sign-off remain open.

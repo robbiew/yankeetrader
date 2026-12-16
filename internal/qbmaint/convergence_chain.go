@@ -41,14 +41,17 @@ type ConvergenceDayResult struct {
 // including a late failure after earlier days were privately computed. Inputs are
 // readonly; this API has no filesystem, host clock, native target or correction.
 func ReplayConvergenceChain(before map[string][]byte, days []ConvergenceDayInputs) ([]ConvergenceDayResult, error) {
+	return replayConvergence(before, days, 3)
+}
+func replayConvergence(before map[string][]byte, days []ConvergenceDayInputs, count int) ([]ConvergenceDayResult, error) {
 	fail := func(s string) ([]ConvergenceDayResult, error) { return nil, fmt.Errorf("convergence chain: %s", s) }
 	pins := map[string]string{
 		"YTDATA.DAT": "7e470653aabe81d1d3402d8810aca8e2c745e800d0295abcf575d5d7e2a309d3",
 		"YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
 		"YTNEWS.DAT": "1acaf18a99ffc43c85f96b375476c46a1fd25904ffc75d8a93dce829a27e313a",
 	}
-	if len(before) != 3 || len(days) != 3 {
-		return fail("exact initial three files and three source days required")
+	if len(before) != 3 || len(days) != count {
+		return fail("exact initial three files and expected source days required")
 	}
 	work := map[string][]byte{}
 	for name, pin := range pins {

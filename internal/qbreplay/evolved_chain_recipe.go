@@ -11,6 +11,8 @@ import (
 	"time"
 )
 
+const SurvivorFormat = "qbmaint-replay-v6"
+const SurvivorProfile = "survivor-five-day"
 const GatewayFormat = "qbmaint-replay-v5"
 const gatewayPrefix = "gateway-"
 const EvolvedChainFormat = "qbmaint-replay-v4"
@@ -23,10 +25,10 @@ type EvolvedChainDocument ChainDocument
 // DecodeEvolvedChain rejects absent/null/duplicate/unknown fields and all oracle
 // inputs. Child layouts derive from the declared qualified original, not targets.
 func DecodeEvolvedChain(data []byte) (EvolvedChainDocument, []qbmaint.EvolvedOccupiedDayInputs, error) {
-	return decodeLongChain(data, false)
+	return decodeLongChain(data, EvolvedChainFormat)
 }
 
-func decodeLongChain(data []byte, gateway bool) (EvolvedChainDocument, []qbmaint.EvolvedOccupiedDayInputs, error) {
+func decodeLongChain(data []byte, format string) (EvolvedChainDocument, []qbmaint.EvolvedOccupiedDayInputs, error) {
 	fail := func(e error) (EvolvedChainDocument, []qbmaint.EvolvedOccupiedDayInputs, error) {
 		return EvolvedChainDocument{}, nil, e
 	}
@@ -47,7 +49,12 @@ func decodeLongChain(data []byte, gateway bool) (EvolvedChainDocument, []qbmaint
 	if e := json.Unmarshal(data, &d); e != nil {
 		return fail(e)
 	}
-	if gateway {
+	gateway, survivor := format == GatewayFormat, format == SurvivorFormat
+	if survivor {
+		if d.Format != SurvivorFormat || d.Profile != SurvivorProfile || len(d.Days) != 5 || !validName(d.Name) {
+			return fail(fmt.Errorf("five-day survivor recipe required"))
+		}
+	} else if gateway {
 		count := qbmaint.GatewayDays(strings.TrimPrefix(d.Profile, gatewayPrefix))
 		if d.Format != GatewayFormat || !strings.HasPrefix(d.Profile, gatewayPrefix) || count == 0 || len(d.Days) != count || !validName(d.Name) || d.BeforeSHA256["YTDATA.DAT"] != "0e5d8934af1be3debc72708ecdd3e2825a2c4000398253fc8b793340907669a6" {
 			return fail(fmt.Errorf("qualified gateway profile, original and duration required"))
@@ -67,7 +74,7 @@ func decodeLongChain(data []byte, gateway bool) (EvolvedChainDocument, []qbmaint
 		return fail(fmt.Errorf("immutable maintenance identity required"))
 	}
 	for n, h := range d.SourceSHA256 {
-		gatewayPin := false
+		additionalSource := survivor && (chainSourceReference(n) || n == "research/yt-maint/survivor-chain-controls/pins.json" || n == "research/yt-maint/evolved-clock-controls/pins.json")
 		if gateway {
 			switch n {
 			case "research/yt-maint/collision-replay-native/rea.json", "research/yt-maint/gateway-hazard-controls/pins.json",
@@ -77,27 +84,36 @@ func decodeLongChain(data []byte, gateway bool) (EvolvedChainDocument, []qbmaint
 				"research/yt-maint/departed-stock-controls/pins.json",
 				"research/yt-maint/departed-stock-zero-controls/pins.json",
 				"research/yt-maint/neutral-owner-stock-controls/pins.json":
-				gatewayPin = true
+				additionalSource = true
 			}
 		}
-		if (!evolvedChainSourceReference(n) && !gatewayPin) || !validHash(h) {
+		if (!evolvedChainSourceReference(n) && !additionalSource) || !validHash(h) {
 			return fail(fmt.Errorf("invalid source reference/hash: %s", n))
 		}
 	}
 	layout := []int{4052, 4150, 4151}
 	first := []int{}
 	switch d.BeforeSHA256["YTDATA.DAT"] {
-	case "40947d888c7bd9192acfc12d2531d6414fe6392c9c815ead42ea4d28ef6325bf", "0e5d8934af1be3debc72708ecdd3e2825a2c4000398253fc8b793340907669a6", "277c3cadeea74b02596c3d832566ff7de5b39a7a5a1b8edbd9a2ac563edd31b6":
+	case "40947d888c7bd9192acfc12d2531d6414fe6392c9c815ead42ea4d28ef6325bf":
+		if survivor {
+			return fail(fmt.Errorf("no five-day survivor for this world"))
+		}
+	case "0e5d8934af1be3debc72708ecdd3e2825a2c4000398253fc8b793340907669a6", "277c3cadeea74b02596c3d832566ff7de5b39a7a5a1b8edbd9a2ac563edd31b6":
+	case "7e470653aabe81d1d3402d8810aca8e2c745e800d0295abcf575d5d7e2a309d3":
+		if !survivor {
+			return fail(fmt.Errorf("convergence world requires survivor profile"))
+		}
+		fallthrough
 	case "f545d697b28d93910407cfeb7baac96666062ebe3cb5ac3334d6a3e85f5e45b7":
 		first = []int{4053}
 		layout = []int{4052, 4053, 4150, 4151}
 	default:
 		return fail(fmt.Errorf("four qualified evolved occupied originals required"))
 	}
-	result := make([]qbmaint.EvolvedOccupiedDayInputs, 0, 3)
+	result := make([]qbmaint.EvolvedOccupiedDayInputs, 0, len(d.Days))
 	for index, p := range d.Days {
 		records := layout
-		if index >= 3 {
+		if gateway && index >= 3 {
 			records = []int{4052, 4054, 4150, 4151}
 		}
 		if index == 0 {

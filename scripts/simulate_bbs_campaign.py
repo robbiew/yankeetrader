@@ -41,23 +41,39 @@ class Caller:
         self.campaign=campaign;self.uid=uid;self.alias=alias;self.classic=classic
         self.hazards=set();self.started=time.monotonic()
         with campaign.lock:
-            self.index=len(campaign.callers)+1;campaign.callers.append(self)
+            campaign.next_node+=1
+            self.index=campaign.next_node
         self.node=campaign.root/f'node-{self.index}'
         self.node.mkdir()
         (self.node/'DOOR32.SYS').write_text(f'2\n0\n38400\nSimulated TCP BBS\n{uid}\n{alias}\n{alias}\n10\n{minutes}\n{emulation}\n{self.index}\n')
-        listener=socket.socket();listener.bind(('127.0.0.1',0));listener.listen(1)
-        self.endpoint=listener.getsockname();self.client=socket.create_connection(self.endpoint)
-        self.server,_=listener.accept();listener.close()
-        self.master,slave=pty.openpty()
-        options=[] if classic else ['-compact']
-        if not emulation:options.append('-ascii')
-        with (self.node/'stderr.txt').open('wb') as diagnostic:
-            self.proc=subprocess.Popen([str(campaign.binary),*options,'-data',str(campaign.data),'-drop',str(self.node),'-system','campaign-bbs'],stdin=slave,stdout=slave,stderr=diagnostic,env={**os.environ,'GORACE':f'halt_on_error=1 log_path={self.node}/race'})
-        os.close(slave)
-        with campaign.lock:campaign.peak_processes=max(campaign.peak_processes,sum(getattr(c,'proc',None)is not None and c.proc.poll()is None for c in campaign.callers))
+        # Register only running nodes. A bind or launch error must remain
+        # the primary error and leave no half-created caller for reporting.
+        with socket.socket() as listener:
+            listener.bind(('127.0.0.1',0))
+            listener.listen(1)
+            self.endpoint=listener.getsockname()
+            self.client=socket.create_connection(self.endpoint)
+            try:
+                self.server,_=listener.accept()
+                self.master,slave=pty.openpty()
+                try:
+                    options=[] if classic else ['-compact']
+                    if not emulation:options.append('-ascii')
+                    with (self.node/'stderr.txt').open('wb') as diagnostic:
+                        self.proc=subprocess.Popen([str(campaign.binary),*options,'-data',str(campaign.data),'-drop',str(self.node),'-system','campaign-bbs'],stdin=slave,stdout=slave,stderr=diagnostic,env={**os.environ,'GORACE':f'halt_on_error=1 log_path={self.node}/race'})
+                finally:
+                    os.close(slave)
+            except BaseException:
+                self.client.close()
+                if hasattr(self,'server'):self.server.close()
+                if hasattr(self,'master'):os.close(self.master)
+                raise
         self.probes=0;self.raw=bytearray();self.clean=b'';self.cursor=0;self.inputs=[];self.closed=False
         self.bridge_error=None;self.expected_exit=0;self.forced_stop=False
         self.thread=threading.Thread(target=self.bridge,daemon=True);self.thread.start()
+        with campaign.lock:
+            campaign.callers.append(self)
+            campaign.peak_processes=max(campaign.peak_processes,sum(c.proc.poll() is None for c in campaign.callers))
         self.login()
     def bridge(self):
         try:
@@ -170,7 +186,7 @@ class Caller:
 class Campaign:
     def __init__(self,root,binary,seed=36,threshold=20,sectors=32):
         self.root=root;root.mkdir(parents=True,exist_ok=False);self.data=root/'world';self.binary=binary
-        self.callers=[];self.actions=[];self.findings=[];self.lock=threading.Lock();self.started=time.time();self.snapshots_checked=0;self.peak_processes=0
+        self.next_node=0;self.callers=[];self.actions=[];self.findings=[];self.lock=threading.Lock();self.started=time.time();self.snapshots_checked=0;self.peak_processes=0
         self.driver_source=Path(__file__).read_bytes()
         (root/'driver.py').write_bytes(self.driver_source)
         self.runtime_patch=subprocess.check_output(['git','diff','HEAD','--','internal','cmd'],cwd=ROOT)

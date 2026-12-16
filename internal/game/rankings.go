@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/big"
 	"sort"
+
+	"github.com/robbiew/yankeetrader/internal/qbplayer"
 )
 
 // Ranking rows intentionally contain public scoreboard fields only.
@@ -22,15 +24,6 @@ type TeamRank struct {
 type Rankings struct {
 	Players []PlayerRank
 	Teams   []TeamRank
-}
-
-// scoreAdd saturates at the existing save's score bound. No valid balance or
-// inventory can overflow the accumulator or make the scoreboard unavailable.
-func scoreAdd(total, quantity, weight int64) int64 {
-	if quantity > (MaxMoney-total)/weight {
-		return MaxMoney
-	}
-	return total + quantity*weight
 }
 
 func rankPercent(score, leader int64) string {
@@ -65,7 +58,7 @@ func (w *World) rankingSnapshot(stored bool) Rankings {
 	for _, sector := range w.Sectors {
 		if sector.Defense != nil && sector.Defense.Owner > 0 {
 			owner := sector.Defense.Owner
-			defenses[owner] = scoreAdd(defenses[owner], sector.Defense.Fighters, 100)
+			defenses[owner] = qbplayer.AddDefense(defenses[owner], sector.Defense.Fighters, MaxMoney)
 		}
 	}
 	report := Rankings{}
@@ -79,15 +72,12 @@ func (w *World) rankingSnapshot(stored bool) Rankings {
 			if stored {
 				score = p.StoredScore
 			} else {
-				score = defenses[p.ID]
-				if p.DangerScanner {
-					score = scoreAdd(score, 1, DangerScannerPrice)
+				inventory := qbplayer.Inventory{
+					Shields: p.Shields, Fighters: p.Fighters, Holds: p.Holds, Cargo: p.Cargo, Credits: p.Credits,
+					Scanner: p.DangerScanner, Missiles: p.Missiles, Plasma: p.Plasma, Ports: int64(ports[p.ID]),
+					Ground: p.Ground, Mines: p.Mines,
 				}
-				for _, part := range [][2]int64{{p.Shields, 50}, {p.Fighters, 100}, {p.Holds, 2500},
-					{p.Cargo[0], 20}, {p.Cargo[1], 30}, {p.Cargo[2], 40}, {p.Credits, 1},
-					{p.Missiles, 1000}, {p.Plasma, 1000000}, {int64(ports[p.ID]), 50000}, {p.Ground, 750}, {p.Mines, 2500}} {
-					score = scoreAdd(score, part[0], part[1])
-				}
+				score = inventory.Score(defenses[p.ID], MaxMoney)
 			}
 		}
 		report.Players = append(report.Players, PlayerRank{ID: p.ID, Alias: p.Alias, Team: p.Team, Ports: ports[p.ID], Score: score})

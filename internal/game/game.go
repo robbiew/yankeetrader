@@ -65,6 +65,7 @@ type Port struct {
 	Updated            time.Time
 }
 type World struct {
+	DailyCloakDecay      bool            `json:",omitempty"`
 	QBRecipe             *QBRecipe       `json:",omitempty"`
 	arrival              *arrivalContext // Bound-login runtime only; never serialized.
 	NextPlanetGeneration uint64
@@ -605,6 +606,9 @@ func (w *World) maintenancePhases(now time.Time, rng func() float64) (Maintenanc
 	today := day(now)
 	if today <= w.LastMaintenance {
 		return out, nil
+	}
+	if w.DailyCloakDecay {
+		out.CloaksDecayed, out.CloaksExpired = w.decayDailyCloaks(now)
 	}
 	w.retireInactivePlayers(now)
 	w.overcrowding(now, rng)

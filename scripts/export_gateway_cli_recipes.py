@@ -41,7 +41,10 @@ def build():
 
 
 def export(out):
-    rows=build()
+    return export_rows(out, build())
+
+
+def export_rows(out, rows):
     out=Path(out)
     out.mkdir()
     try:

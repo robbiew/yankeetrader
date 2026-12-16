@@ -7,6 +7,18 @@ from simulate_bbs_campaign import Caller, carrier_exit_ok
 
 
 class CarrierLossTests(unittest.TestCase):
+    def test_bind_failure_preserves_original_error(self):
+        import tempfile
+        import threading
+        from pathlib import Path
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp, patch('simulate_bbs_campaign.socket.socket') as socket:
+            campaign=Mock(root=Path(temp), callers=[], next_node=0, lock=threading.Lock())
+            socket.return_value.__enter__.return_value.bind.side_effect=PermissionError("bind denied")
+            with self.assertRaisesRegex(PermissionError,"bind denied"):
+                Caller(campaign,101,'Atlas')
+            self.assertEqual(campaign.callers,[])
+
     def caller(self):
         caller=Caller.__new__(Caller)
         caller.proc=Mock();caller.client=Mock();caller.thread=Mock();caller.save=Mock();caller.stderr_text=Mock(return_value="")

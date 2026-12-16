@@ -24,6 +24,9 @@ type EvolvedOccupiedTailStats struct {
 // unit victory and inactive lottery from modeled state and suffix helper clocks.
 // It does not publish metadata or reports; unsupported paths fail atomically.
 func ReplayEvolvedOccupiedTail(before []byte, in EvolvedTailInputs) ([]byte, EvolvedOccupiedTailStats, error) {
+	return replayOccupiedTail(before, in, false)
+}
+func replayOccupiedTail(before []byte, in EvolvedTailInputs, survivor bool) ([]byte, EvolvedOccupiedTailStats, error) {
 	fail := func(s string) ([]byte, EvolvedOccupiedTailStats, error) {
 		return nil, EvolvedOccupiedTailStats{}, fmt.Errorf("evolved occupied tail: %s", s)
 	}
@@ -32,8 +35,12 @@ func ReplayEvolvedOccupiedTail(before []byte, in EvolvedTailInputs) ([]byte, Evo
 	}
 	work := bytes.Clone(before)
 	day, ok := integer([4]byte(before[81:85]))
-	if !ok || (day != 306 && day != 307) {
-		return fail("child days 307/308")
+	first := 306
+	if survivor {
+		first = 308
+	}
+	if !ok || (day != first && day != first+1) {
+		return fail("unexpected child day")
 	}
 
 	raw := func(r, o int) [4]byte { a := (r-1)*RecordSize + o; return [4]byte(work[a : a+4]) }
@@ -116,7 +123,7 @@ func ReplayEvolvedOccupiedTail(before []byte, in EvolvedTailInputs) ([]byte, Evo
 	if xannor > 10000 || neutral > 37 {
 		return fail("bounded faction totals")
 	}
-	if mercenaryCount > 1 || stats.MercenaryForce != 0 && stats.MercenaryForce != 97525 {
+	if mercenaryCount > 1 || !survivor && stats.MercenaryForce != 0 && stats.MercenaryForce != 97525 {
 		return fail("only absent/97525 Mercenary force admitted")
 	}
 	rng := qbrng.New(in.State)

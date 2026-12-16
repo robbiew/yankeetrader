@@ -7,7 +7,7 @@ Build a modern Go BBS door using godoors, grounded in the supplied original 3.6 
 ## Current implementation and next work — checked 2026-12-16
 
 This section is the current planning baseline, checked against merged `main`
-through `64a45e8d` after #195, plus local v5 chain work, including the later composition/stock phases audited below
+through `64a45e8d` after #195, plus local v5 and v6 chain work, including the later composition/stock phases audited below
 (earlier recovery includes bounded maintenance replay PRs #151–155 and #158–163 and merged numeric PRs #117–138 and #140–150 and merged maintenance PRs #88, #90–94 and #97–116, cursor fix #95 and smoke evidence #96), including PRs [#73](https://github.com/robbiew/yankeetrader/pull/73)
 (port rules/pricing), [#74](https://github.com/robbiew/yankeetrader/pull/74)
 (warp rules), [#75](https://github.com/robbiew/yankeetrader/pull/75)
@@ -455,12 +455,19 @@ runs post-Mercenary lottery, inactive ranks, news rotation and physical
 scoring before the next handoff. The six scenario families share no captured
 child input. Existing recipe versions retain their admission rules.
 
-**Separate work.** The four longer survivor profiles in
-[the survivor replay](yt-maint/SURVIVOR_CHAIN_REPLAY.md) have Python evidence
-and Go port coverage. Their distinct prefixes and encounters need separate
-Go qualification. Active-player maintenance, hiring, interception actions,
-general error handling, playable integration, DOS save interoperability and
-native Windows/live BBS acceptance remain separate.
+**Qualified locally.** [Five-day survivor CLI v6](yt-maint/REPLAY_CLI.md#five-day-survivors-v6)
+covers all four profiles. The [active-player controls](yt-maintenance-lottery/IMPLEMENTATION.md)
+cover all 41 player blocks plus 24 cleanup directories and radio files.
+The playable engine shares the optional cloak rule and preserves the setting
+through both season transitions. [Host acceptance](../docs/MAINTENANCE_ACCEPTANCE.md)
+includes a local loopback check, restart tests and a Windows workflow for review.
+
+**Remaining gates.** Reconstruct complete active-world side effects across
+ownership, hiring, interceptions, lottery and reporting from original inputs.
+Verify full file and RNG agreement before considering wider production use.
+Native Windows execution, filesystem power-loss recovery and real BBS node
+acceptance still require target environments. General DOS save interchange
+is outside the admitted replay profiles.
 
 ### Completed bounded departure/stock replay
 

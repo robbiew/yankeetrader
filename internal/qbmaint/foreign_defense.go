@@ -28,10 +28,18 @@ type ForeignDefenseStats struct {
 // zero. Routing, moving-group deposition, news and score publication are separate.
 // Invalid inputs return nil/zero statistics without mutating caller storage.
 func ReplayForeignDefense(before []byte, in ForeignDefenseInputs) ([]byte, ForeignDefenseStats, error) {
+	if in.Sector != 854 {
+		return nil, ForeignDefenseStats{}, fmt.Errorf("foreign defense: sector 854 required")
+	}
+	return replayForeignDefenseAt(before, in)
+}
+
+// The survivor chain derives the encounter sector from the actual route.
+func replayForeignDefenseAt(before []byte, in ForeignDefenseInputs) ([]byte, ForeignDefenseStats, error) {
 	fail := func(s string) ([]byte, ForeignDefenseStats, error) {
 		return nil, ForeignDefenseStats{}, fmt.Errorf("foreign defense: %s", s)
 	}
-	if len(before) != WorldRecords*RecordSize || in.State > 0xffffff || in.Group < 2 || in.Group > 20 || in.Sector != 854 || in.Force < 1 || in.Force > 10000 {
+	if len(before) != WorldRecords*RecordSize || in.State > 0xffffff || in.Group < 2 || in.Group > 20 || in.Sector < 8 || in.Sector > 3000 || in.Force < 1 || in.Force > 10000 {
 		return fail("bounded world/group/sector/force/state")
 	}
 	raw := func(r, o int) [4]byte { a := (r-1)*RecordSize + o; return [4]byte(before[a : a+4]) }

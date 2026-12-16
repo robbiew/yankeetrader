@@ -523,10 +523,43 @@ jobs:
         with:
           go-version: '1.23.x'
           cache-dependency-path: yankeetrader/go.sum
-      - name: Verify all modeled children and the compiled v5 CLI
+      - name: Verify stock, gateway and survivor chains with the compiled v5 and v6 CLI
         run: |
+          python3 scripts/export_survivor_chains.py --check
           python3 scripts/export_gateway_chains.py --check
           python3 scripts/test_gateway_cli_recipes.py
+
+  windows-host:
+    name: Windows x64 Door32 and maintenance restart checks
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: yankeetrader
+    steps:
+      - name: Check out Yankee Trader
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: yankeetrader
+          persist-credentials: false
+      - name: Check out minimum supported GoDoors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: robbiew/godoors
+          ref: d040641937f3d153eefa9d46f23049c4cf91994e
+          path: godoors
+          persist-credentials: false
+      - name: Set up minimum supported Go version
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.23.x'
+          cache-dependency-path: yankeetrader/go.sum
+      - name: Exercise Windows store locking and process restart
+        run: go test -count=1 -run 'TestMaintenanceProcessExit|TestDailyCloakMaintenanceAtomic|TestQBDailyCloakSeasonContinuity' ./internal/store
+      - name: Build Windows game
+        run: go build -buildvcs=false -o "$env:RUNNER_TEMP/yt.exe" ./cmd/yt
+      - name: Check inherited socket and return to host
+        run: python scripts/check_door32_host.py "$env:RUNNER_TEMP/yt.exe"
 
   multicaller:
     name: Multi-caller Door32 victory campaign
@@ -557,6 +590,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p test_simulate_bbs_campaign.py
           go build -race -buildvcs=false -o bin/yt ./cmd/yt
+          python3 scripts/check_door32_host.py bin/yt
           python3 scripts/simulate_bbs_campaign.py --out "$RUNNER_TEMP/yt-multicaller" --seed 146
       - name: Show campaign outcome
         if: always()

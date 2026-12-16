@@ -27,10 +27,25 @@ func gatewayReports(before map[string][]byte, world []byte, in AuxInputs, mobile
 			stats.Physical[i][column] += n
 		}
 	}
+	if mobile.MineLosses > 0 {
+		if len(mobile.Events) != 0 {
+			return nil, fmt.Errorf("mixed mine events")
+		}
+		stats.Losses[0] = mobile.MineLosses
+		extra = append(extra, fmt.Sprintf(" *** %d Xannor hit sector mines in sector %d!", mobile.MineLosses, mobile.FatalMineSector), " *** The Xannor were killed!")
+	}
 	for _, e := range mobile.Events {
+		if d := e.Defense; d != nil {
+			stats.Losses[0] += d.InitialForce
+			stats.Losses[1] += d.InitialDefenders - d.Defenders
+			extra = append(extra, fmt.Sprintf(" *** Mercenaries: lost %d, dstrd %d (Xannor ftrs dstrd)", d.XDamage, d.DefenderDamage))
+			continue
+		}
 		name := "The Wanderer"
 		if e.Sector == mobile.BaseSector {
 			name = "Mercenary Base"
+		} else if e.Sector == 854 && e.Sector != mobile.WandererSector {
+			name = "Route Haven"
 		} else if e.Sector != mobile.WandererSector {
 			return nil, fmt.Errorf("unknown assault")
 		}
@@ -65,7 +80,7 @@ func gatewayReports(before map[string][]byte, world []byte, in AuxInputs, mobile
 		}
 	}
 	a, b := stats.Physical[0], stats.Physical[1]
-	if b[0]+stats.Losses[0] != a[0] || b[1] != tail.FinalForce || b[1]+tail.Losses != a[1]+pickup+tail.transferred || b[2]+tail.transferred != a[2] {
+	if b[0]+stats.Losses[0] != a[0] || b[1] != tail.FinalForce || b[1]+stats.Losses[1]+tail.Losses != a[1]+pickup+tail.transferred || b[2]+tail.transferred != a[2] {
 		return nil, fmt.Errorf("gateway faction ledger")
 	}
 	files, _, err := formatChildReports(before, in, stats, extra, merc)

@@ -136,19 +136,7 @@ func ReplayGatewayChain(before map[string][]byte, name string, days []EvolvedOcc
 	if err != nil {
 		return nil, err
 	}
-	var result []GatewayDay
-	for _, r := range prefix {
-		final, draws := r.Tail.FinalState, r.Ports.RNGDraws+r.Planets.Draws+r.Mobile.Draws+r.Tail.Draws
-		if v := r.Initial; v != nil {
-			final = v.Tail.FinalState
-			draws = v.Planets.Draws + v.Routing.Draws + v.Tail.Draws
-		}
-		candidate := r.Tail.Candidate
-		if r.Initial != nil {
-			candidate = r.Initial.Tail.Candidate
-		}
-		result = append(result, GatewayDay{Day: r.Day, Draws: draws, FinalState: final, Files: r.Files, LotteryCandidate: candidate})
-	}
+	result := occupiedRows(prefix)
 	files, err := c.install(prefix[2].Files)
 	if err != nil {
 		return nil, err
@@ -193,11 +181,11 @@ func (c gatewayScenario) advance(before map[string][]byte, d EvolvedOccupiedDayI
 	if c.family != "gateway" {
 		profile = &c
 	}
-	world, p, err := replayOccupiedChildPlanets(world, EvolvedPlanetInputs{State: d.InitialState, Clocks: d.Planets}, true, profile)
+	world, p, err := replayOccupiedChildPlanets(world, EvolvedPlanetInputs{State: d.InitialState, Clocks: d.Planets}, gatewayChild, profile)
 	if err != nil {
 		return zero, err
 	}
-	world, m, err := replayOccupiedHomeMobile(world, ContinuationInputs{State: p.FinalState, Helpers: d.HomeHelpers}, true, profile)
+	world, m, err := replayOccupiedHomeMobile(world, ContinuationInputs{State: p.FinalState, Helpers: d.HomeHelpers}, gatewayChild, profile)
 	if err != nil {
 		return zero, err
 	}
@@ -295,4 +283,21 @@ func (c gatewayScenario) mercenary(w []byte, in EvolvedTailInputs) ([]byte, gate
 		err = fmt.Errorf("unknown gateway family")
 	}
 	return w, s, err
+}
+
+func occupiedRows(prefix []EvolvedOccupiedDayResult) []GatewayDay {
+	var result []GatewayDay
+	for _, r := range prefix {
+		final, draws := r.Tail.FinalState, r.Ports.RNGDraws+r.Planets.Draws+r.Mobile.Draws+r.Tail.Draws
+		if v := r.Initial; v != nil {
+			final = v.Tail.FinalState
+			draws = v.Planets.Draws + v.Routing.Draws + v.Tail.Draws
+		}
+		candidate := r.Tail.Candidate
+		if r.Initial != nil {
+			candidate = r.Initial.Tail.Candidate
+		}
+		result = append(result, GatewayDay{Day: r.Day, Draws: draws, FinalState: final, Files: r.Files, LotteryCandidate: candidate})
+	}
+	return result
 }
