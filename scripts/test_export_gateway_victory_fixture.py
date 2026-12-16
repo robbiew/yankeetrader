@@ -8,6 +8,16 @@ class GatewayVictoryFixture(unittest.TestCase):
     def reject(self,change):
         d=copy.deepcopy(self.expected);change(d)
         with self.assertRaises(AssertionError):e.validate(d,self.expected)
+    def test_unguarded_receipts(self):
+        expected=json.loads(e.UNGUARDED.read_text())
+        self.assertEqual(len(expected['cases']),24)
+        self.assertEqual(expected['native_audit']['rng_witness_checks'],1302)
+        for field in ('initial_state','before_sha256','expected_sha256','helpers','seeds','statistics'):
+            changed=copy.deepcopy(expected)
+            del changed['cases'][0][field]
+            with self.assertRaises(AssertionError):
+                e.validate_unguarded(changed,expected)
+
     def test_complete_inventory_receipts_and_portable_bytes(self):
         self.assertEqual(len(self.expected['cases']),12)
         self.reject(lambda d:d['cases'].pop())

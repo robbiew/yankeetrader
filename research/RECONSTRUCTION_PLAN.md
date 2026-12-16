@@ -7,7 +7,7 @@ Build a modern Go BBS door using godoors, grounded in the supplied original 3.6 
 ## Current implementation and next work — checked 2026-12-15
 
 This section is the current planning baseline, checked against merged `main`
-through `625d7b9e` after #193, plus gateway home and mobile continuation, including the later composition/stock phases audited below
+through `9d9c72a4` after #194, plus unguarded gateway Mercenary replay, including the later composition/stock phases audited below
 (earlier recovery includes bounded maintenance replay PRs #151–155 and #158–163 and merged numeric PRs #117–138 and #140–150 and merged maintenance PRs #88, #90–94 and #97–116, cursor fix #95 and smoke evidence #96), including PRs [#73](https://github.com/robbiew/yankeetrader/pull/73)
 (port rules/pricing), [#74](https://github.com/robbiew/yankeetrader/pull/74)
 (warp rules), [#75](https://github.com/robbiew/yankeetrader/pull/75)
@@ -444,10 +444,14 @@ Gateway home and mobile replay now consumes the calculated planet world and
 RNG state in all 36 phases. Tests cover cache normalization, home assaults,
 group 20 travel and the 12 guarded Mercenary handoffs.
 
-**Next is the remaining gateway Mercenary matrix.** Reuse the existing
-`empty`, `pickup`, `mine-pickup` and `fatal-before-pickup` cases. Keep the
-two guarded paths already covered. Then add the post-Mercenary lottery
-and reports before composing four/five-day stock/gateway chains and their CLI.
+The four unguarded Mercenary scenarios now consume all 24 corresponding
+mobile results. Tests cover zero and positive pickups, mine losses before
+pickup, fatal rolls, next-day holds and no surviving deployment. The two
+guarded scenarios retain separate admission.
+
+**Next is the post-Mercenary lottery and report replay.** Carry each
+calculated Mercenary state forward once, including days without movement.
+Then compose four/five-day stock/gateway chains and their CLI.
 Do not repeat completed three-day chains, CLI profiles, ports or numeric recovery.
 Encounter/interception actions, complete maintenance and production integration
 remain separate. Do not repeat completed

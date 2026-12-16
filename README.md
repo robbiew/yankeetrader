@@ -3139,6 +3139,18 @@ return no world or partial results.
 
 Tests compare 36 modeled worlds, 684 routes and 324 fatal assaults with
 the existing Python replay. All 12 guarded phases also feed directly into
-`ReplayGatewayVictoryMercenary`. The other four Mercenary scenarios, lottery
-and reports still need integration. This research API leaves playable
-maintenance, saves and CLI profiles unchanged.
+`ReplayGatewayVictoryMercenary`.
+
+## Unguarded gateway Mercenary movement
+
+`ReplayUnguardedGatewayMercenary` continues the Go mobile world and RNG
+state for `empty`, `pickup`, `mine-pickup` and `fatal-before-pickup`.
+Survivors stop at sector 3000 even when the cache is empty. They take any
+stock after mine losses and hold the gateway the next day. In the fatal case
+all three mines consume their rolls, but only one mine is spent. Stock stays
+on the planet and no Mercenary group returns the next day.
+
+Tests check 24 modeled phases against the existing Python replay. Together
+with the 12 guarded phases, this covers all six retained scenarios through
+Mercenary movement. Lottery and reports still need integration. These research
+APIs leave playable maintenance, saves and CLI profiles unchanged.

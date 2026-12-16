@@ -163,6 +163,15 @@ from Go ports and planets. They compare all 684 routes, 324 home assaults,
 continue through the existing victory API. Verify with
 `python3 scripts/test_export_gateway_mobile_fixture.py` and
 `go test ./internal/qbmaint -run TestGatewayMobile`. The full native file
-comparisons still qualify the Python chains. Next are the four remaining
-Mercenary scenarios in item 4, then lottery and reports. Full four- and
-five-day Go chains remain open.
+comparisons still qualify the Python chains.
+
+Item 4 is now complete for the retained gateway matrix.
+`ReplayUnguardedGatewayMercenary` consumes the other 24 Go mobile handoffs.
+The shared exporter checks all six scenarios in one pass. The four new
+scenarios account for 144 six-file comparisons and 1,302 RNG witnesses.
+Go tests compare complete modeled worlds, route prefixes, reseeds, rolls,
+losses, captures and holds. Run
+`python3 scripts/test_export_gateway_victory_fixture.py` and
+`go test ./internal/qbmaint -run TestGateway`. Item 5 follows from the
+computed final states. Lottery, reports and full four- and five-day Go
+chains remain open.

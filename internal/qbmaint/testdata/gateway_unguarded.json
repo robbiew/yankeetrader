@@ -1,0 +1,2107 @@
+{
+  "format": "qb-gateway-unguarded-v1",
+  "cases": [
+    {
+      "before_sha256": "583783df3b2d74ce8729ee85d8e689e33eb989596f7d21dbb13e1cbffb858d84",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "35399a4114856963d5f5ae46c1a759b9764626c54867fadb42a52e9c5e6e0650",
+      "final_state": 5452338,
+      "draws": 5,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 97337
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97337,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 0,
+        "events": [
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 97337,
+            "force": 97337,
+            "pickup": 0
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "empty/child-1/observed-a",
+      "rng_witness_checks": 46
+    },
+    {
+      "before_sha256": "71656706d203e6267343b639708cdabab2080e7c28c05ba19303116ba40da10c",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "71656706d203e6267343b639708cdabab2080e7c28c05ba19303116ba40da10c",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 97337,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97337,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "empty/child-2/observed-a",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "583783df3b2d74ce8729ee85d8e689e33eb989596f7d21dbb13e1cbffb858d84",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "35399a4114856963d5f5ae46c1a759b9764626c54867fadb42a52e9c5e6e0650",
+      "final_state": 5452338,
+      "draws": 5,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 97337
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97337,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 0,
+        "events": [
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 97337,
+            "force": 97337,
+            "pickup": 0
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "empty/child-1/observed-b",
+      "rng_witness_checks": 46
+    },
+    {
+      "before_sha256": "71656706d203e6267343b639708cdabab2080e7c28c05ba19303116ba40da10c",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "71656706d203e6267343b639708cdabab2080e7c28c05ba19303116ba40da10c",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 97337,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97337,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "empty/child-2/observed-b",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "583783df3b2d74ce8729ee85d8e689e33eb989596f7d21dbb13e1cbffb858d84",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "35399a4114856963d5f5ae46c1a759b9764626c54867fadb42a52e9c5e6e0650",
+      "final_state": 5452338,
+      "draws": 5,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 97337
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97337,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 0,
+        "events": [
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 97337,
+            "force": 97337,
+            "pickup": 0
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "empty/child-1/observed-c",
+      "rng_witness_checks": 46
+    },
+    {
+      "before_sha256": "71656706d203e6267343b639708cdabab2080e7c28c05ba19303116ba40da10c",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "71656706d203e6267343b639708cdabab2080e7c28c05ba19303116ba40da10c",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 97337,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97337,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "empty/child-2/observed-c",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "21d61bb13f2976565ef7eaa389bf701d22e181e019e312e3efbd451137400786",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "ad19157dace48793600c910657642831a5d68d661d157cb69d522ff4f2cb18ed",
+      "final_state": 5452338,
+      "draws": 5,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 97374
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97374,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 37,
+        "events": [
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 97337,
+            "force": 97374,
+            "pickup": 37
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "pickup/child-1/observed-a",
+      "rng_witness_checks": 46
+    },
+    {
+      "before_sha256": "c28b0387b61279f74ad0359acd7871b009edff2b7e97351738219b5c3711043e",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "c28b0387b61279f74ad0359acd7871b009edff2b7e97351738219b5c3711043e",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 97374,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97374,
+        "initial_force": 97374,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "pickup/child-2/observed-a",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "21d61bb13f2976565ef7eaa389bf701d22e181e019e312e3efbd451137400786",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "ad19157dace48793600c910657642831a5d68d661d157cb69d522ff4f2cb18ed",
+      "final_state": 5452338,
+      "draws": 5,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 97374
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97374,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 37,
+        "events": [
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 97337,
+            "force": 97374,
+            "pickup": 37
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "pickup/child-1/observed-b",
+      "rng_witness_checks": 46
+    },
+    {
+      "before_sha256": "c28b0387b61279f74ad0359acd7871b009edff2b7e97351738219b5c3711043e",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "c28b0387b61279f74ad0359acd7871b009edff2b7e97351738219b5c3711043e",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 97374,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97374,
+        "initial_force": 97374,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "pickup/child-2/observed-b",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "21d61bb13f2976565ef7eaa389bf701d22e181e019e312e3efbd451137400786",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "ad19157dace48793600c910657642831a5d68d661d157cb69d522ff4f2cb18ed",
+      "final_state": 5452338,
+      "draws": 5,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 97374
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97374,
+        "initial_force": 97337,
+        "losses": 0,
+        "pickup": 37,
+        "events": [
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 97337,
+            "force": 97374,
+            "pickup": 37
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "pickup/child-1/observed-c",
+      "rng_witness_checks": 46
+    },
+    {
+      "before_sha256": "c28b0387b61279f74ad0359acd7871b009edff2b7e97351738219b5c3711043e",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "c28b0387b61279f74ad0359acd7871b009edff2b7e97351738219b5c3711043e",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 97374,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 97374,
+        "initial_force": 97374,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "pickup/child-2/observed-c",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "c105e16f0940ed7074bd397a5faada6307f7c7d3e02ce5faf183eaa2b9d86277",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "bbf58010413a67f190f49f215c0138365df0aac1aceaa8d8386607764956c8a8",
+      "final_state": 7053884,
+      "draws": 7,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 96662
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 96662,
+        "initial_force": 97337,
+        "losses": 712,
+        "pickup": 37,
+        "events": [
+          {
+            "kind": "mercenary-mine",
+            "sector": 3000,
+            "initial_force": 97337,
+            "force": 96625,
+            "losses": 712,
+            "initial_mines": 1,
+            "mines": 0,
+            "mines_spent": 1,
+            "rolls": [
+              712
+            ],
+            "initial_rng_state": 5452338,
+            "final_rng_state": 7053884,
+            "rng_draws": 2
+          },
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 96625,
+            "force": 96662,
+            "pickup": 37
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 5452338,
+          "timer": "48e17a7f",
+          "seeded_state": 10367538
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "mine-pickup/child-1/observed-a",
+      "rng_witness_checks": 48
+    },
+    {
+      "before_sha256": "5cdd7ba490bfb826235a73ec12b0c2aaf0281682b7a0e6fe0407eea0af3c0113",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "5cdd7ba490bfb826235a73ec12b0c2aaf0281682b7a0e6fe0407eea0af3c0113",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 96662,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 96662,
+        "initial_force": 96662,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "mine-pickup/child-2/observed-a",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "c105e16f0940ed7074bd397a5faada6307f7c7d3e02ce5faf183eaa2b9d86277",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "bbf58010413a67f190f49f215c0138365df0aac1aceaa8d8386607764956c8a8",
+      "final_state": 7053884,
+      "draws": 7,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 96662
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 96662,
+        "initial_force": 97337,
+        "losses": 712,
+        "pickup": 37,
+        "events": [
+          {
+            "kind": "mercenary-mine",
+            "sector": 3000,
+            "initial_force": 97337,
+            "force": 96625,
+            "losses": 712,
+            "initial_mines": 1,
+            "mines": 0,
+            "mines_spent": 1,
+            "rolls": [
+              712
+            ],
+            "initial_rng_state": 5452338,
+            "final_rng_state": 7053884,
+            "rng_draws": 2
+          },
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 96625,
+            "force": 96662,
+            "pickup": 37
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 5452338,
+          "timer": "48e17a7f",
+          "seeded_state": 10367538
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "mine-pickup/child-1/observed-b",
+      "rng_witness_checks": 48
+    },
+    {
+      "before_sha256": "5cdd7ba490bfb826235a73ec12b0c2aaf0281682b7a0e6fe0407eea0af3c0113",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "5cdd7ba490bfb826235a73ec12b0c2aaf0281682b7a0e6fe0407eea0af3c0113",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 96662,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 96662,
+        "initial_force": 96662,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "mine-pickup/child-2/observed-b",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "c105e16f0940ed7074bd397a5faada6307f7c7d3e02ce5faf183eaa2b9d86277",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "bbf58010413a67f190f49f215c0138365df0aac1aceaa8d8386607764956c8a8",
+      "final_state": 7053884,
+      "draws": 7,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 97337,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": true,
+            "final_sector": 3000,
+            "final_force": 96662
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 96662,
+        "initial_force": 97337,
+        "losses": 712,
+        "pickup": 37,
+        "events": [
+          {
+            "kind": "mercenary-mine",
+            "sector": 3000,
+            "initial_force": 97337,
+            "force": 96625,
+            "losses": 712,
+            "initial_mines": 1,
+            "mines": 0,
+            "mines_spent": 1,
+            "rolls": [
+              712
+            ],
+            "initial_rng_state": 5452338,
+            "final_rng_state": 7053884,
+            "rng_draws": 2
+          },
+          {
+            "kind": "mercenary-pickup",
+            "sector": 3000,
+            "planet_slot": 3,
+            "planet_name": "Gateway Cache",
+            "captured": true,
+            "initial_force": 96625,
+            "force": 96662,
+            "pickup": 37
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 5452338,
+          "timer": "48e17a7f",
+          "seeded_state": 10367538
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "mine-pickup/child-1/observed-c",
+      "rng_witness_checks": 48
+    },
+    {
+      "before_sha256": "5cdd7ba490bfb826235a73ec12b0c2aaf0281682b7a0e6fe0407eea0af3c0113",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "5cdd7ba490bfb826235a73ec12b0c2aaf0281682b7a0e6fe0407eea0af3c0113",
+      "final_state": 1747840,
+      "draws": 22,
+      "statistics": {
+        "desertion_draws": 21,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889,
+          3000
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 0,
+        "activations": [
+          {
+            "origin": 3000,
+            "force": 96662,
+            "gate": 0.10417938232421875,
+            "held": true
+          }
+        ],
+        "final_sectors": [
+          3000
+        ],
+        "force": 96662,
+        "initial_force": 96662,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [
+        "005c557d"
+      ],
+      "name": "mine-pickup/child-2/observed-c",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "787dfcf55bf727c2f9d3b1a7a7aad05e42f590d864ebed2d1e3c0825a75bf6b4",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "7201bee55f1ea530c5c0cd6722455e4d78f7d57664208709fa713cb20398dcf3",
+      "final_state": 280000,
+      "draws": 11,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 1,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": false,
+            "final_sector": null,
+            "final_force": 0
+          }
+        ],
+        "final_sectors": [],
+        "force": 0,
+        "initial_force": 1,
+        "losses": 1,
+        "pickup": 0,
+        "events": [
+          {
+            "kind": "mercenary-mine",
+            "sector": 3000,
+            "initial_force": 1,
+            "force": 0,
+            "losses": 1,
+            "initial_mines": 3,
+            "mines": 2,
+            "mines_spent": 1,
+            "rolls": [
+              712,
+              832,
+              75
+            ],
+            "initial_rng_state": 5452338,
+            "final_rng_state": 280000,
+            "rng_draws": 6
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 5452338,
+          "timer": "48e17a7f",
+          "seeded_state": 10367538
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 7053884,
+          "timer": "48e17a7f",
+          "seeded_state": 10367548
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 4698774,
+          "timer": "48e17a7f",
+          "seeded_state": 10367638
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "fatal-before-pickup/child-1/observed-a",
+      "rng_witness_checks": 50
+    },
+    {
+      "before_sha256": "b54b8c8265b32806b8cf5e63fcda3386ae52d0391e356bd01b2812f94fcd8d29",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "b54b8c8265b32806b8cf5e63fcda3386ae52d0391e356bd01b2812f94fcd8d29",
+      "final_state": 13982294,
+      "draws": 20,
+      "statistics": {
+        "desertion_draws": 20,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889
+        ],
+        "movement_gate_draws": 0,
+        "target_draws": 0,
+        "activations": [],
+        "final_sectors": [],
+        "force": 0,
+        "initial_force": 0,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [],
+      "name": "fatal-before-pickup/child-2/observed-a",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "787dfcf55bf727c2f9d3b1a7a7aad05e42f590d864ebed2d1e3c0825a75bf6b4",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "7201bee55f1ea530c5c0cd6722455e4d78f7d57664208709fa713cb20398dcf3",
+      "final_state": 280000,
+      "draws": 11,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 1,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": false,
+            "final_sector": null,
+            "final_force": 0
+          }
+        ],
+        "final_sectors": [],
+        "force": 0,
+        "initial_force": 1,
+        "losses": 1,
+        "pickup": 0,
+        "events": [
+          {
+            "kind": "mercenary-mine",
+            "sector": 3000,
+            "initial_force": 1,
+            "force": 0,
+            "losses": 1,
+            "initial_mines": 3,
+            "mines": 2,
+            "mines_spent": 1,
+            "rolls": [
+              712,
+              832,
+              75
+            ],
+            "initial_rng_state": 5452338,
+            "final_rng_state": 280000,
+            "rng_draws": 6
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 5452338,
+          "timer": "48e17a7f",
+          "seeded_state": 10367538
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 7053884,
+          "timer": "48e17a7f",
+          "seeded_state": 10367548
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 4698774,
+          "timer": "48e17a7f",
+          "seeded_state": 10367638
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "fatal-before-pickup/child-1/observed-b",
+      "rng_witness_checks": 50
+    },
+    {
+      "before_sha256": "b54b8c8265b32806b8cf5e63fcda3386ae52d0391e356bd01b2812f94fcd8d29",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "b54b8c8265b32806b8cf5e63fcda3386ae52d0391e356bd01b2812f94fcd8d29",
+      "final_state": 13982294,
+      "draws": 20,
+      "statistics": {
+        "desertion_draws": 20,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889
+        ],
+        "movement_gate_draws": 0,
+        "target_draws": 0,
+        "activations": [],
+        "final_sectors": [],
+        "force": 0,
+        "initial_force": 0,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [],
+      "name": "fatal-before-pickup/child-2/observed-b",
+      "rng_witness_checks": 61
+    },
+    {
+      "before_sha256": "787dfcf55bf727c2f9d3b1a7a7aad05e42f590d864ebed2d1e3c0825a75bf6b4",
+      "initial_state": 9178343,
+      "helpers": [
+        {
+          "family": 1,
+          "caller": 18639,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        },
+        {
+          "family": 2,
+          "caller": 19108,
+          "timer": "48e17a7f"
+        }
+      ],
+      "expected_sha256": "7201bee55f1ea530c5c0cd6722455e4d78f7d57664208709fa713cb20398dcf3",
+      "final_state": 280000,
+      "draws": 11,
+      "statistics": {
+        "desertion_draws": 3,
+        "desertion_sectors": [
+          474,
+          849,
+          2368
+        ],
+        "movement_gate_draws": 1,
+        "target_draws": 1,
+        "activations": [
+          {
+            "origin": 2368,
+            "force": 1,
+            "gate": 0.8999916911125183,
+            "held": false,
+            "candidates": [
+              975
+            ],
+            "target": 975,
+            "route": [
+              2368,
+              3000,
+              2998,
+              2988,
+              2979,
+              2976,
+              2981,
+              2971,
+              2967,
+              2216,
+              2210,
+              2207,
+              2198,
+              2201,
+              2200,
+              1364,
+              1359,
+              1369,
+              1367,
+              986,
+              980,
+              972,
+              966,
+              975
+            ],
+            "entered": [
+              3000
+            ],
+            "stopped_for_pickup": false,
+            "final_sector": null,
+            "final_force": 0
+          }
+        ],
+        "final_sectors": [],
+        "force": 0,
+        "initial_force": 1,
+        "losses": 1,
+        "pickup": 0,
+        "events": [
+          {
+            "kind": "mercenary-mine",
+            "sector": 3000,
+            "initial_force": 1,
+            "force": 0,
+            "losses": 1,
+            "initial_mines": 3,
+            "mines": 2,
+            "mines_spent": 1,
+            "rolls": [
+              712,
+              832,
+              75
+            ],
+            "initial_rng_state": 5452338,
+            "final_rng_state": 280000,
+            "rng_draws": 6
+          }
+        ]
+      },
+      "seeds": [
+        {
+          "family": "h1",
+          "caller": 18639,
+          "old_state": 15099355,
+          "timer": "48e17a7f",
+          "seeded_state": 10367707
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 5452338,
+          "timer": "48e17a7f",
+          "seeded_state": 10367538
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 7053884,
+          "timer": "48e17a7f",
+          "seeded_state": 10367548
+        },
+        {
+          "family": "h2",
+          "caller": 19108,
+          "old_state": 4698774,
+          "timer": "48e17a7f",
+          "seeded_state": 10367638
+        }
+      ],
+      "gates": [
+        "db656680"
+      ],
+      "name": "fatal-before-pickup/child-1/observed-c",
+      "rng_witness_checks": 50
+    },
+    {
+      "before_sha256": "b54b8c8265b32806b8cf5e63fcda3386ae52d0391e356bd01b2812f94fcd8d29",
+      "initial_state": 3175650,
+      "helpers": [],
+      "expected_sha256": "b54b8c8265b32806b8cf5e63fcda3386ae52d0391e356bd01b2812f94fcd8d29",
+      "final_state": 13982294,
+      "draws": 20,
+      "statistics": {
+        "desertion_draws": 20,
+        "desertion_sectors": [
+          205,
+          297,
+          365,
+          375,
+          474,
+          838,
+          849,
+          1189,
+          1353,
+          1415,
+          1981,
+          2061,
+          2185,
+          2400,
+          2429,
+          2517,
+          2721,
+          2828,
+          2839,
+          2889
+        ],
+        "movement_gate_draws": 0,
+        "target_draws": 0,
+        "activations": [],
+        "final_sectors": [],
+        "force": 0,
+        "initial_force": 0,
+        "losses": 0,
+        "pickup": 0,
+        "events": []
+      },
+      "seeds": [],
+      "gates": [],
+      "name": "fatal-before-pickup/child-2/observed-c",
+      "rng_witness_checks": 61
+    }
+  ],
+  "native_audit": {
+    "exact_comparisons": 144,
+    "files": 864,
+    "normalized_bytes": 0,
+    "rng_witness_checks": 1302
+  },
+  "sources": {
+    "scripts/export_gateway_victory_fixture.py": "c1b9f1ea73aaa26cff1144ddd571ceffa3190ed0a68c03f0fc8b0fcfc0e9ad2f",
+    "scripts/replay_maintenance_gateway_records.py": "704f6c5910499e21e37d6e63aa5c4c4e0ec4ea7a53ecc98eafea35ea78ebbb9d",
+    "scripts/replay_maintenance_gateway_mercenary.py": "b8d35e358e1a4c1008ef67ee429371046ac34fff85244439698a60f111a04ea5",
+    "scripts/replay_maintenance_stock_mercenary.py": "5148ff86b96ccd3945f5d2b2ec74cd1a3059850a2c88f98cd6bd7a536dda75be",
+    "scripts/replay_maintenance_gateway_npcs.py": "774f1cb1e6551db6f837eacac2c853e95bf48d5b0fac47ed898a1d218c00be97",
+    "scripts/replay_maintenance_gateway_ports.py": "38a84559ad357726d9a7eb225763300fe23ebcfb371b18e58fbb27b69060f67e",
+    "scripts/replay_maintenance_gateway_planets.py": "95b838342346adbb8723c854bd5eb27197d5915b825e434d7da6307028ae90fd",
+    "scripts/replay_maintenance_gateway_aux.py": "852e7125a24be136d31c5f9a7a9655539a5849c3fbb2814f1a40a0f920e4c980",
+    "scripts/replay_maintenance_evolved_combat_records.py": "f01527ce15bc036fed8a2422c2cda8b94f17b0634ab9905df7b155cc2924edf4",
+    "scripts/verify_maintenance_gateway_hazards.py": "5ea880b572259beb2cb3591d10208031215769bdbc24d35a7e8c348f9d1c4c95",
+    "research/yt-maint/gateway-hazard-controls/pins.json": "fff8758c16f18302ceda4115c1960f4bc859a3bd5333a29df1b5da3b70aa8e90",
+    "archive/dos-original/YTMAINT.EXE": "8fdb4d0a13a8a1f5dae9d41c22cfe5f55fb58f2de58a62fe163165a774ec26a6"
+  }
+}
