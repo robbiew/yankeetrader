@@ -2864,8 +2864,7 @@ six-file comparisons /864 native files and 1104 child RNG witnesses; no captures
 or observation hashes changed. Tests cover raw stock/fractions, held-versus-
 departed gates, derived paths/reseeds, physical conservation, owned output,
 restricted writes and late atomic refusal. [Scope and validation](research/yt-maint/GO_FRIENDLY_STOCK.md).
-This phase ends before lottery/reports/final metadata; full four-day Go/CLI
-composition remains separate; departed-garrison behavior is implemented below.
+The v5 chain continues from this phase through lottery and publication.
 Existing research profiles, playable maintenance, save 35 and release packages are unchanged.
 
 ### Bounded Go departed-garrison movement and same-scan activation
@@ -2885,8 +2884,8 @@ RNG witnesses; no acquisition bytes or observation hashes changed. Tests cover
 complete worlds/receipts, separate physical totals and pickup actors, raw zeros,
 owned writes, unchanged historical guards and late failures after pickup.
 [Scope and validation](research/yt-maint/GO_DEPARTED_STOCK.md).
-The API ends before lottery/reports/final metadata; complete four-day Go/CLI
-composition, general encounters and production maintenance remain separate.
+The v5 chain uses these receipts for final publication. General encounters and
+production maintenance remain separate.
 
 The main CI validation job now has a 120-minute allowance after its 90-minute
 limit canceled an otherwise progressing retained-evidence run. The departure
@@ -2910,8 +2909,7 @@ files and 855 child RNG witnesses; no captures or observation hashes changed.
 Tests verify whole worlds, helper/event order, incoming-only loss, neutral debit,
 actors/fractions/zeros, source-owned writes and late atomic failures. Historical
 held/departed profiles remain strict. [Scope and validation](research/yt-maint/GO_NEUTRAL_OWNER_STOCK.md).
-The API ends before lottery/reports/final metadata; full four-day Go composition,
-CLI admission and playable maintenance remain separate.
+The four-day v5 replay accounts for neutral transfers in the final scores.
 
 ### Bounded Go Mercenary fatal offense and surviving-stock continuation
 
@@ -2932,8 +2930,8 @@ RNG witnesses; no captures, observation hashes or frozen acquisition sources
 changed. Tests cover exact continuation, raw zeros, stock/governor preservation,
 ownership, late atomic failures and independently computed unqualified victory
 refusal. [Scope and validation](research/yt-maint/GO_DEFENDER_STOCK.md).
-This phase ends before lottery/reports/final metadata. Complete five-day Go/CLI
-composition, general large-force combat and playable maintenance remain separate.
+The five-day v5 replay covers the subsequent lottery and reports. General
+large-force combat and playable maintenance remain separate.
 
 ### Bounded Go victorious Mercenary gateway continuation
 
@@ -2952,9 +2950,8 @@ full gateway audit still checks 1296 files /1962 witnesses. No observations,
 hashes or frozen acquisition sources changed. Tests cover complete routes,
 casualty/faction conservation, source zeros, ownership and late atomic refusal.
 [Scope and validation](research/yt-maint/GO_GATEWAY_VICTORY.md).
-This API ends before lottery/reports/final metadata. Positive stock conversion,
-other gateway outcomes, general batch combat and full five-day Go/CLI composition
-remain separate; no playable policy or save/release format changed.
+The v5 replay includes the subsequent lottery and reports. General batch
+combat remains outside this profile.
 
 ### Bounded Go clear-gateway positive stock conversion
 
@@ -2972,26 +2969,15 @@ independent qualification checks 216 six-file comparisons /1296 native files and
 source zeros, conservation, ownership, atomic refusals and target-read/RNG-witness
 separation. No observations, hashes or frozen acquisition sources changed.
 [Scope and validation](research/yt-maint/GO_CLEAR_GATEWAY_STOCK.md).
-This phase ends before lottery/reports/final metadata. Full four-day Go composition,
-CLI selection, arbitrary stocks and playable maintenance remain separate; older
-joint garrison/stock and victory admission is unchanged.
+The phase ends before lottery and publication. The complete v5 chains below
+include both steps.
 
 ### Maintenance-chain composition audit
 
-The [composition audit](research/yt-maint/MAINTENANCE_COMPOSITION_AUDIT.md) checks
-merged main through #186 against the plan, source guards, Python chains and open
-PRs (none at the 2026-11-18 check). Initial/late-clock six-file replay, the
-three-day convergence chain and occupied day-306 composition/CLI already exist.
-Recent stock/gateway Go phases remain phase-only; their native-qualified Python
-chains do not establish complete four/five-day Go output.
-
-The first missing dependency identified was evolved occupied-combat planet economy
-on days 307/308, now implemented below. Corresponding mobile/tail/report continuation
-and its three-day parent remain. Later stock chains also need day-309/310 ports, gateway economy
-and routing, unimplemented gateway outcomes, once-only lottery, family-specific
-news/scores, internally chained Go files and then explicit CLI admission. Reuse
-existing captures, arithmetic and completed combat phases. Historical admissions,
-playable maintenance, save 35 and release formats are unchanged.
+The [composition audit](research/yt-maint/MAINTENANCE_COMPOSITION_AUDIT.md)
+tracks the original gaps and the Go implementations that closed them.
+The stock and gateway scenarios now reuse the three-day occupied parent and
+continue through day 309 or 310 with separate admission for each family.
 
 ### Bounded Go evolved occupied-combat planet economy
 
@@ -3009,9 +2995,6 @@ ownership, fractional/interest boundaries and late atomic event rejection;
 exporter controls enforce synthesis-before-targets and reject corruption/RNG
 oracle input. No captures, observation hashes or frozen sources changed.
 [Scope and validation](research/yt-maint/GO_EVOLVED_OCCUPIED_PLANETS.md).
-Matching evolved occupied-combat home/mobile continuation is now implemented
-below; tail, reports and the three-day parent remain. Full stock/gateway composition, CLI selection,
-playable maintenance, save 35 and release formats are unchanged.
 
 ### Bounded Go evolved occupied-combat home/mobile continuation
 
@@ -3031,7 +3014,7 @@ owned storage and early/late refusals. Five exporter controls protect provenance
 target-read ordering and RNG independence; no captures or native hashes changed.
 [Scope and validation](research/yt-maint/GO_EVOLVED_OCCUPIED_MOBILE.md).
 Evolved occupied-combat tail/reports are now implemented below. The three-day
-parent still precedes stock/gateway full chains or new CLI admission. Playable maintenance and save 35
+parent supplies the stock and gateway chains. Playable maintenance and save 35
 remain unchanged.
 
 ### Bounded Go evolved occupied-combat tail and reports
@@ -3050,8 +3033,7 @@ through tail and metadata into all five byte-exact reports, and cover owned
 storage and early/late atomic refusals. Five exporter controls revalidate existing
 864-file /1242-child-witness qualification without changing native evidence.
 [Scope and validation](research/yt-maint/GO_EVOLVED_OCCUPIED_TAIL_REPORTS.md).
-The complete three-day Go parent is now implemented below; explicit recipe/CLI
-admission remains separate. Phase fixtures alone do not establish a full Go chain;
+The complete three-day Go parent and CLI are described below. Phase fixtures alone do not establish a full Go chain;
 playable maintenance, save 35 and release formats are unchanged.
 
 ### Complete bounded Go evolved occupied-combat three-day chain
@@ -3071,9 +3053,7 @@ calendars, creation guards and last-day failures. Five exporter controls retain
 source/clock provenance and synthesis-before-target/RNG-independence boundaries.
 No native captures, observation hashes or old profile admission changed.
 [Scope and validation](research/yt-maint/GO_EVOLVED_OCCUPIED_CHAIN.md).
-The separate research recipe/CLI profile is now implemented below;
-stock/gateway full chains, playable policy, save 35 and release formats remain
-separate.
+The v4 and v5 profiles below reuse this chain.
 
 ### Research recipe/CLI v4: evolved occupied-combat chain
 
@@ -3152,5 +3132,19 @@ on the planet and no Mercenary group returns the next day.
 
 Tests check 24 modeled phases against the existing Python replay. Together
 with the 12 guarded phases, this covers all six retained scenarios through
-Mercenary movement. Lottery and reports still need integration. These research
-APIs leave playable maintenance, saves and CLI profiles unchanged.
+Mercenary movement.
+
+## Four- and five-day stock and gateway replay
+
+`qbmaint.ReplayGatewayChain` and the [research CLI v5](research/yt-maint/REPLAY_CLI.md#stock-and-gateway-chains-v5)
+now run all 44 retained stock and gateway scenarios from three original files.
+The replay applies the declared scenario edits to a copy of day 308, carries
+forward the calculated world, runs the lottery once after Mercenary movement
+and writes six DOS files per day. News preserves the original wording, line
+endings and pre-pickup counts. Scores use surviving physical forces.
+
+The 132 compiled CLI runs cover 558 daily results and 3,348 files, including
+repeated parent days. The checks compare file hashes, RNG states and draws
+with the existing Python rules. The separate native checks reuse the original
+captures. No new save format, playable maintenance mode or release is involved.
+Use `yt -maint` for live maintenance.

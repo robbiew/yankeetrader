@@ -209,6 +209,18 @@ func ReplayEvolvedOccupiedAux(before map[string][]byte, world []byte, in AuxInpu
 	if b[0]+stats.Losses[0] != a[0] || b[1]+stats.Losses[1] != a[1] || b[2] != a[2] {
 		return fail("casualty/physical faction conservation")
 	}
+	merc := []string{}
+	for _, b := range tail.Battles {
+		merc = append(merc, fmt.Sprintf(" *** %d Mercenaries attacking %d fighters beloning to The Xannor!", b.InitialForce, b.InitialDefenders), " *** The Mercenaries Won!")
+	}
+	return formatChildReports(before, in, stats, extra, merc)
+}
+
+func formatChildReports(before map[string][]byte, in AuxInputs, stats OccupiedReportStats, extra, merc []string) (map[string][]byte, OccupiedReportStats, error) {
+	fail := func(s string) (map[string][]byte, OccupiedReportStats, error) {
+		return nil, OccupiedReportStats{}, fmt.Errorf("child reports: %s", s)
+	}
+	b := stats.Physical[1]
 	stats.Scores = [2]int{100 * b[0], 100 * b[1]}
 	leader := max(stats.Scores[0], stats.Scores[1])
 	if leader <= 0 {
@@ -238,11 +250,7 @@ func ReplayEvolvedOccupiedAux(before map[string][]byte, world []byte, in AuxInpu
 	if len(extra) > 0 {
 		news = []byte(string(news[:at]) + strings.Join(extra, "\r\n") + "\r\n" + string(news[at:]))
 	}
-	if len(tail.Battles) > 0 {
-		merc := []string{}
-		for _, b := range tail.Battles {
-			merc = append(merc, fmt.Sprintf(" *** %d Mercenaries attacking %d fighters beloning to The Xannor!", b.InitialForce, b.InitialDefenders), " *** The Mercenaries Won!")
-		}
+	if len(merc) > 0 {
 		marker := []byte{0x1a}
 		if !bytes.HasSuffix(news, marker) {
 			return fail("news EOF framing")

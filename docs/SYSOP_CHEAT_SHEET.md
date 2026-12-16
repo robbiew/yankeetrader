@@ -232,3 +232,10 @@ one recipe and its three original before files to the same research command.
 A fresh `OUT/replay/` contains `day-1/` through `day-3/` (six files each) and one
 modeled receipt. Scheduled maintenance and modern save import/export are
 unchanged. See the [v4 instructions](../research/yt-maint/REPLAY_CLI.md#evolved-occupied-combat-three-day-profile-v4).
+
+Recipe v5 covers the four- and five-day stock and gateway research scenarios.
+Export the 132 bundles with `python3 scripts/export_gateway_cli_recipes.py --out NEW-DIR`.
+Use the [v5 walkthrough](../research/yt-maint/REPLAY_CLI.md#stock-and-gateway-chains-v5)
+to replay one bundle outside the game directory. The scenario deliberately
+edits a copy of the third day's world. Keep these DOS research files separate
+from live saves and continue using `yt -maint` for scheduled maintenance.

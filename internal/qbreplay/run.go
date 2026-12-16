@@ -70,9 +70,9 @@ func Run(c Config) (Receipt, error) {
 	var chain []qbmaint.ConvergenceDayInputs
 	var occupied qbmaint.OccupiedInputs
 	var evolved []qbmaint.EvolvedOccupiedDayInputs
-	if envelope.Format == EvolvedChainFormat {
+	if envelope.Format == EvolvedChainFormat || envelope.Format == GatewayFormat {
 		var v EvolvedChainDocument
-		v, evolved, e = DecodeEvolvedChain(data)
+		v, evolved, e = decodeLongChain(data, envelope.Format == GatewayFormat)
 		d = Document{Format: v.Format, Profile: v.Profile, Name: v.Name, BeforeSHA256: v.BeforeSHA256, SourceSHA256: v.SourceSHA256}
 	} else if envelope.Format == OccupiedFormat {
 		var v OccupiedDocument
@@ -168,7 +168,29 @@ func Run(c Config) (Receipt, error) {
 	var stats qbmaint.InitialStats
 	var encounters []qbmaint.WandererEncounter
 	receipt := Receipt{Format: "qbmaint-receipt-v1", Profile: d.Profile, Name: d.Name, RecipeSHA256: digest(data), BeforeSHA256: d.BeforeSHA256, SourceSHA256: d.SourceSHA256, OutputSHA256: map[string]string{}, StateEvidence: "modeled-not-native-endpoint"}
-	if d.Profile == EvolvedChainProfile {
+	if d.Format == GatewayFormat {
+		rows, err := qbmaint.ReplayGatewayChain(before, d.Profile[len(gatewayPrefix):], evolved)
+		if err != nil {
+			return fail(err)
+		}
+		files = map[string][]byte{}
+		receipt.Format = "qbmaint-receipt-v5"
+		for i, row := range rows {
+			receipt.Days = append(receipt.Days, ChainDayReceipt{Day: row.Day, InitialState: evolved[i].InitialState, FinalState: row.FinalState, Draws: row.Draws})
+			receipt.Draws += row.Draws
+			receipt.FinalState = row.FinalState
+			if len(row.Files) != 6 {
+				return fail(fmt.Errorf("gateway inventory"))
+			}
+			for _, n := range outputNames {
+				b, ok := row.Files[n]
+				if !ok {
+					return fail(fmt.Errorf("missing gateway file"))
+				}
+				files[fmt.Sprintf("day-%d/%s", i+1, n)] = b
+			}
+		}
+	} else if d.Profile == EvolvedChainProfile {
 		rows, err := qbmaint.ReplayEvolvedOccupiedChain(before, evolved)
 		if err != nil {
 			return fail(err)

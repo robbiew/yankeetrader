@@ -12,16 +12,16 @@ import (
 // Existing convergence/initial admission stays strict. Unsupported and late event
 // paths return nil world/zero statistics without modifying input storage.
 func ReplayEvolvedOccupiedPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, EvolvedPlanetStats, error) {
-	return replayOccupiedChildPlanets(before, in, false)
+	return replayOccupiedChildPlanets(before, in, false, nil)
 }
 
 // ReplayGatewayPlanets applies the four-planet economy after gateway ports
 // and before mobile routing. It accepts only the retained day 309/310 layouts.
 func ReplayGatewayPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, EvolvedPlanetStats, error) {
-	return replayOccupiedChildPlanets(before, in, true)
+	return replayOccupiedChildPlanets(before, in, true, nil)
 }
 
-func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, gateway bool) ([]byte, EvolvedPlanetStats, error) {
+func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, gateway bool, profile *gatewayScenario) ([]byte, EvolvedPlanetStats, error) {
 	context := "evolved occupied planets"
 	if gateway {
 		context = "gateway planets"
@@ -70,6 +70,9 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, gateway b
 	}
 	names := map[int]string{4052: "The Wanderer", 4053: "Route Haven", 4054: "Gateway Cache", 4150: "Mercenary Base", 4151: "Xannoron"}
 	owners := map[int]int{4052: 0, 4053: 0, 4054: 0, 4150: -2, 4151: -1}
+	if profile != nil {
+		owners[4054] = profile.governor
+	}
 	for i, r := range active {
 		c := in.Clocks[i]
 		minute := portSingleValue(c.TimerMinutes)
@@ -116,7 +119,11 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, gateway b
 			if get(3051, 93) != 3 || get(r, 117) != 0 || get(r, 77) != 500000+(prior-308)*5000 {
 				return fail("gateway sector, bank or ground")
 			}
-			if v := get(r, 129); v != 0 && v != 37 {
+			if profile != nil {
+				if raw(r, 129) != portSingleBytes(profile.stock) {
+					return fail("gateway scenario stock")
+				}
+			} else if v := get(r, 129); v != 0 && v != 37 {
 				return fail("gateway starting fighters")
 			}
 			for _, o := range []int{57, 61, 65, 69, 113, 125} {

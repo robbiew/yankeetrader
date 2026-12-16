@@ -7,9 +7,12 @@ import (
 	"github.com/robbiew/yankeetrader/internal/qbmaint"
 	"io"
 	"reflect"
+	"strings"
 	"time"
 )
 
+const GatewayFormat = "qbmaint-replay-v5"
+const gatewayPrefix = "gateway-"
 const EvolvedChainFormat = "qbmaint-replay-v4"
 const EvolvedChainProfile = "evolved-occupied-three-day"
 
@@ -20,6 +23,10 @@ type EvolvedChainDocument ChainDocument
 // DecodeEvolvedChain rejects absent/null/duplicate/unknown fields and all oracle
 // inputs. Child layouts derive from the declared qualified original, not targets.
 func DecodeEvolvedChain(data []byte) (EvolvedChainDocument, []qbmaint.EvolvedOccupiedDayInputs, error) {
+	return decodeLongChain(data, false)
+}
+
+func decodeLongChain(data []byte, gateway bool) (EvolvedChainDocument, []qbmaint.EvolvedOccupiedDayInputs, error) {
 	fail := func(e error) (EvolvedChainDocument, []qbmaint.EvolvedOccupiedDayInputs, error) {
 		return EvolvedChainDocument{}, nil, e
 	}
@@ -40,7 +47,12 @@ func DecodeEvolvedChain(data []byte) (EvolvedChainDocument, []qbmaint.EvolvedOcc
 	if e := json.Unmarshal(data, &d); e != nil {
 		return fail(e)
 	}
-	if d.Format != EvolvedChainFormat || d.Profile != EvolvedChainProfile || !validName(d.Name) || len(d.Days) != 3 {
+	if gateway {
+		count := qbmaint.GatewayDays(strings.TrimPrefix(d.Profile, gatewayPrefix))
+		if d.Format != GatewayFormat || !strings.HasPrefix(d.Profile, gatewayPrefix) || count == 0 || len(d.Days) != count || !validName(d.Name) || d.BeforeSHA256["YTDATA.DAT"] != "0e5d8934af1be3debc72708ecdd3e2825a2c4000398253fc8b793340907669a6" {
+			return fail(fmt.Errorf("qualified gateway profile, original and duration required"))
+		}
+	} else if d.Format != EvolvedChainFormat || d.Profile != EvolvedChainProfile || !validName(d.Name) || len(d.Days) != 3 {
 		return fail(fmt.Errorf("explicit three-day format/profile/name required"))
 	}
 	if len(d.BeforeSHA256) != 3 {
@@ -55,7 +67,20 @@ func DecodeEvolvedChain(data []byte) (EvolvedChainDocument, []qbmaint.EvolvedOcc
 		return fail(fmt.Errorf("immutable maintenance identity required"))
 	}
 	for n, h := range d.SourceSHA256 {
-		if (!evolvedChainSourceReference(n)) || !validHash(h) {
+		gatewayPin := false
+		if gateway {
+			switch n {
+			case "research/yt-maint/collision-replay-native/rea.json", "research/yt-maint/gateway-hazard-controls/pins.json",
+				"research/yt-maint/stock-conversion-controls/pins.json",
+				"research/yt-maint/defender-stock-controls/pins.json",
+				"research/yt-maint/friendly-stock-controls/pins.json",
+				"research/yt-maint/departed-stock-controls/pins.json",
+				"research/yt-maint/departed-stock-zero-controls/pins.json",
+				"research/yt-maint/neutral-owner-stock-controls/pins.json":
+				gatewayPin = true
+			}
+		}
+		if (!evolvedChainSourceReference(n) && !gatewayPin) || !validHash(h) {
 			return fail(fmt.Errorf("invalid source reference/hash: %s", n))
 		}
 	}
@@ -72,6 +97,9 @@ func DecodeEvolvedChain(data []byte) (EvolvedChainDocument, []qbmaint.EvolvedOcc
 	result := make([]qbmaint.EvolvedOccupiedDayInputs, 0, 3)
 	for index, p := range d.Days {
 		records := layout
+		if index >= 3 {
+			records = []int{4052, 4054, 4150, 4151}
+		}
 		if index == 0 {
 			records = first
 		}

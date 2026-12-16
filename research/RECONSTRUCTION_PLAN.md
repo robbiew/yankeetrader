@@ -4,10 +4,10 @@ Build a modern Go BBS door using godoors, grounded in the supplied original 3.6 
 
 <a id="current-work"></a>
 
-## Current implementation and next work — checked 2026-12-15
+## Current implementation and next work — checked 2026-12-16
 
 This section is the current planning baseline, checked against merged `main`
-through `9d9c72a4` after #194, plus unguarded gateway Mercenary replay, including the later composition/stock phases audited below
+through `64a45e8d` after #195, plus local v5 chain work, including the later composition/stock phases audited below
 (earlier recovery includes bounded maintenance replay PRs #151–155 and #158–163 and merged numeric PRs #117–138 and #140–150 and merged maintenance PRs #88, #90–94 and #97–116, cursor fix #95 and smoke evidence #96), including PRs [#73](https://github.com/robbiew/yankeetrader/pull/73)
 (port rules/pricing), [#74](https://github.com/robbiew/yankeetrader/pull/74)
 (warp rules), [#75](https://github.com/robbiew/yankeetrader/pull/75)
@@ -389,9 +389,8 @@ qualified raw SINGLE INT and retained Python replay with independent 1296-file /
 The [full maintenance-chain composition audit](yt-maint/MAINTENANCE_COMPOSITION_AUDIT.md)
 checks merged main through #186 and the live open-PR collection (empty on
 2026-11-18). Initial, late-clock, convergence-three-day and occupied-day306 Go/CLI
-composition already exists; do not repeat it. New Mercenary phases still lack
-the distinct evolved occupied-combat parent, day-309/310 economy/home routing,
-post-phase lottery, family-specific reports and transactional child composition.
+composition already exists; do not repeat it. The stock and gateway work below now covers the occupied parent,
+child economy and routing, lottery, reports and atomic six-file publication.
 
 [Bounded Go evolved occupied-combat planet economy](yt-maint/GO_EVOLVED_OCCUPIED_PLANETS.md)
 now implements that first dependency for days 307/308: 24 modeled phases, 78
@@ -449,15 +448,19 @@ mobile results. Tests cover zero and positive pickups, mine losses before
 pickup, fatal rolls, next-day holds and no surviving deployment. The two
 guarded scenarios retain separate admission.
 
-**Next is the post-Mercenary lottery and report replay.** Carry each
-calculated Mercenary state forward once, including days without movement.
-Then compose four/five-day stock/gateway chains and their CLI.
-Do not repeat completed three-day chains, CLI profiles, ports or numeric recovery.
-Encounter/interception actions, complete maintenance and production integration
-remain separate. Do not repeat completed
-SINGLE/DOUBLE arithmetic or integer conversions. General error/unwind behavior,
-production replay integration, DOS save interoperability and native Windows/live
-BBS acceptance remain separate.
+**Complete locally for review.** [Research CLI v5](yt-maint/REPLAY_CLI.md#stock-and-gateway-chains-v5)
+composes the occupied prefix with all 44 stock and gateway scenarios.
+The 132 schedules cover 102 four-day and 30 five-day chains. Each child
+runs post-Mercenary lottery, inactive ranks, news rotation and physical
+scoring before the next handoff. The six scenario families share no captured
+child input. Existing recipe versions retain their admission rules.
+
+**Separate work.** The four longer survivor profiles in
+[the survivor replay](yt-maint/SURVIVOR_CHAIN_REPLAY.md) have Python evidence
+and Go port coverage. Their distinct prefixes and encounters need separate
+Go qualification. Active-player maintenance, hiring, interception actions,
+general error handling, playable integration, DOS save interoperability and
+native Windows/live BBS acceptance remain separate.
 
 ### Completed bounded departure/stock replay
 

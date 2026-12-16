@@ -2,7 +2,7 @@
 
 `cmd/qbmaint-replay` is a separate source-only adapter around the qualified Go
 initial/occupied maintenance APIs and bounded three-day convergence and evolved
-occupied-combat chains. It does not run a door, load modern saves, generate a
+occupied-combat chains, plus four- and five-day stock and gateway chains. It does not run a door, load modern saves, generate a
 new playable world, import a DOS game into the modern schema, or replace
 `yt -maint`. The repository's published release packages remain unchanged.
 
@@ -303,4 +303,58 @@ maintenance selector, DOS save importer/exporter or release binary.
 ```sh
 python3 scripts/test_evolved_chain_cli_recipes.py
 go test ./internal/qbreplay ./cmd/qbmaint-replay
+```
+
+## Stock and gateway chains (v5)
+
+From the checkout root, use a new temporary directory outside the source tree.
+This example runs the five-day fatal-before-pickup scenario. For a four-day
+fractional stock example, select `gateway-odd-half-observed-a` instead.
+
+```sh
+work=$(mktemp -d)
+python3 scripts/export_gateway_cli_recipes.py --out "$work/recipes"
+case_dir="$work/recipes/gateway-fatal-before-pickup-observed-a"
+go run ./cmd/qbmaint-replay -recipe "$case_dir/recipe.json" \
+  -before "$case_dir/before" -source-root . -out "$work/result"
+ls "$work/result/replay"
+```
+
+The exporter creates 132 bundles. Each contains three original files under
+`before/`, a recipe and a separate `oracles.json` for comparison. The command
+reads only the recipe, the three originals and declared source files. It
+creates a fresh result after every day succeeds. Each `replay/day-N/` contains
+the six DOS files. The sibling `receipt.json` records the profile, source and
+input hashes, output hashes, daily startup and final RNG states and draw counts.
+
+The format is `qbmaint-replay-v5`. Profiles use `gateway-` plus a scenario key
+from [the scenario table](../../internal/qbmaint/gateway_chain.go). Each uses
+the v4 clock fields and the original `route-mercenary-100000` world.
+Days 306–308 run the occupied chain. The selected scenario then edits a
+private copy of the computed day-308 world. These research edits set the
+gateway links, stock, occupants and hazards. The exported day-308 files
+remain intact. Day 310 consumes day 309's actual output. Each process starts
+from its own seed, and the lottery continues the Mercenary RNG exactly once.
+All human slots must be inactive.
+
+| Family | Scenarios | Days per recipe |
+| --- | ---: | ---: |
+| Gateway hazards and unguarded pickup | 6 | 5 |
+| Defenders survive | 4 | 5 |
+| Positive SINGLE stock | 12 | 4 |
+| Friendly garrison | 8 | 4 |
+| Departed garrison | 8 | 4 |
+| Neutral owner and mined stock | 6 | 4 |
+
+Each scenario has three observed schedules. Across the 132 recipes, the
+compiled CLI tests check 558 daily bundles (3,348 files), including the
+repeated prefixes. The Python comparison checks 162 child days against six
+retained modes each (972 six-file comparisons, 7,803 child RNG witnesses).
+These checks reuse native observations. The command does not accept a
+captured child world, expected output, arbitrary save or live BBS directory.
+
+```sh
+python3 scripts/export_gateway_chains.py --check
+python3 scripts/test_gateway_cli_recipes.py
+go test ./internal/qbmaint -run 'TestGateway(Chains|Lottery)'
 ```
