@@ -9,8 +9,9 @@ import (
 // EvolvedOccupiedMobileStats describes calculated child routing, not native endpoints.
 type EvolvedOccupiedMobileStats struct {
 	ContinuationStats
-	Entered [][]int
-	Events  []OccupiedCombatEvent
+	Entered                     [][]int
+	Events                      []OccupiedCombatEvent
+	FatalMineSector, MineLosses int
 }
 
 // ReplayEvolvedOccupiedHomeMobile admits the retained day-307/308 existing homes
@@ -18,18 +19,22 @@ type EvolvedOccupiedMobileStats struct {
 // integrated; entered mines/foreign defenses and other assaults fail atomically.
 // It ends before the Mercenary/lottery tail and accepts no captured endpoints.
 func ReplayEvolvedOccupiedHomeMobile(before []byte, in ContinuationInputs) ([]byte, EvolvedOccupiedMobileStats, error) {
-	return replayOccupiedHomeMobile(before, in, false)
+	return replayOccupiedHomeMobile(before, in, occupiedChild, nil)
 }
 
 // ReplayGatewayHomeMobile continues the day 309/310 gateway planet output up
 // to Mercenary movement. A physical guard at the cache is outside the group
 // pointers. Only fatal, unscreened Wanderer and Base assaults are modeled.
 func ReplayGatewayHomeMobile(before []byte, in ContinuationInputs) ([]byte, EvolvedOccupiedMobileStats, error) {
-	return replayOccupiedHomeMobile(before, in, true)
+	return replayOccupiedHomeMobile(before, in, gatewayChild, nil)
 }
 
-func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool) ([]byte, EvolvedOccupiedMobileStats, error) {
+func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMode, profile *gatewayScenario) ([]byte, EvolvedOccupiedMobileStats, error) {
+	gateway := mode == gatewayChild
 	context, firstDay, ordinarySlot := "evolved occupied mobile", 307, 2
+	if mode != occupiedChild {
+		firstDay = 309
+	}
 	if gateway {
 		context, firstDay, ordinarySlot = "gateway mobile", 309, 3
 	}
@@ -57,7 +62,7 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool
 		}
 	}
 	day := get(1, 81) + 1
-	if day != firstDay && day != firstDay+1 {
+	if day != firstDay && day != firstDay+1 && !(mode == mineChild && day == 308) {
 		return fail("post-economy existing-home day")
 	}
 	for r := 2; r <= 51; r++ {
@@ -81,6 +86,15 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool
 		names[4053] = "Route Haven"
 	}
 	owners[4051+ordinarySlot] = 0
+	physicalLimit, mercLimit := 110000, 100000
+	if mode == mineChild {
+		names[4053] = "Convergence Haven"
+		owners[4053] = -1
+	}
+	if profile != nil {
+		owners[4054] = profile.governor
+		physicalLimit, mercLimit = 410000, 400000
+	}
 	for r := 4052; r <= 4151; r++ {
 		name, active := names[r]
 		if r == 4053 && number(r, 85) == 0 {
@@ -115,7 +129,7 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool
 	for s := 1; s <= 3000; s++ {
 		r := 51 + s
 		force, owner, link, mine := get(r, 81), get(r, 85), get(r, 93), get(r, 129)
-		if force < 0 || force > 100000 || force > 0 && (owner != -1 && owner != -2 && owner != 0) || owner == 0 && force > 0 && force != 37 {
+		if force < 0 || force > 100000 || force > 0 && (owner != -1 && owner != -2 && owner != 0) || owner == 0 && force > 0 && force != 37 && !(profile != nil && s == 3000 && force == profile.guard) {
 			return fail("bounded physical factions")
 		}
 		physicalTotal += force
@@ -142,7 +156,7 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool
 			warps[s][j] = n
 		}
 	}
-	if total < 1 || total > 10000 || physicalTotal > 110000 || get(51+hq, 85) != -1 || get(51+hq, 81) < 1 {
+	if total < 1 || total > 10000 || physicalTotal > physicalLimit || get(51+hq, 85) != -1 || get(51+hq, 81) < 1 {
 		return fail("conserved physical HQ force")
 	}
 	for _, slot := range []int{1, 99, 100} {
@@ -150,17 +164,28 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool
 			return fail("one existing home link")
 		}
 	}
-	// Only the day-309 gateway guard may remain outside the pointer cache.
+	// The gateway guard is outside the pointer cache, including surviving defenders on day 310.
 	gatewayGuard := 0
 	if gateway {
-		if len(links[3]) != 1 || links[3][0] != 3000 || number(4054, 117) != 0 || mercenaries > 100000 {
+		if len(links[3]) != 1 || links[3][0] != 3000 || number(4054, 117) != 0 || mercenaries > mercLimit {
 			return fail("gateway layout, bank or Mercenary total")
 		}
 		stock, force, owner, mines := get(4054, 129), get(3051, 81), get(3051, 85), get(3051, 129)
 		if force == 0 && owner != 0 {
 			return fail("empty gateway owner")
 		}
-		if day == 309 {
+		if profile != nil {
+			if day == 309 {
+				if raw(4054, 129) != portSingleBytes(profile.stock) || force != profile.guard || owner != profile.owner || mines != profile.mines || get(4054, 77) != 505000 {
+					return fail("gateway scenario layout")
+				}
+			} else if profile.family != "defender_stock" || owner != -1 || mines != 0 || get(4054, 77) != 510050 {
+				return fail("surviving gateway defenders")
+			}
+			if owner == -1 {
+				gatewayGuard = force
+			}
+		} else if day == 309 {
 			if get(4054, 77) != 505000 || (stock != 0 && stock != 37) || (mines != 0 && mines != 1 && mines != 3) || (stock == 0 && (mines != 0 || force != 0)) {
 				return fail("first gateway stock or mines")
 			}
@@ -385,13 +410,42 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool
 					group20Travel = true
 				}
 				if get(51+s, 129) != 0 {
-					return fail("entered mine encounter")
+					if mode != mineChild || day != 308 || s < 8 || get(51+s, 129) != 1 || get(51+s, 81) != 0 || get(51+s, 93) != 0 || stats.MineLosses != 0 {
+						return fail("entered mine encounter")
+					}
+					roll, err := helper(1, 0x7312, 1000)
+					if err != nil || roll < strength {
+						return fail("unqualified mine outcome")
+					}
+					// Cancellation preserves the mantissa of the physical record number.
+					residue := encode(51 + s)
+					residue[3] = 0
+					putraw(51+s, 129, residue)
+					stats.FatalMineSector, stats.MineLosses = s, strength
+					strength = 0
+					break
 				}
 				if get(51+s, 81) > 0 && get(51+s, 85) != 0 && get(51+s, 85) != -1 {
-					return fail("foreign defense")
+					if mode != mercenaryChild || day != 310 {
+						return fail("foreign defense")
+					}
+					next, event, err := replayForeignDefenseAt(work, ForeignDefenseInputs{Group: g + 1, Sector: s, Force: strength, State: rng.State()})
+					if err != nil || event.Force != 0 || event.Defenders == 0 {
+						return fail("expected fatal survivor defense")
+					}
+					work = next
+					rng = qbrng.New(event.FinalState)
+					stats.Draws += event.Draws
+					stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "defense", Group: g + 1, Sector: s, Defense: &event})
+					strength = 0
+					preferred = s
+					break
 				}
 				if slot := get(51+s, 93); slot > 0 && get(4051+slot, 85) != 0 && get(4051+slot, 73) != -1 {
 					qualified := s == 854 && slot == 2
+					if mode == mineChild || mode == neutralChild {
+						qualified = slot == 1 && s >= 8
+					}
 					if gateway {
 						qualified = s >= 8 && (slot == 1 || slot == 99)
 					}
@@ -449,8 +503,12 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, gateway bool
 		}
 		groupTotal += item.Strength
 	}
-	losses := 0
+	losses := stats.MineLosses
 	for _, e := range stats.Events {
+		if e.Defense != nil {
+			losses += e.Defense.InitialForce
+			continue
+		}
 		losses += e.Ground.InitialForce - e.Ground.Force
 	}
 	if groupTotal != cacheTotal-losses {

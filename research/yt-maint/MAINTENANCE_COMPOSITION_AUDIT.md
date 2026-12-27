@@ -5,7 +5,14 @@ Audited main at `fa4c5968a4c01a49e8938881595d364e2aea17cb`, after PRs
 This is a source/contract and retained-fixture audit, not a new native capture,
 full campaign run or production-maintenance qualification.
 
-## Complete Go compositions already implemented
+## Current status — 2026-12-16
+
+The local [v5 work](REPLAY_CLI.md#stock-and-gateway-chains-v5) completes
+items 1–7 for all six stock and gateway families. The sections below record
+the original audit and milestone sequence. Their gaps describe the audited
+revision. The [v6 survivor profiles](REPLAY_CLI.md#five-day-survivors-v6) now cover all four additional five-day chains. [Active player replay](../yt-maintenance-lottery/IMPLEMENTATION.md) covers player blocks and cleanup side files. Playable maintenance shares optional daily cloak wear. Full active-world DOS composition and [target-host acceptance](../../docs/MAINTENANCE_ACCEPTANCE.md) remain open.
+
+## Complete Go compositions at the original audit
 
 | Entry point | Completed scope | Existing recipe/CLI |
 | --- | --- | --- |
@@ -93,7 +100,7 @@ the prefix or surrounding child phases. All six admissions remain independent.
    Extend CLI schema only after full six-file Go chains pass; retain v1–v3
    compatibility and reject cross-profile fallback or caller-supplied endpoints.
 
-## Ordered implementation queue
+## Original implementation queue
 
 **Next: bounded Go evolved occupied-combat planet economy for days 307/308.**
 Reuse `replay_maintenance_evolved_combat_planets.py` and the four existing
@@ -172,6 +179,14 @@ scenarios account for 144 six-file comparisons and 1,302 RNG witnesses.
 Go tests compare complete modeled worlds, route prefixes, reseeds, rolls,
 losses, captures and holds. Run
 `python3 scripts/test_export_gateway_victory_fixture.py` and
-`go test ./internal/qbmaint -run TestGateway`. Item 5 follows from the
-computed final states. Lottery, reports and full four- and five-day Go
-chains remain open.
+`go test ./internal/qbmaint -run TestGateway`. The remaining composition work is recorded below.
+
+### Completed stock and gateway composition
+
+`ReplayGatewayChain` calculates the three-day parent, applies the scenario
+edits to independent storage and continues through one or two children.
+The final lottery helper runs only when selected. Inactive ranks, newspaper
+rotation, faction scores, pickup and casualty text follow that result.
+The compiled CLI checks all six files and receipts across 132 chains and
+refuses partial publication. The 972 native child comparisons and 7,803 RNG
+witnesses qualify the Python replay independently. No native files changed.

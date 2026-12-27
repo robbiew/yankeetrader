@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/robbiew/yankeetrader/internal/qbplayer"
 )
 
 const MaxActivePlayers = 50
@@ -154,4 +156,30 @@ func (w *World) superPlanetLottery(now time.Time, rng func() float64) {
 	w.Radio = append(w.Radio, message)
 	w.NextRadio++
 	w.appendNews(NewsEvent{At: now.UTC(), Kind: NewsSuperPlanet, Alias: winner.Alias})
+}
+
+// Dead ships already have zero energy in a valid playable save. Preserve the
+// modern retirement policy and whole-point purchases despite SINGLE rounding.
+func (w *World) decayDailyCloaks(now time.Time) (decayed, expired int) {
+	// Resolve scarce radio capacity in stable identity order.
+	for id := 1; id < w.NextPlayer; id++ {
+		p := w.Players[id]
+		if p == nil || p.Death != nil || !p.RetiredAt.IsZero() || p.Cloak <= 0 {
+			continue
+		}
+		left, empty := qbplayer.DailyCloak(float32(p.Cloak))
+		p.Cloak = float64(left)
+		if points := math.Round(p.Cloak * 100); math.Abs(p.Cloak*100-points) < .00001 {
+			p.Cloak = points / 100
+		}
+		decayed++
+		if empty || p.Cloak == 0 {
+			expired++
+			if len(w.Radio) < MaxRadioMessages && w.NextRadio > 0 && w.NextRadio < math.MaxUint64 {
+				w.Radio = append(w.Radio, RadioMessage{System: "cloak-expiry", ID: w.NextRadio, RequestID: fmt.Sprintf("%032x", w.NextRadio), To: p.ID, FromAlias: "Maintenance", ToAlias: p.Alias, Text: cloakExpiryText, Sent: now.UTC(), Unread: true})
+				w.NextRadio++
+			}
+		}
+	}
+	return
 }

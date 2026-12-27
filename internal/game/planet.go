@@ -24,6 +24,9 @@ type Planet struct {
 }
 
 func (w *World) Upgrade() error {
+	if w.Version < 35 && w.DailyCloakDecay {
+		return errors.New("legacy world contains daily cloak policy")
+	}
 	if w.Version < 35 && w.QBRecipe != nil {
 		return errors.New("legacy world contains QB recipe")
 	}

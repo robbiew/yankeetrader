@@ -36,7 +36,7 @@ old. The cutoff is inclusive. Living players, recently killed ships and recently
 active identities remain. A separate LastActivity date records successful
 compact/classic logins without changing established alias-selection behavior;
 legacy LastLogin also counts, and missing activity falls back to world creation.
-There is no daily cloak decay or expiry-dependent retirement exemption.
+The default has no daily cloak decay or expiry-dependent retirement exemption.
 
 Retirement releases remaining port titles and treasuries, releases planetary
 ownership/ground, removes attributed mine layers and residual defenses, removes
@@ -101,3 +101,36 @@ and must not be replayed as a resource-spending retry.
 Native/live BBS acceptance and native Windows durability remain separate.
 Remaining maintenance events (including plague/civil-war parity), HQ credit
 rewards, other equipment and exact DOS RNG/rounding require later milestones.
+
+## Player maintenance in the current source build
+
+`qbmaint.ReplayPlayerRecords` admits the original world fingerprint and
+declared day of each of 41 DOS controls. It predicts all 50 raw player
+records per run. The same starting bytes occur on days 298 and 299.
+The model preserves stale alias bytes, distinguishes expiry from deletion,
+clears membership and auxiliary fields, rewrites deleted killer attribution,
+and adds physical defense points after slot scoring. This order explains
+the unnamed slot with 12,299 points (−1 plus 123 fighters × 100).
+The two measured cloak expiry zeros and the deletion auxiliary zero retain
+their distinct source mantissas. No general FAC residue rule is inferred.
+
+`ReplayPlayerCleanup` also authenticates the original name and radio inputs
+for the 24 cleanup cases. It compresses previously read messages before
+marking records involving deleted identities, filters duplicate login aliases
+and appends private expiry notices. Tests compare complete name and radio
+files, including next-day compaction. Neither API reconstructs a whole
+active-player DOS world. They do not simulate the lottery's later writes,
+tax-funded hires, active-player combat or all news and scoreboard files.
+
+```sh
+python3 scripts/verify_maintenance_lottery.py
+go test ./internal/qbmaint -run TestPlayerMaintenanceControls
+go test ./internal/store -run 'DailyCloak|MaintenanceProcessExit'
+```
+
+Playable worlds can opt into the same SINGLE cloak subtraction at creation.
+Whole-point rounding in the game avoids an artificial loss of purchase capacity.
+Daily wear runs before NPC actions. The game keeps the existing identity,
+retirement and award safeguards. A dead playable ship already has zero
+energy. Private notices use the modern radio archive and stable player IDs.
+See [host checks](../../docs/MAINTENANCE_ACCEPTANCE.md).

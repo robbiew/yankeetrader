@@ -16,8 +16,9 @@ type WandererResult struct {
 	Destroyed      bool
 }
 type MaintenanceReceipt struct {
-	Ran      bool
-	Wanderer WandererResult
+	CloaksDecayed, CloaksExpired int
+	Ran                          bool
+	Wanderer                     WandererResult
 }
 
 func planetaryDraw(rng func() float64) (float64, error) {

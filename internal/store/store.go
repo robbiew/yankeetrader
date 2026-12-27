@@ -134,7 +134,7 @@ func (s Store) save(w *game.World) error {
 	if e = f.Close(); e != nil {
 		return e
 	}
-	if e = os.Rename(name, filepath.Join(s.Dir, "world.json")); e != nil {
+	if e = replaceWorld(name, filepath.Join(s.Dir, "world.json")); e != nil {
 		return e
 	}
 	syncDirectory := s.syncDirectory

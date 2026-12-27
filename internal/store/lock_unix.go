@@ -17,3 +17,5 @@ func syncDir(path string) error {
 	defer f.Close()
 	return f.Sync()
 }
+
+func replaceWorld(source, target string) error { return os.Rename(source, target) }

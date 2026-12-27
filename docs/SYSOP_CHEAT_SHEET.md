@@ -133,6 +133,12 @@ Windows inherited-socket/durability acceptance remain host-specific checks.
 C:\Doors\YankeeTrader\yt.exe -data C:\Doors\YankeeTrader\data -maint
 ```
 
+For a new world only, add `-daily-cloak-decay` to the `-init` command to
+charge five extra cloak points per maintenance day. Omit it for existing
+rules. The choice survives Genesis and administrative resets. Older builds
+cannot load an opted-in save. See `docs/MAINTENANCE_ACCEPTANCE.md`
+in the source tree.
+
 Run once daily as the same service account. Login also advances maintenance.
 The game uses **UTC dates**; repeating maintenance on the same UTC day does not
 repeat production/turn phases. Player turns reset to 500 on a new UTC day;
@@ -232,3 +238,15 @@ one recipe and its three original before files to the same research command.
 A fresh `OUT/replay/` contains `day-1/` through `day-3/` (six files each) and one
 modeled receipt. Scheduled maintenance and modern save import/export are
 unchanged. See the [v4 instructions](../research/yt-maint/REPLAY_CLI.md#evolved-occupied-combat-three-day-profile-v4).
+
+Recipe v5 covers the four- and five-day stock and gateway research scenarios.
+Export the 132 bundles with `python3 scripts/export_gateway_cli_recipes.py --out NEW-DIR`.
+Use the [v5 walkthrough](../research/yt-maint/REPLAY_CLI.md#stock-and-gateway-chains-v5)
+to replay one bundle outside the game directory. The scenario deliberately
+edits a copy of the third day's world. Keep these DOS research files separate
+from live saves and continue using `yt -maint` for scheduled maintenance.
+
+Recipe v6 covers four five-day survivor profiles. Run
+`python3 scripts/export_survivor_cli_recipes.py --out NEW-DIR` in the source
+checkout. Follow `research/yt-maint/REPLAY_CLI.md` to replay a case in a
+temporary folder. The research command cannot update live saves.

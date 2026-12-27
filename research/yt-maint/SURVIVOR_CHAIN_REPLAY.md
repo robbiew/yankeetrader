@@ -130,5 +130,4 @@ dependencies, save 35 and generation fingerprints do not change. General MBF,
 arbitrary worlds, active-player maintenance and selected mixed hazards/resource
 pickup remain separate. These research checks do not establish live BBS
 acceptance or native Windows crash durability. The subsequent [gateway controls](GATEWAY_HAZARD_CONTROLS.md) now select these
-branches in six explicit two-day fixtures. Next integrate them before-only from
-a modeled parent; bounded gameplay versions already exist.
+branches in six explicit two-day fixtures. The [Go v5 and v6 adapters](REPLAY_CLI.md#stock-and-gateway-chains-v5) now compose the gateway and survivor families from original inputs.
