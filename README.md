@@ -3169,8 +3169,8 @@ cleanup, transferred defenses, six awards, private mail, news and rankings.
 The partial controls use inferred clocks. Separate DOS runs now confirm
 the RNG states at strong-ship arrival and the midnight lottery gate.
 The [active replay](research/yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
-now covers 93 starting worlds and 185 maintenance runs across the measured days and schedules.
-Complete archives cover 120 runs and 7,311 helper calls. The other 65 runs
+now covers 93 starting worlds and 186 maintenance runs across the measured days and schedules.
+Complete archives cover 121 runs and 7,351 helper calls. The other 65 runs
 match DOS SHA-256 digests for all six files. The October award to player 12
 feeds the next day's production, score and newspaper. November controls
 cover surviving attacks, two deaths in one sector, simultaneous title and
@@ -3230,6 +3230,15 @@ Playable maintenance already selected the lowest player ID on ties. It now
 shares the score and cloak check with the replay while keeping its own
 precision, movement and random stream. Run
 `go test -count=1 ./internal/qbmaint ./internal/game -run 'ActiveLeaders|XannorLeaderControls'`.
+
+[Position selection and earlier deaths](research/yt-maint/ACTIVE_CHAIN.md#position-selection-and-earlier-deaths)
+add a fourth launch clock on the tied world. An isolated DOS probe switched
+the cache lookup to the neighboring player's sector to distinguish the two
+position sources. Clean runs confirm that group 20 kept its destination
+after group 10 lost to R and group 11 killed R. Group 20 never fought.
+Playable routing
+continues to use one locked position. Run
+`go test -count=1 ./internal/qbmaint -run ActivePositions`.
 
 The 103-byte port difference is reproducible by shifting the first timer
 tick. Matching the historical world at 195,700 cycles changes one route

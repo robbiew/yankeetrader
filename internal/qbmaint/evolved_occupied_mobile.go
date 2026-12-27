@@ -10,6 +10,7 @@ import (
 
 // EvolvedOccupiedMobileStats describes calculated child routing, not native endpoints.
 type EvolvedOccupiedMobileStats struct {
+	arrival                                         leaderArrival
 	firstGate, firstDamage                          uint32
 	rounds, damageRounds                            int
 	BeforeCandidate, BeforeGround, BeforeSecondShip uint32
@@ -386,11 +387,13 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 			// An undetected leader sends group 20 to fallback even when
 			// another player tied for first is visible.
 			if qbplayer.PursuitDetected(int64(leader), float32(number(id, 125)), roll) {
-				draw(1)
-				switch get(id, 57) {
+				live := get(id, 57)
+				target := leaderPosition(live, live, rng.Float32())
+				stats.Draws++
+				switch target {
 				case 7: // Protected sector still consumes both draws.
 				case 2321, 854, 2559:
-					topTarget, selected = get(id, 57), id
+					topTarget, selected = target, id
 				default:
 					return fail("unqualified leader sector")
 				}
@@ -638,10 +641,15 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 					stats.BeforeScan = rng.State()
 				}
 				strike := 0
-				if g == 19 && selected != 0 && s == topTarget && get(selected, 57) == s {
+				if g == 19 && selected != 0 && s == topTarget {
+					for range 50 {
+						draw(1)
+					}
+					stats.arrival = leaderArrival{selected, s, get(selected, 57), rng.State()}
 					strike = selected
 				}
-				if mode == activeChild && (g != 19 || strike != 0) && (s == get(2, 57) || s == get(3, 57) || s == get(4, 57)) {
+				ordinary := g != 19 && (s == get(2, 57) || s == get(3, 57) || s == get(4, 57))
+				if mode == activeChild && (ordinary || strike != 0) {
 					stream := activeStream{rng: rng}
 					result := ActiveResult{WorldFields: make(map[int][4]byte)}
 					old := strength

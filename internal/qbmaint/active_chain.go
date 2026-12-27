@@ -11,6 +11,7 @@ import (
 
 // ActiveDay includes comparison points computed from the same stream as Files.
 type ActiveDay struct {
+	arrival leaderArrival
 	GatewayDay
 	Seeds                                              []ContinuationSeed
 	BeforePlanetGate, BeforePlanetDamage, BeforeJoin   uint32
@@ -35,6 +36,7 @@ const (
 	activeLeader854
 	activeHunt
 	activeHuntQuiet
+	activeHuntSix
 	activeHuntThree
 	activeFallbackThree
 	activeHuntFour
@@ -406,6 +408,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	row.BeforePlanetGate, row.BeforePlanetDamage, row.BeforeJoin = m.firstGate, m.firstDamage, l.hiring.beforeJoin
 	row.PlanetRounds, row.DamageRounds = m.rounds, m.damageRounds
 	row.BeforeFighters = m.BeforeFighters
+	row.arrival = m.arrival
 	row.BeforeSecondShip = m.BeforeSecondShip
 	row.BeforeProduction = award.BeforeProduction
 	row.Startup = startup.State()

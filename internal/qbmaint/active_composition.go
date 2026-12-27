@@ -353,11 +353,6 @@ func (result *ActiveResult) scanShips(before, p []byte, stream *activeStream, se
 // In the measured group-20 arrivals, the full sector scan precedes
 // combat with the chosen leader. No second detection roll follows it.
 func (result *ActiveResult) encounterShips(before, p []byte, stream *activeStream, sector, force int, transferred *[]int, lines *[]string, strikeID int) int {
-	if strikeID != 0 {
-		for range 50 {
-			stream.next()
-		}
-	}
 	for id := 2; id <= 51; id++ {
 		rec := p[(id-2)*RecordSize : (id-1)*RecordSize]
 		get := func(o int) int { return int(portSingleValue(activeRaw(rec, o))) }

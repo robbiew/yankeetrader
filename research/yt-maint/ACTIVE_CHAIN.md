@@ -369,15 +369,15 @@ are rejected. These are research APIs. Playable save version 35 and
 
 | Evidence | Starting worlds | Maintenance runs | Files |
 | --- | ---: | ---: | ---: |
-| Complete archives including helper logs | 67 | 120 | 720 |
+| Complete archives including helper logs | 67 | 121 | 726 |
 | Additional stock combinations with DOS output hashes | 24 | 48 | 288 |
 | Additional civil-war population with DOS output hashes | 1 | 12 | 72 |
 | Additional paired cases using DOS output hashes | 1 | 5 | 30 |
-| Total | 93 | 185 | 1110 |
+| Total | 93 | 186 | 1116 |
 
 The aftermath archives added 13 days, 78 files, 765 helper comparisons and
 26 exhaustion checks. With the civil-war, continuation, paired and follow-up
-controls, the suite checks 7,311 helpers. Each distinct clock schedule counts once
+controls, the suite checks 7,351 helpers. Each distinct clock schedule counts once
 per input world. Repeated controls and probes do not increase the total.
 The separate 27-case matrix compares all six SHA-256 digests on both
 days. The empty, full and all-middle combinations already have complete
@@ -816,3 +816,68 @@ scratch=$(mktemp -d)
 python3 scripts/recover_active_leaders.py "$scratch/check" --check
 cmp "$scratch/check/leaders_checkpoints.json" internal/qbmaint/testdata/leaders_checkpoints.json
 ```
+
+### Position selection and earlier deaths
+
+The fourth measured clock adds one six-file run on the existing `tie2`
+world. Launch at 00:00:06 on November 6, 2026 with 2,000,000 cycles.
+The first timer family advances from 5.98 to 6.04 on call 38 of 40.
+The second family has no calls. Both exhaustion checks pass. Four existing
+world and clock pairs supply the other comparisons without increasing the
+run count.
+
+#### Live and cached positions
+
+The [previous analysis](../yt-xannor-revenge/RECOVERY.md#top-player-final-overrides-and-special-group-20)
+identified the strict comparison at 261b. The second targeting draw at
+260e runs after detection. In the unmodified tied world Q's live value
+at 7b84 and cached value at 18fc both hold sector 2559. R's neighboring
+entry at 1900 holds 2321.
+
+For a diagnostic only, a disposable copy changes the displacement in
+`ADD SI,18f4` at 262e to 18f8. The load now reads R's entry if the cached
+branch runs. A stop at 2640 records the chosen position before validation.
+The normal and redirected probes agree on the post-draw RNG state.
+The clean six-file comparisons use the original executable exclusively.
+
+| Launch second | Second draw | Normal selection | Redirected selection |
+| --- | ---: | ---: | ---: |
+| 2 | 0.5502090454101562 | 2559 | 2321 |
+| 6 | 0.24277496337890625 | 2559 | 2559 |
+
+This isolates the two sides of the comparison. The exact .25 tie is a Go
+regression against the recovered branch instruction. Neither launch draws
+exactly .25. No concurrent player movement was induced or observed.
+The replay uses the same starting sector for both sources. Playable
+maintenance keeps its locked position and existing random stream.
+
+#### What survives an earlier kill
+
+Independent stops sample the group number at 7b8c, retained ID at 7b88,
+destination at 7b84 and the selected player's cache. Counters distinguish
+entry to the group-20 path at 3cde from fighter-loop draws at 5a25.
+
+* At second 3, group 20 enters the targeted path with R still in 2321.
+  The first fighter draw has the same RNG state as the arrival stop.
+* At second 4, group 10 loses to R in 2321 and group 11 kills R.
+  Group 20 does not fight. By group 20's
+  arrival, record 3 and destination 2321 remain selected, while the
+  cached sector holds raw zero `00 00 80 00`. There is no further fight.
+* Below threshold at second 4, group 10 also starts combat. Both cases
+  use 37 fighter draws, but the below-threshold run never reaches 3cde.
+
+The script checks two clean runs before each set of disposable stops.
+It pins the DOS tools and reuses the four earlier archives. To repeat
+all five comparisons including a fresh second-6 helper archive, run
+
+```sh
+go test -count=1 ./internal/qbmaint -run 'ActivePositions|ActiveLeaders'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_positions.py "$scratch/positions"
+for f in positions_checkpoints.json positions_tie6.json.gz; do
+  cmp "$scratch/positions/$f" "internal/qbmaint/testdata/$f" || exit 1
+done
+```
+
+Use `--check` with a fresh directory to repeat the controls and stops
+while reusing the second-6 helper archive.

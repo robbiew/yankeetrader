@@ -65,7 +65,7 @@ var pursuitSchedules = map[string]map[int]activeProfile{
 	"646c606d65bba6b3132e1ac1eb5acd3bfd942ef5e7b4e1c7f91a374c97fb6ea8": {2: activeMineReturn},                                                // hidden
 	"538f8a0317d0bb88e2c1bf7e303dae3fb3979a993b29cb282ba4677ecd795e3c": {2: activeFleet18},                                                   // g18
 	"0a00926177fe7b57780b1376081de366b10e1b807a805d055cd933e901453a30": {2: activeFleet19},                                                   // g19
-	"356bc27d8305f06f549726040db6ae57c33b2f8fe7c511f32099ab75f0bf96ed": {2: activeHuntQuiet},                                                 // tie2
+	"356bc27d8305f06f549726040db6ae57c33b2f8fe7c511f32099ab75f0bf96ed": {2: activeHuntQuiet, 6: activeHuntSix},                               // tie2
 	"f42b3e54bb0c3acceae9dd5e9f87443311ca471749d26c97697c200177a760e5": {2: activeHuntQuiet},                                                 // swap2
 	"286f48ea947e5b624d06516ce89a789591972efc9c0a7801914d62139b023c8e": {2: activeHuntQuiet},                                                 // same2
 	"b4c8dbcffbf5c9b5d6596834c6a48f74d4a0b1b35b808c8cd046facbff27f99a": {2: activeHuntQuiet},                                                 // q2
@@ -93,4 +93,21 @@ func ReplayLeaderPursuitAt(before map[string][]byte, second int) (ActiveDay, err
 		return ActiveDay{}, fmt.Errorf("unqualified pursuit world or clock")
 	}
 	return activeDay(before, 310, profile)
+}
+
+// leaderPosition separates DOS's second targeting draw from detection.
+// In quiescent snapshots the cached sector was read from the same record.
+// Only the redirected DOS probe independently varies the cached operand.
+func leaderPosition(live, cached int, roll float32) int {
+	if roll > .25 {
+		return cached
+	}
+	return live
+}
+
+// Group 20 retains the original target even when an earlier group kills
+// the selected player. Capture the state after the 50 arrival draws.
+type leaderArrival struct {
+	id, target, current int
+	state               uint32
 }

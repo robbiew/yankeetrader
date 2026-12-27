@@ -44,7 +44,7 @@ def pack(data):
     return {k: base64.b64encode(v).decode() for k, v in data.items()}
 
 
-def observe(host, files, date, clock, cycles, sites, counts=(), ordinals=()):
+def observe(host, files, date, clock, cycles, sites, counts=(), ordinals=(), *, stops=None):
     def sample(probe):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)
@@ -55,8 +55,12 @@ def observe(host, files, date, clock, cycles, sites, counts=(), ordinals=()):
                 if SHA(raw) != BINARIES[name]:
                     raise ValueError(name)
                 if probe and name == 'YTMAINT.EXE':
-                    raw = (ordinal_patch(raw, *probe) if isinstance(probe, tuple)
-                           else patch(raw, probe, 26))
+                    if callable(probe):
+                        raw = probe(raw)
+                    elif isinstance(probe, tuple):
+                        raw = ordinal_patch(raw, *probe)
+                    else:
+                        raw = patch(raw, probe, 26)
                 (path / name).write_bytes(raw)
             commands = [
                 f'mount c "{path}"', 'c:', 'date '+date, 'time '+clock,
@@ -78,7 +82,7 @@ def observe(host, files, date, clock, cycles, sites, counts=(), ordinals=()):
                 raise RuntimeError((date, probe))
             if not probe and not trace.endswith(b'Daily Maintenance Completed OK\r\n'):
                 raise RuntimeError('incomplete control')
-            if isinstance(probe, int) and trace[-12:-8] != b'MSP1':
+            if (isinstance(probe, int) or callable(probe)) and trace[-12:-8] != b'MSP1':
                 raise RuntimeError('missing first hit')
             return ({} if probe else {f: (path / f).read_bytes() for f in FILES}), pack(logs)
 
@@ -94,6 +98,12 @@ def observe(host, files, date, clock, cycles, sites, counts=(), ordinals=()):
             for field, source in [('timer', 26), ('state', 0x234), ('caller', 'caller')]:
                 probes[f'{site:x}-{n}-{field}'] = (site, n, source)
         probes[f'{site:x}-end'] = (site, count+1, 26)
+    # Custom first-hit diagnostics run only on disposable binaries after
+    # both unmodified controls have completed and agreed.
+    for label, stop in (stops or {}).items():
+        if label in probes or not callable(stop):
+            raise ValueError(label)
+        probes[label] = stop
     with ThreadPoolExecutor(4) as pool:
         traces = dict(zip(probes, pool.map(lambda probe: sample(probe)[1], probes.values())))
     for key, logs in traces.items():
