@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/robbiew/yankeetrader/internal/qbrng"
 )
 
 func mobileWorld(t *testing.T, count int) *World {
@@ -403,5 +405,49 @@ func TestXannorSeededFriendlyConservation(t *testing.T) {
 			t.Fatal("friendly force was lost/created or phase retried", seed, before, xannorForce(w), draws)
 		}
 		validMobile(t, w)
+	}
+}
+
+// Reuse the three pre-detection states at DOS site 25a0. Only the choice
+// of player and detection are shared. Playable routing uses its own RNG.
+func TestXannorLeaderControls(t *testing.T) {
+	w := mobileWorld(t, 12)
+	q, err := w.Join("q", "Q")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := w.Join("r", "R")
+	if err != nil {
+		t.Fatal(err)
+	}
+	q.Sector, r.Sector = 10, 11
+	ids := []int{8, 9, 10, 11, 12}
+	for _, tc := range []struct {
+		score int64
+		cloak float64
+		state uint32
+		want  int
+	}{
+		{9770600, .95, 12308822, 12}, // Hidden first player, visible runner-up.
+		{9770600, .15, 12308822, 10},
+		{9770600, .825, 6641750, 12},
+		{9770600, .825, 6434902, 10},
+		{2499999, .15, 6434902, 12},
+		{2500000, .15, 6434902, 10},
+	} {
+		q.StoredScore, r.StoredScore = tc.score, tc.score
+		q.Cloak, r.Cloak = tc.cloak, 0
+		top := w.xannorTopPlayer()
+		if top != q {
+			t.Fatal("tie selected second player")
+		}
+		roll := float64(qbrng.New(tc.state).Float32())
+		if got := w.xannorHuntSector(ids, top, mobileRNG(t, roll, .99)); got != tc.want {
+			t.Fatalf("state %x sector %d want %d", tc.state, got, tc.want)
+		}
+	}
+	r.StoredScore++
+	if w.xannorTopPlayer() != r {
+		t.Fatal("higher score skipped")
 	}
 }

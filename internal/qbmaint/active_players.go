@@ -22,6 +22,21 @@ func ReplayPlayerRecords(before []byte, day int) ([]byte, error) {
 	if day == 0 || (!nextDay && playerDays[fingerprint] != day) {
 		return nil, fmt.Errorf("unqualified player world or date")
 	}
+	return playerPhases(before, day, nil)
+}
+
+func playerPhases(before []byte, day int, intercept func([]byte)) ([]byte, error) {
+	out, deleted, err := preparePlayers(before, day)
+	if err != nil {
+		return nil, err
+	}
+	if intercept != nil {
+		intercept(out)
+	}
+	return scorePlayers(before, out, deleted), nil
+}
+
+func preparePlayers(before []byte, day int) ([]byte, [52]bool, error) {
 	out := bytes.Clone(before[RecordSize : 51*RecordSize])
 	raw := func(r, o int) [4]byte { a := (r-1)*RecordSize + o; return [4]byte(before[a : a+4]) }
 	get := func(r, o int) int { return int(portSingleValue(raw(r, o))) }
@@ -42,7 +57,7 @@ func ReplayPlayerRecords(before []byte, day int) ([]byte, error) {
 			case .05:
 				residue = 0x60
 			default:
-				return nil, fmt.Errorf("unmeasured cloak expiry")
+				return nil, deleted, fmt.Errorf("unmeasured cloak expiry")
 			}
 			put(r, 125, [4]byte{0, 0, residue, 0})
 			continue
@@ -57,6 +72,19 @@ func ReplayPlayerRecords(before []byte, day int) ([]byte, error) {
 			// Measured deletion leaves an exponent-zero auxiliary field.
 			put(r, 105, [4]byte{0, 0, 5, 0})
 		}
+	}
+	return out, deleted, nil
+}
+
+func scorePlayers(before, out []byte, deleted [52]bool) []byte {
+	raw := func(r, o int) [4]byte { return activeRaw(before[(r-1)*RecordSize:], o) }
+	put := func(r, o int, v [4]byte) { copy(out[(r-2)*RecordSize+o:], v[:]) }
+	// After the mobile phase the score pass sees casualties and cleared slots.
+	get := func(r, o int) int {
+		if r >= 2 && r <= 51 {
+			return int(portSingleValue(activeRaw(out[(r-2)*RecordSize:], o)))
+		}
+		return int(portSingleValue(raw(r, o)))
 	}
 	var deployed [52]int
 	for r := 52; r <= 3051; r++ {
@@ -79,13 +107,13 @@ func ReplayPlayerRecords(before []byte, day int) ([]byte, error) {
 				Shields: v(53), Fighters: v(61), Holds: v(65), Cargo: [3]int64{v(69), v(73), v(77)}, Credits: v(81),
 				Scanner: v(93) == -1, Missiles: v(97), Plasma: v(113), Ports: v(117), Ground: v(121), Mines: v(129),
 			}
-			score = inventory.Score(0, math.MaxInt32)
+			score = int64(inventory.SingleScore())
 		}
 		// Physical defenses score after slot initialization, even for stale owners.
 		score = qbplayer.AddDefense(score, int64(deployed[r]), math.MaxInt32)
-		put(r, 109, encode(int(score)))
+		put(r, 109, portSingleBytes(float32(score)))
 	}
-	return out, nil
+	return out
 }
 
 // Original input fingerprints from the maintenance lottery controls.

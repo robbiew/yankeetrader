@@ -389,3 +389,37 @@ The [survivor study](SURVIVOR_CHAIN_REPLAY.md) describes the 144 independent
 child comparisons and 1,182 RNG checks. These five-day profiles have inactive
 human slots. The [player controls](../yt-maintenance-lottery/IMPLEMENTATION.md)
 are separate and cannot be supplied as v6 saves.
+
+## Five-day tax and hiring replay v7
+
+Use an unused output directory. These research files stay separate from the
+playable world's data directory.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/export_hiring_chains.py --check
+python3 scripts/export_hiring_cli_recipes.py --out "$scratch/recipes"
+case_dir="$scratch/recipes/ten-groups-observed-a"
+go run ./cmd/qbmaint-replay -recipe "$case_dir/recipe.json" \
+  -before "$case_dir/before" -source-root . -out "$scratch/result"
+python3 scripts/test_gateway_cli_recipes.py HiringCLI
+```
+
+The closed profiles `hiring-one-group` and `hiring-ten-groups` use
+`qbmaint-replay-v7` and the original occupied Mercenary world. Both preserve
+the first three days. Only the unpublished input to day 309 receives the
+port-two edit from the [native controls](TAX_HIRING_CONTROLS.md). The lower
+balance falls from 100 to 90 to 81, hiring one fighter and then none. The
+higher balance falls from 1,000 to 900 to 810, hiring ten singles and then
+one group of nine. Each day starts at its supplied startup state. The replay
+models placement attempts, eager gates, same-scan movement, mines, merges,
+battle losses, lottery, ranks and reports. It reconciles physical force
+after combat. All human slots are inactive.
+
+The three schedules per profile give 30 daily receipts and 180 file hashes.
+The exporter compares the Python synthesis with all six native modes on
+each child day, giving 72 six-file comparisons and 699 RNG witness checks.
+The Go tests compare the modeled endpoints and counts separately from file
+hashes. A modeled endpoint has no independent native endpoint guarantee.
+Clock-only recipes exclude target data. The CLI test poisons the adjacent
+oracle and checks late errors leave no published directory.

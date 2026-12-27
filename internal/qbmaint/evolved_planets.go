@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"fmt"
 	"math"
+	"strings"
 
+	"github.com/robbiew/yankeetrader/internal/overcrowding"
 	"github.com/robbiew/yankeetrader/internal/qbrng"
 )
 
@@ -29,8 +31,9 @@ type PlanetEconomyRow struct {
 	CargoRates  [3][4]byte
 }
 
-// EvolvedPlanetStats describes the modeled phase and its three eager draws per planet.
+// EvolvedPlanetStats includes three eager draws per planet and any qualified damage draws.
 type EvolvedPlanetStats struct {
+	eventNews                string
 	InitialState, FinalState uint32
 	Draws                    int
 	Rows                     []PlanetEconomyRow
@@ -139,6 +142,10 @@ func ReplayEvolvedPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, Evolve
 // replayQualifiedPlanetEconomy shares source arithmetic only after each public
 // profile has checked its own complete admission. It does not select a profile.
 func replayQualifiedPlanetEconomy(before []byte, in EvolvedPlanetInputs, context string) ([]byte, EvolvedPlanetStats, error) {
+	return runPlanetEconomy(before, in, context, false)
+}
+
+func runPlanetEconomy(before []byte, in EvolvedPlanetInputs, context string, active bool) ([]byte, EvolvedPlanetStats, error) {
 	fail := func(s string) ([]byte, EvolvedPlanetStats, error) {
 		return nil, EvolvedPlanetStats{}, fmt.Errorf("%s: %s", context, s)
 	}
@@ -152,13 +159,20 @@ func replayQualifiedPlanetEconomy(before []byte, in EvolvedPlanetInputs, context
 	f := func(v float64) float64 { return float64(float32(v)) }
 	rng := qbrng.New(in.State)
 	stats := EvolvedPlanetStats{InitialState: in.State}
+	// DOS retains the previous civil expense in the report formatter through
+	// a subsequent plague. Keep that text separate from the debit operation.
+	var expenseLine string
 	for _, c := range in.Clocks {
 		r := c.Record
 		elapsed := f(f(float64(c.Day)-read(r, 41)) + f(f(portSingleValue(c.TimerMinutes)-read(r, 89))/1440))
 		if elapsed < 0 || elapsed > 10 {
 			elapsed = 10
 		}
-		if elapsed < .999 || elapsed > 10 {
+		// The midnight lottery control initializes the four named planets
+		// earlier on the same day, one observed clock tick before production.
+		firstTick := c.Day == 298 && read(r, 41) == 298 && read(r, 89) == 0 && c.TimerMinutes == portSingleBytes(float32(.05)/60)
+		sameTick := active && r == 4115 && c.Day == 309 && read(r, 41) == 309 && elapsed == 0
+		if !sameTick && !firstTick && (elapsed < .999 || elapsed > 10) {
 			return fail("bounded elapsed interval")
 		}
 		rates := [3]float64{read(r, 45), read(r, 49), read(r, 53)}
@@ -173,10 +187,22 @@ func replayQualifiedPlanetEconomy(before []byte, in EvolvedPlanetInputs, context
 		groundBonus := float64(f(bank/10000) * elapsed)
 		put(r, 77, math.Floor(f(float64(float64(ground+groundInterest)+groundBonus))))
 		bonuses := [6]float64{f(bank / 10000), f(bank / 20000), f(bank / 30000), f(bank / 500), f(bank * f(.00001)), f(bank * f(.000004))}
-		for j, o := range []int{57, 61, 65, 129, 69, 125} {
-			put(r, o, f(read(r, o)+f(f(resource[j]+bonuses[j])*elapsed)))
+		produce := func(offset int, rate float64) {
+			stock := read(r, offset)
+			if sameTick && stock == 0 {
+				// In the zero-interval controls the seven empty stock fields
+				// retain the mantissa of the computed SINGLE production operand.
+				residue := portSingleBytes(float32(rate))
+				residue[3] = 0
+				copy(work[(r-1)*RecordSize+offset:], residue[:])
+				return
+			}
+			put(r, offset, f(stock+f(rate*elapsed)))
 		}
-		put(r, 113, f(read(r, 113)+f(f(math.Floor(total/100000)+f(bank/25000000))*elapsed)))
+		for j, o := range []int{57, 61, 65, 129, 69, 125} {
+			produce(o, f(resource[j]+bonuses[j]))
+		}
+		produce(113, f(math.Floor(total/100000)+f(bank/25000000)))
 		for j, o := range []int{45, 49, 53} {
 			rate := rates[j]
 			if read(r, 57+4*j) > f(10*rate) {
@@ -188,14 +214,57 @@ func replayQualifiedPlanetEconomy(before []byte, in EvolvedPlanetInputs, context
 		}
 		production := f(f(read(r, 45)+read(r, 49)) + read(r, 53))
 		row := PlanetEconomyRow{Record: r, Day: c.Day, Elapsed: portSingleBytes(float32(elapsed)), Ground: int(read(r, 77))}
-		var draws [3]float64
+		var draws [3]float32
 		for j := range draws {
-			v := rng.Float32()
-			draws[j] = float64(v)
-			row.EventDraws[j] = portSingleBytes(v)
+			draws[j] = rng.Float32()
+			row.EventDraws[j] = portSingleBytes(draws[j])
 		}
-		if f(draws[0]*production) > f(f(draws[1]*1000000)+100000) || f(draws[2]*read(r, 77)) > 1000000 {
-			return fail("selected event damage outside profile")
+		oldGround := read(r, 77)
+		event := overcrowding.Select(float32(production), float32(oldGround), draws)
+		if event != overcrowding.Quiet {
+			paired := c.Day == 310 && (r == 4052 || r == 4115 || r == 4151) || (c.Day == 311 || c.Day == 312) && r == 4052
+			if !active || (!paired && r != 4150) || (c.Day < 310 || c.Day > 312) || oldGround <= 0 {
+				return fail("selected event damage outside profile")
+			}
+			var rates, stock [3]float32
+			for i := range rates {
+				rates[i] = float32(read(r, 45+4*i))
+				stock[i] = float32(read(r, 57+4*i))
+			}
+			overcrowding.Damage(&rates, &stock, rng.Float32)
+			for i := range rates {
+				put(r, 45+4*i, float64(rates[i]))
+				put(r, 57+4*i, float64(stock[i]))
+			}
+			loss := f(f(oldGround*float64(rng.Float32())) * float64(rng.Float32()))
+			put(r, 77, f(oldGround-loss))
+			stats.Draws += 5
+			title := "A PLAGUE"
+			if event == overcrowding.CivilWar {
+				title = "CIVIL WAR"
+				balance := read(r, 117)
+				spent := math.Floor(f(balance * float64(rng.Float32())))
+				if balance == 0 {
+					// Subtracting a zero debit leaves a signed zero mantissa
+					// on the neutral slot. DOS still consumed the expense roll.
+					copy(work[(r-1)*RecordSize+117:], []byte{0, 0, 0x80, 0})
+				} else {
+					put(r, 117, f(balance-spent))
+				}
+				stats.Draws++
+				expenseLine = ""
+				if spent > 0 {
+					expenseLine = fmt.Sprintf("\r\n  -  %d credits were spent putting down the insurrection!", int(spent))
+				}
+			}
+			newProduction := f(f(read(r, 45)+read(r, 49)) + read(r, 53))
+			row.Ground = int(read(r, 77))
+			if stats.eventNews != "" {
+				stats.eventNews += "\r\n"
+			}
+			at := (r - 1) * RecordSize
+			name := strings.TrimRight(string(work[at:at+41]), " ")
+			stats.eventNews += fmt.Sprintf("  -  %s has struck planet %s as a result of overcrowding!\r\n  -  Productivity reduced from %.7g units to %.7g units!\r\n  -  Ground forces reduced from %d to %d units!%s", title, name, reportUnits(production), reportUnits(newProduction), int(oldGround), row.Ground, expenseLine)
 		}
 		put(r, 41, float64(c.Day))
 		a := (r-1)*RecordSize + 89
@@ -209,4 +278,14 @@ func replayQualifiedPlanetEconomy(before []byte, in EvolvedPlanetInputs, context
 	}
 	stats.FinalState = rng.State()
 	return work, stats, nil
+}
+
+// The measured positive productivity totals print with seven significant
+// digits. At a decimal tie BASIC rounds up (142842.25 prints as 142842.3).
+func reportUnits(value float64) float64 {
+	if value == 0 {
+		return 0
+	}
+	scale := math.Pow10(6 - int(math.Floor(math.Log10(value))))
+	return math.Round(value*scale) / scale
 }

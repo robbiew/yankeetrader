@@ -1,0 +1,818 @@
+# Active-world maintenance replay
+
+`qbmaint.ReplayActiveChain` accepts exactly the six initial files of each
+qualified October 25 or November 5 control. The input fingerprint covers each file in filename
+order, including the empty radio file. Each second day consumes the complete Go
+output of the first. No observed intermediate world, event list, state trace
+or expected report is read by the replay. This is a research API only.
+
+## Input and clock contract
+
+Start with the existing one-group hiring child 1 before files. Use the
+archive name directory and the no-ship template for record 2. Keep its
+name bytes and initialize the numeric fields as in
+[the acquisition script](../../scripts/recover_active_chain.py). Q is alive
+in sector 7 with 10 fighters, 10 holds, 100 credits, score 26,100 and cloak
+0.25. Port two has 100 credits. No player owns deployments or ports.
+
+For the original one-player control, the guest requests November 5 and 6, 2026 at 00:00:02 with 2,000,000
+CPU cycles. Each launch starts fresh. Both pre-seed probes show state 5 and raw input `f628fc81`. The replay negates 1.97 seconds
+for the startup seed and uses 1.97/60 for all 1,000 port and three planet
+timestamps. Constant economic timing is a model checked against the saved
+bytes. We did not probe each economic TIMER read. The report clock is
+00:00:02. Positive helper TIMER readings change from 1.97 to 2.03 at
+family-one call 39 on day 309 and call 42 on day 310. All four
+family-two allocations use 1.97. The explicit interleaving is specific
+to these two schedules.
+
+## Verification
+
+The original DOS program completed twice for each input with identical
+files and console logs. Only the first unmodified result supplies the
+next DOS day. Additional isolated guest runs stop at individual sites.
+The script reuses the first-hit and ordinal hooks on temporary YTMAINT
+copies. BRUN30 stays original. Each ordinal yields the pre-reseed state,
+caller and raw TIMER in three separate runs. A further counter probe per
+family checks exhaustion. Instrumentation can change timing. These are
+repeatable checkpoints across separate executions, not a continuous
+unmodified execution trace. The older host observer is pinned to a
+different DOSBox build and was not used.
+
+| Day | Startup | Top scan | First arrival | Lottery gate | Final | Family 1 / 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 309 | a90a05 | bbd156 | 0a94f4 | 0a2dbe | 5c8d89 | 45 / 3 |
+| 310 | a90a05 | bbd156 | cacae7 | 1bca99 | 62e2f8 | 45 / 1 |
+
+In the original profile the tests compare every byte of YTDATA.DAT, YTNAME.DAT, YTNEWS.DAT,
+YTYNEWS.DAT, YTRMSG.DAT and YTSCORE.ASC on each day. This includes
+unchanged fields, the cloak and score, daily watermark, tax of 10 then 9,
+one hire, movement and the second day's two unsuccessful assaults on the
+Mercenary Base. Both days skip lottery selection. The single eligible name
+accounts for one detection draw before fallback. The controls below extend that coverage.
+
+## Combat, ownership and rankings
+
+The [additional controls](../../scripts/recover_active_extensions.py)
+start with the same funded port. They modify disposable before files only.
+The two days use the same launch times and cycle setting as the original.
+Each row below covers both days and all six files. Counts include both
+helper families. Each helper is checked against its caller, raw TIMER and
+pre-seed state, independently of the full-file comparison.
+
+| Profile | Day 309 calls | Day 310 calls | First family-one call at 2.03s by day |
+| --- | ---: | ---: | --- |
+| Original | 48 | 46 | 39 / 42 |
+| Solo captain | 50 | 45 | 33 / 35 |
+| Captain and teammate | 50 | 45 | 33 / 34 |
+| Captain with deployment | 49 | 50 | 33 / 38 |
+| Two named teams | 48 | 46 | 39 / 42 |
+
+The five chains give 60 byte-for-byte file comparisons and 477 helper
+checks. The second day always starts with the preceding Go result. The
+schedule uses observed timer boundaries and caller order. Go calculates
+the actual routes, rolls, casualties, asset changes and reports and rejects
+a different sequence of helper requests.
+
+* In three controls Q commands one fighter in sector 712. The pre-combat
+  state is `c1fa69`. Each side loses one fighter. The captain dies,
+  loses the title at record 3054 and leaves the roster. The raw captain
+  field remains. Both private messages survive the next day. Death
+  leaves the named slot present. With no living teammate, the second
+  morning skips detection and uses the NPC leader for percentages.
+* With R eligible, R leads at 26,900. The additional deployment control
+  gives Q 37 fighters in sector 1200. They change owner to the Mercenaries,
+  move to 2378 and are lost to mines in sector 712 the next day. The
+  test checks all physical records, the faction ledger and both newspapers.
+* The separate ranking control gives Orion one member and Lyra two.
+  Lyra ranks first at 54,600. Orion ranks second at 26,100 and 47.80%.
+  S leads the individual table at 27,700. This checks independent team
+  and player denominators, names, ordering and padding on both days.
+
+These cases support one detection draw when an eligible positive score
+exists. They do not determine the general hunting or tie-breaking rules.
+The lifecycle and mixed controls below extend those five starting worlds. The intact six-file outputs are
+research results and are not installed as playable saves.
+
+## Separate active controls
+
+Two isolated October 25 midnight controls use 200,000 cycles. The
+strong-ship run agrees with the existing world and four retained reports.
+The guest measured `460899` at the first arrival and `5c28f8` before
+fighter combat. This confirms the earlier prediction for this case alone.
+The lottery-all-clock-0 gate measured `0ea45d` and the first production
+step measured `b8ba31`. The conditional lottery model matches both.
+These observations do not establish every inferred clock in the older
+ship and lottery matrix.
+
+### Next-day award growth
+
+`ReplayLotteryGrowth` computes the day 298 award from the original before
+world using the existing conditional midnight schedule. Player 12 wins
+slot 45, record 4096. The test checks that the native October 26 input
+equals all six files of the October 25 control. Go uses its own award
+record. It preserves the inherited date zero, so the elapsed interval
+caps at ten days. Ground rises from 77 to 366 and the bank goes from
+282,235.6875 to 310,459. The entire 137-byte record matches.
+
+Two independent stops at `16a9` on visits 3 and 4 show `dc759b` before
+the award's economic rolls and `b097fc` afterward. The first helper
+sees `6341fa` after 15 draws across five planets. That isolated test checks record
+growth and draw order. The full chain below also checks all six files.
+
+### Midnight port discrepancy
+
+The historical [host log](../yt-maintenance-lottery/dos/lottery-all-clock-0/dosbox.log)
+records DOSBox Staging 0.83.0 at 200,000 cycles. Only 0.83.1 was available.
+With identical original input and guest binaries, the new run at 200,000
+matches the four retained side files. The first nonzero TIMER/60 moves
+from record 3592 to 3604. Records 3592–3603 have `00004800` instead of
+`0e745a76`. This accounts for 48 timestamp bytes. Recomputing production
+and rate promotion accounts for the other 55 bytes. `ReplayLotteryPorts`
+matches all 137,000 bytes in each measured block from the before file
+and the specified first tick.
+
+| Cycles | First nonzero record | World bytes different from historical |
+| ---: | ---: | ---: |
+| 195,500 | 3591 | 7 |
+| 195,700 | 3592 | 0 |
+| 196,000 | 3593 | 9 |
+| 200,000 | 3604 | 103 |
+
+At 195,700 cycles the world matches but the first route error reports
+sector 365 instead of 400. The top helper still reads 0.05 seconds.
+The first allocation, fallback and candidate helpers read 0.10 instead
+of 0.05. Go reproduces both reports with those inputs. The original
+observations remain intact. The cycle sweep establishes sensitivity to
+timing. It does not isolate the emulator change responsible for the
+historical timing or establish a universal replacement cycle setting.
+
+## Whole-world lifecycle controls
+
+The [acquisition script](../../scripts/recover_active_lifecycle.py) defines
+the precise input edits. Each row is a separate initial fingerprint.
+The tests compare every byte of six files per day and check native input
+continuity. Calls below combine both helper families per day.
+
+| Case | Days | Calls | Observed result |
+| --- | --- | --- | --- |
+| lottery | 298–299 | 62 / 59 | Player 12 wins slot 45 at sector 2165. The planet grows next day and HQ regenerates 19,980 fighters. |
+| survive | 309–310 | 47 / 51 | Q in 2321 loses 9 then 147 of 5,000 fighters. The next day regenerates 1,119 Xannor from the stored score of 559,500. |
+| overlap | 309–310 | 52 / 49 | Q dies, releasing titles 3054 and 3055. Forces of 19 and 37 change faction. Day 310 includes a 19-defender engagement. |
+| dual | 309 | 53 | Q and R die in order in sector 712. Three titles clear. Deployments at 300, 901 and 1200 transfer 61 fighters in total. |
+| revenge | 309 | 50 | The positive pointer clears. Groups 2–15 reach 250, groups 16–20 reach 712. Diagnostic cloak 1.5 prevents combat. |
+| pursuit | 309 | 49 | Fourteen attacking groups lose to Q at 2321. Q retains 1,415 fighters. |
+| jackpot | 309–310 | 50 / 61 | At 712 Q survives 18 attacks with 2,340 fighters. Group 20 leaves 16 fighters and a mine. R wins slot 64 at 2507. |
+| delete | 309–310 | 50 / 45 | Q last played on day 296 and dies on 309. Day 310 clears the name length and two mail status fields, keeps both bodies, prints deletion before the Xannor report and ranks R. |
+
+October uses the original lottery input, 200,000 cycles at midnight,
+then 2,000,000 cycles at 00:00:02. Both days also agree with the earlier
+independent award and growth archives. The first day uses the 3604 port
+boundary. Four existing planets produce after a single tick. Five produce
+on the following day. The route errors come from a blocked HQ with all
+19 pointers returning there. The day 299 input includes the prior news,
+radio, world and board without any fixture substitution.
+
+November uses the funded pair control and the same clocks as the original
+November tests. In the survival case, 49 further draws separate slot 2's
+victory from the next helper. The model finishes scanning the remaining
+slots even after the group loses. In the jackpot case ordinary combat
+stops at group 19. These interpretations agree with the intermediate
+states and files. They do not establish every dispatch or hunting branch.
+
+The funded award inherits day 11 from inactive record 4115. On day 310,
+the capped ten-day update raises its ground force from 88 to 445 and
+bank from 349,112.875 to 384,024. The stored leader score of 309,100
+funds 618 new fighters. The cache has only HQ and group 20 left, so
+18 allocations run before the lottery selects an inactive slot.
+
+The eight cases add 78 file comparisons, 678 caller/TIMER/state triples,
+26 helper exhaustion checks and 56 first-hit comparisons. Separate stops
+on both award days measure startup, six rate operands, ground, bank and
+the state after the bank draw. The last sampled states are `484099` and
+`595f76` respectively. These measurements are independent executions.
+The schedules, including the inferred timing of economic reads, do not
+predict clock ticks on other hosts. No general DOS writer or change to
+playable maintenance follows from this evidence.
+
+## Mixed encounters and pursuit
+
+[Twelve DOS setups](../../scripts/recover_mixed_encounters.py) reuse the November
+funded worlds. The replay starts from their exact six initial files. It
+accepts no after files or state corrections. In the four two-day cases
+the first day's generated files are the only input to day 310. Through this milestone the
+active suite covered 25 starting worlds, 39 days, 234 file comparisons
+and 2,439 helper calls.
+
+| Control | Helper calls by day | Observations |
+| --- | --- | --- |
+| fallen | 48 / 61 | Q dies at sector 250. Group 3 finds the Base on the second candidate. The next day ends the Xannor report with 12 fighters lost to mines at 712. |
+| second5000 | 49 | After Q dies, the first candidate is 2559. R survives 13 attacks with 3,441 fighters left. No planet is attacked. |
+| second1 | 142 | At the same location R dies in one round. Three searches exhaust 25 attempts each. Nine attacks on the Base follow. |
+| guard1 | 48 | One defender belonging to R is lost before Q dies. The next search still reaches the Base. |
+| guard5 | 170 | Five defenders are defeated. After Q dies, five groups exhaust the 25-attempt search. The next search succeeds on attempt four. |
+| guard100 | 303 | The first group loses. The next defeats 91 remaining defenders and kills Q. Ten searches exhaust the bound before one succeeds on attempt 17. |
+| base5 | 49 | After Q dies, 122 attackers meet five defenders at 1434. The remaining 108 attack the Mercenary Base. |
+| base200 | 48 / 61 | The first 122 attackers remove 112 of R's defenders. The next 494 lose 90 to the remaining 88 defenders, then 404 attack the planet. Seven fighters are lost to mines the next day. |
+| mix5 | 49 | R loses five defenders at sector 301. The same report includes ship and planet encounters followed by a Mercenary mine loss. |
+| mix100 | 49 / 55 | Ship reports bracket an attack on the Base. The second day regenerates 1,053 fighters and reports four engagements with Mercenaries. |
+| desert | 51 | Q's 19 and 37 fighters switch sides at sectors 300 and 1200, in that order. They enter the same day's movement pass. |
+| hold100 | 51 / 50 | At 300 a force of 100 stays with Q on both days. The 37 at 1200 switch sides on the first day. |
+
+### What the controls establish
+
+The [search rules](../yt-xannor-revenge/RECOVERY.md) distinguish a
+shared preferred sector from the revenge flag. After a victim dies the
+model clears the preference and retains revenge for that day. A failed
+candidate can consume 50 player checks. The 100-defender case uses 275
+candidate calls. The model generates those calls from the search loop.
+Only the TIMER transition ordinal for each helper family is specified
+during mobile movement. The later hiring and movement schedules still
+use explicit typed clocks. Each admitted day must match the observed
+caller, raw TIMER and state before every reseed, plus the exhaustion
+probe for each family.
+
+The combat ledger records events in traversal order. It accounts for
+human losses separately from Mercenary losses and reconciles retained,
+transferred and deserted fighters. The [desertion rule](../yt-mercenary-maintenance/RECOVERY.md)
+tests a strict `RND * 100 > fighters` after an eager roll on each occupied
+sector. The original [planet](../yt-xannor-planets/RECOVERY.md) and
+[ship](../yt-xannor-ships/RECOVERY.md) controls remain separate evidence.
+
+The 12 setups add 96 full-file comparisons and 1,284 helper comparisons.
+Two unmodified DOS runs agreed on each of the 16 days. The separate
+checkpoint pass adds 37 observations. It checks the first candidate
+player scan (`3348`) and desertion draw (`46af`) for each setup and the
+first ground draw (`61b2`) for all except `second5000`. In both second-player
+setups it also samples the RNG at the second player check and the third
+fighter round (`5a25`). Q's two rounds precede R's first round. These
+checks constrain the inferred sequence without measuring every draw.
+These 12 controls screen the Mercenary Base. The following controls
+use a separate human planet.
+
+## Human planets and reinforcement
+
+The [acquisition script](../../scripts/recover_active_assault.py) builds
+six additional starting worlds from `fallen`. For the five planet cases
+it reuses the slot-64 record from the earlier jackpot, places it at
+sector 2559 and edits the starting economy. Only that initial record comes
+from the old lottery outcome. The Go replay receives six initial files
+and computes every subsequent field. Through this milestone the active suite covered
+31 starting worlds, 46 days, 276 file comparisons and 3,661 helper calls.
+
+| Case | Starting conditions | DOS result | Helper calls |
+| --- | --- | --- | ---: |
+| s501 | One day elapsed, rates 501, empty warehouses | Nine attacks. R loses title. Each warehouse retains 501. | 120 |
+| c501 | As above with 4,500 in each warehouse | Each stock falls to ten times its final rate. | 120 |
+| p501 | Same day and minute, rates 501, inherited bank | Nine attacks. Neutral planet survives with empty warehouses. | 120 |
+| s2 | One day elapsed, rates 2 | Third attack destroys the planet. | 386 |
+| p2 | Same day and minute, rates 2, inherited bank | Third attack destroys the planet. The post-economy bank of 349,112 remains in the inactive record. | 386 |
+| m2364 | R owns 100 fighters on a Mercenary route | 97,337 join. Three messages survive into the next day and a fourth arrives. | 47 + 43 |
+
+The [planet rules](../yt-xannor-planets/RECOVERY.md) spend the single
+ground unit first. Zero ground clears title even when an attack fails.
+The game assigns owner zero, never Xannor ownership in these controls.
+Each high-rate world consumes 2,234 production decisions including 1,126
+damage rounds. Rates above 500 trigger the 450 batch, then fighting
+continues in single units. Each low-rate world uses 35 decisions with
+14 damage rounds. Deletion clears the sector link and active name length.
+The replay retains the other record bytes and emits the destruction line
+in encounter order.
+
+The seven empty stock fields in the same-tick cases have zero exponents
+and nonzero mantissas. Computing the production operand before multiplying
+by zero reproduces those mantissas. The bank and time both vary between
+the one-day and same-tick cases. This verifies the bytes for these inputs
+without isolating all possible clock or bank values. The first late TIMER
+sample in helper family one is call 101 for rates 501 and 223 for rates 2.
+Family two changes at call 3 for rates 501 and stays early for rates 2.
+The independent comparisons test the whole schedule, including every
+caller and pre-seed state. They do not predict host timing.
+
+In `m2364`, the [Mercenary decision](../yt-mercenary-maintenance/RECOVERY.md)
+keeps R as owner. The next day starts from Go's six prior outputs.
+The stored score 9,770,600 supplies 19,541 new fighters. R is detectable
+in protected sector 7, so a second targeting draw precedes fallback.
+When HQ falls below score divided by 2,000, empty slots stay empty and
+remaining groups return to HQ. The lottery awards Q a planet in sector 526.
+The 344-byte message file starts with both earlier combat notices and
+R's reinforcement notice.
+
+Seven days add 55 first-hit checks in the main fixtures, 14 helper
+exhaustion checks and 1,222 caller, time and state comparisons. Separate
+runs add 23 first-hit checks and 20 site counts for the production,
+reinforcement and targeting decisions. Each acquisition compares two
+unmodified runs before using disposable, individually instrumented runs.
+The host and executable hashes are checked. Go rejects unrecognized initial
+files. General occupation, arbitrary schedules and production save integration remain open.
+
+## Mercenary attacks and planet aftermath
+
+The [DOS controls](../../scripts/recover_active_aftermath.py) use the
+same measured emulator and executable hashes. The four attacks start from
+`fallen` with R defending sector 2364 and 51 occupied sectors from 1001
+through 1051. The extra defenders advance the eager desertion rolls. Go
+computes the decision from that stream, then enters the existing casualty
+loop without repeating the decision. Separate DOS stops at `4fbf` and
+`50b4` check both RNG states. The threshold is strict at .95. None of
+these samples tests exact equality.
+
+| Control | Mercenaries | R's defense | Result at the encounter |
+| --- | ---: | ---: | --- |
+| raid5 | 5 | 100 | R retains 90 fighters and title. |
+| raid97337 | 97,337 | 100 | 97,232 continue. |
+| raid351 | 351 | 350 | 174 continue. |
+| raid900 | 900 | 350 | 723 continue. |
+
+The larger paired defenses exercise the 150-fighter batch while both
+forces exceed 200, then single losses. Victories clear the defense and its
+owner. Each report retains the DOS spelling and order. Only the two
+prior combat messages remain. The reinforcement notice belongs to the
+separate `m2364` path.
+
+### Day 310 and the later clock
+
+The five earlier assault archives remain intact. New day-310 captures
+start from their actual day-309 DOS outputs. Go starts from day 309 and
+feeds only its own files forward. Both destroyed records remain byte
+identical and unlinked. All three surviving planets retain neutral title
+and produce again. In `p501` the bank reaches 352,603 and ground reaches
+34. In `c501` the capped warehouses drive higher production rates.
+The three surviving cases also lose 213 Xannor to mines at sector 2888.
+
+`ReplayActiveLateChain` admits only the exact `s2` and `s501` starts.
+Day 309 stays at 00:00:02. Moving day 310 to 00:00:03 changes the observed
+TIMER pair from 1.97/2.03 to 2.96/3.02. All 1,000 port timestamps and
+the active planet records agree with the early sample divided by 60.
+The first family switches on call 41 for `s2` and 39 for `s501`. The
+second family stays early for `s2` and switches on call 14 for `s501`.
+
+The later `s2` run has two Wanderer assaults. Later `s501` selects plague
+at the Mercenary Base. Five additional draws reduce rates and ground,
+warehouse stocks are capped, and DOS reports productivity falling from
+415632.6 to 147002.9 before the Xannor report. The stored ground value
+is 169370.296875. The newspaper prints 169370. Independent stops check
+the state before each planet's first event roll and the five plague draws.
+This qualifies one plague event. The civil-war runs below reuse the same
+predecessor with a larger ground force.
+
+### Warehouse inputs and coverage
+
+`ReplayActiveChain` also accepts the 27 measured combinations on the
+`s501` starting world. Each warehouse can contain the original empty
+DOS field, its individual middle value (37, 2,000 or 4,123 in record
+order), or 4,500. Other bytes must match the complete six-file anchor.
+Only a temporary copy used to authenticate the anchor has the three
+fields replaced. The replay reads the actual inputs. Unknown quantities,
+changed owner or bank bytes, and the later schedule for variable stocks
+are rejected. These are research APIs. Playable save version 35 and
+`yt -maint` remain unchanged.
+
+| Evidence | Starting worlds | Maintenance runs | Files |
+| --- | ---: | ---: | ---: |
+| Complete archives including helper logs | 67 | 120 | 720 |
+| Additional stock combinations with DOS output hashes | 24 | 48 | 288 |
+| Additional civil-war population with DOS output hashes | 1 | 12 | 72 |
+| Additional paired cases using DOS output hashes | 1 | 5 | 30 |
+| Total | 93 | 185 | 1110 |
+
+The aftermath archives added 13 days, 78 files, 765 helper comparisons and
+26 exhaustion checks. With the civil-war, continuation, paired and follow-up
+controls, the suite checks 7,311 helpers. Each distinct clock schedule counts once
+per input world. Repeated controls and probes do not increase the total.
+The separate 27-case matrix compares all six SHA-256 digests on both
+days. The empty, full and all-middle combinations already have complete
+archives and are counted only once. The two later-clock runs also reuse
+day 309. The starting-world column counts each input once, under complete archives
+if any schedule has a full trace. Hash-only cases have no complete helper logs.
+
+## Repeat locally
+
+The compressed [fixture](../../internal/qbmaint/testdata/active_native.json.gz)
+contains the complete before and after files, console and clock logs,
+and stop outputs encoded in base64. The Go test pins its SHA-256.
+Go tests need no emulator. Reacquisition requires the archived originals,
+the measured macOS DOSBox Staging 0.83.1 executable and a fresh output path.
+The script verifies the host and guest hashes before running.
+
+```sh
+go test ./internal/qbmaint -run 'ActiveChain|ActiveIndependentStops'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_chain.py "$scratch/active.gz"
+cmp "$scratch/active.gz" internal/qbmaint/testdata/active_native.json.gz
+```
+
+Regenerate the extensions independently. The checkpoint pass compares
+its controls with the retained extensions before exporting raw stop logs.
+The host runs two clean controls for each scenario and one disposable
+process per probe. The Go tests pin the compressed archives and stop log.
+
+```sh
+go test ./internal/qbmaint -run 'Active|CombatChain|Lottery|ShipRoute'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_extensions.py "$scratch/extensions.gz"
+python3 scripts/recover_active_extensions.py --estate "$scratch/estate.gz"
+python3 scripts/recover_active_extensions.py --teams "$scratch/teams.gz"
+python3 scripts/recover_active_extensions.py --checkpoints "$scratch/stops.json"
+for name in extensions estate teams
+do
+  cmp "$scratch/$name.gz" "internal/qbmaint/testdata/active_$name.json.gz"
+done
+cmp "$scratch/stops.json" internal/qbmaint/testdata/active_checkpoints.json
+```
+
+
+### Repeat the lifecycle controls
+
+The first command runs the portable checks. The optional DOS pass rebuilds
+the starting files, runs two ordinary controls per day, compares both with
+the retained files and logs, and acquires the two award checkpoint sets.
+The longer loop also repeats every ordinal probe on separate copies.
+
+```sh
+go test -count=1 ./internal/qbmaint -run TestActiveLifecycle
+scratch=$(mktemp -d)
+python3 scripts/recover_active_lifecycle.py check "$scratch/stops.json"
+cmp "$scratch/stops.json" internal/qbmaint/testdata/lifecycle_checkpoints.json
+for case in lottery survive overlap dual revenge pursuit jackpot delete
+do
+  python3 scripts/recover_active_lifecycle.py "$case" "$scratch/$case.gz"
+  cmp "$scratch/$case.gz" "internal/qbmaint/testdata/lifecycle_$case.json.gz"
+done
+```
+
+### Repeat mixed encounter checks
+
+Use the same measured DOSBox host as above. The short DOS pass reconstructs
+each input, compares two normal runs to the retained files and logs and
+repeats the first hits and selected later visits. Use fresh paths for the
+longer pass that records every helper call.
+
+```sh
+go test -count=1 ./internal/qbmaint -run TestActiveMixed
+scratch=$(mktemp -d)
+python3 scripts/recover_mixed_encounters.py check "$scratch/check.json"
+cmp "$scratch/check.json" internal/qbmaint/testdata/mixed_checkpoints.json
+for case in fallen second5000 second1 guard1 guard5 guard100 base5 base200 mix5 mix100 desert hold100
+do
+  python3 scripts/recover_mixed_encounters.py "$case" "$scratch/$case.gz"
+  cmp "$scratch/$case.gz" "internal/qbmaint/testdata/lifecycle_$case.json.gz"
+done
+```
+
+### Repeat human planet and reinforcement checks
+
+The short pass repeats the normal controls and independent probes and checks
+that paired planet variants differ only at record 4115 with identical
+helper traces. The longer loop reacquires the full individual helper logs.
+
+```sh
+go test -count=1 ./internal/qbmaint -run TestActiveLifecycle
+scratch=$(mktemp -d)
+python3 scripts/recover_active_assault.py check "$scratch/check.json"
+cmp "$scratch/check.json" internal/qbmaint/testdata/assault_checkpoints.json
+for case in s501 c501 p501 s2 p2 m2364
+do
+  python3 scripts/recover_active_assault.py "$case" "$scratch/$case.gz"
+  cmp "$scratch/$case.gz" "internal/qbmaint/testdata/lifecycle_$case.json.gz"
+done
+```
+
+### Repeat attack, aftermath and stock checks
+
+The short check reads retained parent outputs for the DOS continuations and
+runs two normal controls per case plus independent clock probes. The stock
+pass starts from the configured initial files and runs each day twice.
+The longer loop records every helper in separate disposable runs.
+
+```sh
+go test -count=1 ./internal/qbmaint -run 'TestActive(Lifecycle|LaterClock|StockMatrix|VariableStock)'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_aftermath.py check "$scratch/check.json"
+cmp "$scratch/check.json" internal/qbmaint/testdata/late_checkpoints.json
+python3 scripts/recover_active_aftermath.py stocks "$scratch/stocks.json"
+cmp "$scratch/stocks.json" internal/qbmaint/testdata/active_stock_matrix.json
+for case in raid5 raid351 raid900 raid97337 s2 p2 s501 c501 p501 lates2 lates501 var0 var1
+do
+  python3 scripts/recover_active_aftermath.py "$case" "$scratch/$case.gz"
+  prefix=aftermath
+  case "$case" in raid*) prefix=lifecycle ;; esac
+  cmp "$scratch/$case.gz" "internal/qbmaint/testdata/${prefix}_$case.json.gz"
+done
+```
+
+### Civil war and variable clocks
+
+`ReplayCivilMaintenance(before, second, cycles)` accepts the six files after
+`lifecycle_s501` day 309 with one deliberate change. Set the Mercenary Base
+ground field (record 4150, offset 77) to 5,000,000 or 5,100,000. The two
+complete starting fingerprints and the schedule pairs below are checked
+before simulation. This is an independent day-310 experiment with an
+edited population. It does not demonstrate natural growth to that size.
+
+| Launch second | DOSBox cycles | First port ordinal at each TIMER value, seconds | Active planet TIMER | Helper calls by family |
+| ---: | ---: | --- | ---: | ---: |
+| 2 | 2,000,000 | 1 at 1.97 | 1.97 | 45 + 14 |
+| 3 | 2,000,000 | 1 at 2.96 | 2.96 | 51 + 14 |
+| 4 | 2,000,000 | 1 at 3.95 | 3.95 | 42 + 14 |
+| 3 | 400,000 | 1 at 2.96 | 2.96 | 43 + 14 |
+| 3 | 200,000 | 1 at 2.96, 543 at 3.02 | 3.02 | 44 + 14 |
+| 3 | 100,000 | 1 at 2.96, 265 at 3.02, 600 at 3.07, 935 at 3.13 | 3.13 | 44 + 14 |
+
+The first population has complete archives. Checks cover all six files,
+353 helper calls with callers, clocks and states, both exhaustion markers
+per run, the four planet gates, six damage and expense draws, phase stops
+and both award sequences. The second population independently checks 36
+file hashes with the same schedules. It has no helper traces. Each clean
+control ran twice with the original executables in disposable directories.
+
+At second 3 both gates succeed. DOS reduces production once, caps each
+warehouse at ten times its new rate, reduces ground and spends 8,852,845
+credits from the post-interest balance. The extra draw changes continuation
+relative to plague. At second 4 the larger population retains 2,475,016.25
+immediately after damage. Subsequent assaults subtract whole units without
+losing the fraction. In the slowest run news starts at 00:00:03 and the
+scoreboard timestamp reaches 00:00:04.
+
+The time series are measured inputs. The replay never reads expected output
+or traces. Port transitions were calibrated from uninstrumented timestamps
+and checked with isolated stops at 0934. At 200,000 cycles the counting
+probe advances port 542 to 3.02 seconds while the clean run still stores
+2.96/60 there. Both readings are retained. The independent second
+population confirms the clean boundary. This does not predict arbitrary
+CPU speeds, per-planet transitions, midnight rollover or unseen paths.
+
+Playable maintenance uses the same typed selection and commodity damage
+functions. The playable regression injects the three observed Base gate
+states into a synthetic planet and exercises daily maintenance, validation
+and rerun protection. DOS retains SINGLE fractions and prints expenditure.
+The game floors ground, debits an exact fraction of whole credits and
+keeps balances private. No DOS clock, files or seed are loaded by the game.
+
+To reproduce with the pinned DOSBox Staging build and original files,
+run from the checkout. The destination must be new.
+
+```sh
+go test -count=1 ./internal/qbmaint ./internal/game ./internal/overcrowding -run 'Civil|Thresholds|DamageOrder'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_civil.py "$scratch/civil"
+for capture in "$scratch"/civil/*; do
+  cmp "$capture" "internal/qbmaint/testdata/$(basename "$capture")" || exit 1
+done
+```
+
+### Day 311 and paired outbreaks
+
+`ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.
+It supplies all six generated files to day 311, with no intervening edits.
+All continuations start at 00:00:02 on November 7, 2026 with 2,000,000
+cycles. They inherit different group locations, planets and stock levels.
+The helpers therefore reach the next timer tick at different ordinals.
+The Mercenary phase continues the existing helper counters. For the
+second-3 standard-speed predecessor the first family changes on call 42,
+during movement. Treating the entire tail as late loses this distinction.
+
+| Day-310 second / cycles | Day-311 outcome | First late call by family |
+| --- | --- | --- |
+| 2 / 2,000,000 | Q's new planet grows in slot 44, Base survives attacks | 31 / none |
+| 3 / 2,000,000 | R's new planet grows in slot 47, Mercenaries attack Xannor | 42 / none |
+| 4 / 2,000,000 | Base civil war repeats, a mine interrupts routing | 36 / 14 |
+| 3 / 400,000 | Base civil war repeats, slot 64 and Wanderer face attacks | 35 / none |
+| 3 / 200,000 | Base civil war repeats, neutral production faces attacks | 41 / none |
+| 3 / 100,000 | Base civil war repeats, neutral production faces attacks | 41 / no calls |
+
+Both lottery titles enter the physical scan before slot 64 and consume
+three event rolls each in their respective runs. The Base stays quiet
+on these paths. The other four schedules trigger civil war again.
+Day-310 fractional ground enters the next interest and bonus calculation
+before flooring. On slot 64, depletion writes a zero with a nonzero
+mantissa. Attacking an already empty garrison preserves the existing
+zero bytes. The three slower predecessors have independent DOS checks
+of production gates, damage draws and round counts on the following day.
+
+Six continuations retain all files and 287 helper calls. The alternative
+population checks six more continuations by file hash. The 12 first
+days were already counted. This experiment does not cover day 312.
+
+`ReplayPairedOutbreaks` starts a separate day-310 experiment. Set both
+the Base and one other planet to 5,000,000 ground after the same day-309
+predecessor. Run at seconds 2, 3 and 4 with 2,000,000 cycles.
+
+- The Wanderer (4052) and Xannoron (4151) each trigger alongside the
+  Base at all three times. Xannoron retains its fractional ground when
+  receiving its whole regeneration increment. The observed productivity
+  tie 142842.25 prints as 142842.3.
+- The neutral planet (4115) triggers at seconds 2 and 3. It consumes a
+  debit draw even when its bank is empty, stores the raw zero `00 00 80 00`
+  and omits the expense line. At second 4 only the Base triggers.
+- At second 2 the neutral case changes helper clocks on calls 27 and 9.
+  The Wanderer case changes on 25 and 8. Using the latter for both cases
+  gives the same final world but misreports two attacking forces. The
+  complete reports and both sets of traces are retained.
+
+All nine cases check independent DOS states at the four planetary gates
+and every selected damage and debit draw. Four have full archives with
+233 helper calls. Five compare all six file hashes. The schedules are
+measured inputs. The tests do not establish a general clock predictor.
+The playable test injects the observed neutral-case states into a synthetic
+three-planet gate sequence, checking draw order and private accounting.
+The production scheduler and version-35 save layout are unchanged.
+
+Reacquisition uses the same pinned tooling as the preceding controls.
+Each script checks fresh clean outputs before retaining separate probes.
+
+```sh
+go test -count=1 ./internal/qbmaint ./internal/game -run 'ActiveCivilChain|ActivePairedOutbreaks|CivilWarPair'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_civil_next.py "$scratch/next"
+python3 scripts/recover_active_outbreaks.py "$scratch/pairs"
+for capture in "$scratch"/next/* "$scratch"/pairs/*; do
+  cmp "$capture" "internal/qbmaint/testdata/$(basename "$capture")" || exit 1
+done
+```
+
+### Mixed outbreaks, pursuit and occupation
+
+Twelve additional runs check 72 output files, 578 helper calls and 24
+exhaustion probes. Each start requires an admitted six-file fingerprint.
+The dates are November 6 and 7, 2026 at 2,000,000 cycles. All launches
+use 00:00:02 except the two mixed starts below. The measured clock changes
+are specific to these profiles, including a change during the Mercenary
+and lottery phase in the sparse 2321 case.
+
+`ReplayOutbreakChain` feeds the six computed day-310 files into day 311.
+The three Wanderer/Base starts reuse the paired archives at seconds 2, 3
+and 4. Both planets experience civil war again on day 311 in all three.
+The two additional starts each cover both days.
+
+| Start | Day 310 in scan order | Day 311 |
+| --- | --- | --- |
+| pc, second 3, Xannoron ground set to 5,000,000 | Base plague then Xannoron civil war costing 843,139 | No new outbreak |
+| cp, second 4, crowded Base and three Xannoron rates of 330,000 | Base civil war costing 21,466,556 then Xannoron plague | Base civil war again |
+
+In cp, the later plague report repeats the civil-war expense. There is
+only one debit draw at 18cc and the resulting balance confirms one charge.
+The replay preserves the repeated text. Playable reporting stays private.
+
+In sector 2559 a single Mercenary takes 2,253 whole fighters from fractional
+stock, leaving 2,254 in the garrison through day 311. Planet production
+resumes the next day. In the second-2 paired continuation one Mercenary
+takes 218,586 fighters on Wanderer, leaving 218,587 in sector 554. Both
+reports announce capture, yet the planet owner at offset 73 stays zero.
+A garrison and a change of title must be tested separately.
+
+`ReplayLeaderPursuit` covers five day-310 variants of the m2364 survivor.
+The leader scores 9,770,600. With the original groups the leader survives
+in 2321 and dies in 854 during an ordinary encounter. With all group slots
+filled, group 20 starts in 2315 with 500 fighters. Protected sector 7
+causes a fallback to 1223. The exposed leader dies in 2321 or 2559.
+Independent stops at 25a0 and 260e check target selection. The first
+fighter draw at 5a25 occurs 101 or 651 draws after the last candidate
+reseed for the one-hop and twelve-hop pursuits respectively. The Go
+model accounts for these states by completing 50 checks per sector,
+including the destination, before striking. The probes establish the
+states for these paths. The next controls vary score, cloak and fleet occupancy.
+
+The ordinary test uses the retained archives. With the pinned DOS tools,
+`--check` compares fresh before and after files, controls and repeats to
+the archives and writes independent probes under a new directory. Omit
+`--check` to acquire fresh archives there as well.
+
+```sh
+go test -count=1 ./internal/qbmaint -run 'ActiveFollow|ActiveCivilChain|ActivePairedOutbreaks'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_follow.py "$scratch/check" --check
+cmp "$scratch/check/follow_checkpoints.json" internal/qbmaint/testdata/follow_checkpoints.json
+```
+
+### Day 312 and pursuit limits
+
+`ReplayOutbreakThrough312` starts from the same five inputs and clocks as
+`ReplayOutbreakChain` and returns three days. November 8, 2026 uses 00:00:02
+and 2,000,000 cycles. Go supplies all six intermediate files. The DOS check
+separately starts from each archived November 7 result. The tests require
+identical intermediate bytes. The original two-day API is unchanged.
+
+| Start | Day 312 observation | First late helper call by family |
+| --- | --- | --- |
+| cp | The 2,254 Mercenaries stay in sector 2559. Slot 64 stays neutral and stock reaches 1,522.982666. R's new slot 36 in sector 2033 enters the production scan. | 31 / 3 |
+| pc | No new outbreak. The Base and Xannoron survive. | 41 / none |
+| pair2 | The Wanderer moves to 2773. The 218,587 Mercenaries leave 554 and finish in 411. | 39 / none |
+| pair3 | Two Xannor attack the Wanderer and are destroyed. | 41 / none |
+| pair4 | One Mercenary attacks 345 Xannor and loses. | 41 / none |
+
+In all three paired chains only the Wanderer has another civil war.
+Neither occupation transfers the planet title through day 312. The test
+checks the planetary RNG gates in scan order and independently counts
+damage and debit calls. The treasury falls from 73 to 66 after seven
+credits of tax. The original single-Base population series ends on day 311.
+
+#### Leader controls
+
+`ReplayLeaderPursuit` admits twelve more six-file fingerprints derived from
+`hunt2321` at 00:00:02 on November 6. Each changes one stored score, one
+cloak field or the fleet configuration. The original start has 20 occupied
+slots, score 9,770,600 and cloak 0.20. Score changes are diagnostic edits
+to the stored value used before the day's scoring pass.
+
+| Variation | Second targeting draw at 260e | Fighter-loop calls at 5a25 |
+| --- | ---: | ---: |
+| Score 2,499,999 | 0 | 0 |
+| Score 2,500,000 or 2,500,001 | 1 | 33 |
+| Cloak 0.66, 0.89 or 0.8956670165061951 | 1 | 33 |
+| Cloak 0.8956670761108398, 0.90, 1.00 or diagnostic 1.50 | 0 | 0 |
+| Slot 20 cleared together with its force | 1 | 35 |
+| Slots 19 and 20 cleared together with their forces | 1 | 39 |
+
+The last visible and first hidden starting values are adjacent SINGLEs.
+The first roll from the observed state at 25a0 is 0.5156670212745667.
+Applying daily wear of 0.05 and then comparing the roll against remaining
+cloak minus 0.33 reproduces the split. The sampled thresholds straddle
+the roll. Exact equality remains open. The next controls vary the state and ties.
+The score result is specific to these settings.
+
+With a successful pursuit, R dies in 2321. With fallback, R survives and
+group 20 hits mines in 712. The helper at 7312 yields 135 losses from 500,
+leaving 365 fighters and one mine after the group's mine placement.
+The newspaper records the loss and the faction ledger charges 135.
+Starting with 18 or 19 occupied slots exercises allocation before pursuit.
+The end strengths in 2321 are 1,431 and 2,406 respectively.
+
+The 17 runs add 102 file comparisons, 772 helper calls and 34 exhaustion
+checks. Pinned archives include clean runs, repeats and per-call probes.
+The following check repeats clean runs and independent RNG probes. Omit
+`--check` with a new output path to reacquire the full helper archives.
+
+```sh
+go test -count=1 ./internal/qbmaint -run 'ActiveFollow|ActivePursuitLimits'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_limits.py "$scratch/check" --check
+cmp "$scratch/check/limits_checkpoints.json" internal/qbmaint/testdata/limits_checkpoints.json
+```
+
+### Leader selection and launch clocks
+
+`ReplayLeaderPursuitAt(before, second)` accepts measured combinations of
+six-file inputs and launch second on November 6, 2026 at 2,000,000 cycles.
+`ReplayLeaderPursuit` still selects second 2. The 16 additional runs check
+96 outputs, 662 helper calls and 32 helper exhaustion probes. Nine starting
+worlds are new. The other inputs reuse the unedited full fleet and two
+previous score controls.
+
+#### Selecting a player
+
+The second-2 variants start from the retained `hunt2321` world. Q is
+reactivated with 18 fighters and R's starting cloak. The alternate S
+controls instead copy R into record 4 and change its name, location and
+score. This diagnostic clone retains R's team field without a roster edit.
+
+| Controlled change | Result |
+| --- | --- |
+| Q and R tied at 9,770,600 in 2559 and 2321 | Group 20 kills Q in 2559 |
+| Swap sectors, keeping the tie | Group 20 kills Q in 2321 |
+| Both in 2321 | Only Q dies in the targeted encounter |
+| Increase Q's score by one | Q remains the target |
+| R and S tied, then S ahead by one | R dies on the tie. S dies when ahead |
+| Start Q at cloak 1.0 on the Q/R tie | Both survive. Group 20 falls back to 712 |
+| Start R at cloak 1.0 instead | Q dies in 2559 |
+
+The Go scan keeps the first named record with the maximum positive score
+and carries its identity through detection and combat. These observations
+support record order for the tested players. A selected ship must still be
+present at arrival. Arbitrary roster histories remain outside this replay.
+
+#### Separating detection from combat
+
+The original second-2 control and two further launch clocks give distinct
+states before 25a0. In each case, the stored scores 2,499,999 and 2,500,000
+give zero and one hits at 260e respectively with a starting cloak of 0.20.
+
+| Launch second | Pre-detection state | Draw, rounded | Below-threshold group 20 destination | At threshold | First late call below / at |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2 | 12308822 | 0.51567 | 712 | 2321 | 39 / 38 |
+| 3 | 6641750 | 0.38839 | 1096 | 2321 | 41 / 40 |
+| 4 | 6434902 | 0.80038 | 1981 | 2321 | 33 / 32 |
+
+At 9,770,600 with starting cloak 0.875, second 3 misses and second 4
+detects. At second 4, ordinary combat kills R even in the below-threshold
+control. Both runs record 37 fighter-loop draws at 5a25. Only the targeted
+run reaches 260e. Inferring pursuit from a death alone would misclassify
+this control. The schedules encode measured helper transitions. They do
+not predict those transitions from an arbitrary world's workload.
+
+Playable maintenance and replay now use `qbplayer.PursuitDetected` with
+their existing float64 and SINGLE arithmetic respectively. The playable
+test feeds the three observed draws to the existing lowest-ID tie rule and
+checks fallback. Playable routing still uses current positions and its own
+random stream. The second DOS targeting draw, full record replay and DOS
+clock schedules stay outside playable maintenance. Save version 35 is unchanged.
+
+The ordinary tests pin the archives and independent stops. With the same
+pinned DOS tools, repeat clean controls and stop probes as follows. Omit
+`--check` on a new directory to reproduce the full helper logs.
+
+```sh
+go test -count=1 ./internal/qbmaint ./internal/game -run 'ActiveLeaders|XannorLeaderControls'
+scratch=$(mktemp -d)
+python3 scripts/recover_active_leaders.py "$scratch/check" --check
+cmp "$scratch/check/leaders_checkpoints.json" internal/qbmaint/testdata/leaders_checkpoints.json
+```

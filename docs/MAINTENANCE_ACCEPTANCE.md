@@ -62,3 +62,82 @@ Keep personal drop files and private saves out of shared logs.
 
 The local loopback and TCP/PTY campaigns simulate the BBS. A live host,
 native Windows execution and machine-loss recovery remain unverified.
+
+## Local launcher check on 2026-12-16
+
+On macOS ARM64 the disposable loopback probe passed socket return,
+reconnect, concurrent maintenance and login expiry. The local ViSiON/3
+source at `59dd669d` also ran the real `executeNativeDoor` launcher with
+a scripted menu session. It generated Door32 for Neo on node 3, started
+the compiled game, quit at the prompt, cleaned up the drop file and kept
+one ship through stdio, reconnect, PTY and Unix socket runs. A Go test overlay supplies
+the harness in a temporary directory. It uses cached dependencies and
+leaves the board configuration and the BBS checkout alone.
+
+```sh
+python3 scripts/check_vision_launcher.py /path/to/vision-3-bbs "$scratch/yt"
+```
+
+The original socket trial produced no game output. ViSiON/3 sets
+`DOOR_SOCKET_FD=3` and passes one socketpair endpoint as descriptor 3.
+Door32 contains handle 0 and the pinned GoDoors Unix transport reads and
+writes standard streams. For a non-INI drop on macOS or Linux, Yankee Trader
+now verifies that descriptor 3 is a connected Unix stream socket before
+routing those streams through it. Stderr stays separate. An incorrect
+descriptor or regular file fails startup. Leave the variable unset for
+stdio and PTY sessions. Windows handle selection remains with GoDoors.
+
+`go test ./cmd/yt -run TestDoorSocket` exercises a child process with
+the inherited endpoint and a regular-file rejection case. The launcher
+command above also passed socket mode with a race-enabled macOS game build.
+Linux was cross-built only for this change.
+
+The installed test board had no Yankee Trader door. No installed node was
+reconfigured or launched. Real login, return to the caller's menu, carrier
+drop, independent nodes and a live day boundary remain unverified.
+The available Docker engine runs Linux. No local Windows runtime or Windows
+VM launcher was available. Windows amd64 game and store tests cross-compiled
+as PE32+ binaries, and Windows-targeted vet passed. Windows process exit,
+locking, write-through replacement, console and inherited-socket handling
+still require execution on Windows. Machine power loss was not tested.
+
+### Recheck with the human planet replay changes
+
+The macOS ARM64 race build passed the disposable Door32 host probe and
+the scripted ViSiON/3 launcher in stdio, reconnect, PTY and socket modes.
+The Windows amd64 build produced a PE32+ console executable and Windows
+vet passed. This checkout used an offline module override for GoDoors
+at `d040641937f3d153eefa9d46f23049c4cf91994e`.
+
+Docker reported Linux. No Windows runtime or VM launcher was found, and
+the test board still has no configured Yankee Trader door. Neither probe
+logs into a live node. The live and Windows checks above remain open.
+
+### Civil-war rule integration
+
+The macOS ARM64 race build passed the temporary POSIX Door32 host check
+including socket return, reconnect, concurrent maintenance and login expiry.
+The scripted ViSiON/3 launcher passed stdio, reconnect, PTY and socket
+modes. These are transport checks. The synthetic civil-war transaction is
+covered separately by `TestCivilWarMaintenanceNativeRolls`. No live node
+or real player data was used. The local test board has no Yankee Trader
+door configured. Windows amd64 vet and cross-build passed with the offline
+GoDoors revision above. No native Windows session, socket inheritance,
+file replacement or power-loss behavior was verified.
+
+### Mixed outbreaks and pursuit recheck
+
+The macOS ARM64 recheck used a temporary offline module file pointing to
+cached GoDoors `8312e92b3c11`. The sibling replacement was missing and the
+CI revision `d040641937f3` was unavailable locally. The project module files
+are unchanged. Full Go tests, vet, focused race tests, Windows amd64 vet
+and cross-build passed with this override. The race build passed the POSIX
+Door32 host check for reconnect, socket return, concurrent maintenance
+and login expiry. The scripted ViSiON/3 launcher passed stdio, reconnect,
+PTY and socket cases.
+
+These checks exercise the playable transport. The new six-file replay
+runs separately. Repeat with the pinned dependency for CI equivalence.
+The test board still lacks a configured Yankee Trader door and this host
+has no available Windows runtime. Live node sessions, native Windows
+socket inheritance and crash recovery on the target filesystem remain open.

@@ -180,6 +180,13 @@ func run() error {
 		ansi = info.Emulation == 1 && !*ascii
 		alias = info.Alias
 		minutes = info.TimeLeft
+		if info.INI == nil {
+			restore, err := doorSocket()
+			if err != nil {
+				return err
+			}
+			defer restore()
+		}
 		if info.INI != nil {
 			identity, realName, minutes, e = doorDropIdentity(info, *system)
 			if e != nil {

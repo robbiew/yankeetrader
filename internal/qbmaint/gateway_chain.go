@@ -13,7 +13,7 @@ import (
 type GatewayDay struct {
 	Day, Draws       int
 	FinalState       uint32
-	LotteryCandidate int // inactive player record, zero when the draw skips selection
+	LotteryCandidate int // selected player record, zero when the draw skips selection
 	Files            map[string][]byte
 }
 
@@ -239,6 +239,7 @@ type gatewayLedger struct {
 	captured    bool
 	transferred int
 	defeat      *MercenaryDefenseStats
+	hiring      *hiringLedger
 }
 
 func (c gatewayScenario) mercenary(w []byte, in EvolvedTailInputs) ([]byte, gatewayLedger, error) {

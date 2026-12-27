@@ -12,6 +12,23 @@ from export_gateway_chains import clocks
 PATH = Path(__file__).resolve().parents[1]/'internal/qbmaint/testdata/survivor_chains.json'
 
 
+def child_clocks(before, inputs, splits):
+    start = 5-len(splits)
+    days = []
+    for i in range(start, 5):
+        src = inputs[i]
+        split = splits[i-start]
+        c = src.clock
+        days.append(dict(day=306+i, startup_state=c.initial_state,
+            ports=dict(days=[chain.legacy_day(before['YTDATA.DAT'], d) for d in c.port_dates],
+                       timers=[t.hex() for t in c.port_timer_minutes]),
+            planets=[dict(record=r, day=d, timer=t.hex()) for r,d,t in src.planet_clocks],
+            home_helpers=clocks(src.schedule[:split]), tail_helpers=clocks(src.schedule[split:]),
+            reports=dict(news_date=c.news_date.isoformat(), news_clock=c.news_clock,
+                         score_date=c.score_date.isoformat(), score_clock=c.score_clock)))
+    return days
+
+
 def fixture():
     rows = []
     splits = []
@@ -28,18 +45,7 @@ def fixture():
         splits.clear()
         outputs, stats = synth(before, inputs)
         start = 1 if profile == 'mine-survivor' else 3
-        days = []
-        for i in range(start, 5):
-            src = inputs[i]
-            split = splits[i-5]
-            c = src.clock
-            days.append(dict(day=306+i, startup_state=c.initial_state,
-                ports=dict(days=[chain.legacy_day(before['YTDATA.DAT'], d) for d in c.port_dates],
-                           timers=[t.hex() for t in c.port_timer_minutes]),
-                planets=[dict(record=r, day=d, timer=t.hex()) for r,d,t in src.planet_clocks],
-                home_helpers=clocks(src.schedule[:split]), tail_helpers=clocks(src.schedule[split:]),
-                reports=dict(news_date=c.news_date.isoformat(), news_clock=c.news_clock,
-                             score_date=c.score_date.isoformat(), score_clock=c.score_clock)))
+        days = child_clocks(before, inputs, splits[start-5:])
         rows.append(dict(profile=profile, prefix=chain.COMBAT_CASES.get(profile), days=days,
                          hashes=[{n:chain.SHA(b) for n,b in out.items()} for out in outputs],
                          draws=[s['npcs']['total_draws'] for s in stats],

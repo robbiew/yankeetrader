@@ -3,15 +3,24 @@ package qbmaint
 import (
 	"bytes"
 	"fmt"
+
+	"github.com/robbiew/yankeetrader/internal/qbplayer"
 	"github.com/robbiew/yankeetrader/internal/qbrng"
 )
 
 // EvolvedOccupiedMobileStats describes calculated child routing, not native endpoints.
 type EvolvedOccupiedMobileStats struct {
+	firstGate, firstDamage                          uint32
+	rounds, damageRounds                            int
+	BeforeCandidate, BeforeGround, BeforeSecondShip uint32
+	BeforeTop, BeforeScan, BeforeFighters           uint32
+
+	ShipRadio                             []byte
+	ShipLosses, EstateForce, Regeneration int
 	ContinuationStats
-	Entered                     [][]int
-	Events                      []OccupiedCombatEvent
-	FatalMineSector, MineLosses int
+	Entered                                [][]int
+	Events                                 []OccupiedCombatEvent
+	FatalMineSector, MineLosses, MineForce int
 }
 
 // ReplayEvolvedOccupiedHomeMobile admits the retained day-307/308 existing homes
@@ -30,6 +39,10 @@ func ReplayGatewayHomeMobile(before []byte, in ContinuationInputs) ([]byte, Evol
 }
 
 func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMode, profile *gatewayScenario) ([]byte, EvolvedOccupiedMobileStats, error) {
+	return replayScheduledMobile(before, in, mode, profile, mixedTiming{})
+}
+
+func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode, profile *gatewayScenario, timing mixedTiming) ([]byte, EvolvedOccupiedMobileStats, error) {
 	gateway := mode == gatewayChild
 	context, firstDay, ordinarySlot := "evolved occupied mobile", 307, 2
 	if mode != occupiedChild {
@@ -41,7 +54,8 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 	fail := func(s string) ([]byte, EvolvedOccupiedMobileStats, error) {
 		return nil, EvolvedOccupiedMobileStats{}, fmt.Errorf("%s: %s", context, s)
 	}
-	if len(before) != WorldRecords*RecordSize || in.State > 0xffffff || len(in.Helpers) < 1 || len(in.Helpers) > 256 {
+	mixed := mode == activeChild && (timing.firstLate > 0 || len(timing.helperTicks[0]) > 0)
+	if len(before) != WorldRecords*RecordSize || in.State > 0xffffff || len(in.Helpers) > 256 || mixed != (len(in.Helpers) == 0) {
 		return fail("world/state/clock extent")
 	}
 	work := bytes.Clone(before)
@@ -62,20 +76,21 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 		}
 	}
 	day := get(1, 81) + 1
-	if day != firstDay && day != firstDay+1 && !(mode == mineChild && day == 308) {
+	if day != firstDay && day != firstDay+1 && !(mode == mineChild && day == 308) && !(mixed && (day == 311 || day == 312)) {
 		return fail("post-economy existing-home day")
 	}
 	for r := 2; r <= 51; r++ {
-		if number(r, 85) != 0 {
+		if number(r, 85) != 0 && !(mode == activeChild && r <= 4) {
 			return fail("active human player")
 		}
 	}
 	for r := 3052; r <= 4051; r++ {
-		if number(r, 89) != 0 {
+		if number(r, 89) != 0 && !((mode == hiringChild || mode == activeChild) && r == 3053 && validHiringBalance(day, number(r, 89))) {
 			return fail("tax-funded hiring")
 		}
 	}
-	if number(72, 105) != 0 {
+	revenge := mode == activeChild && get(72, 105) == 2 && get(2, 57) > 7
+	if number(72, 105) != 0 && !revenge {
 		return fail("pending revenge")
 	}
 	names := map[int]string{4052: "The Wanderer", 4150: "Mercenary Base", 4151: "Xannoron"}
@@ -86,7 +101,30 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 		names[4053] = "Route Haven"
 	}
 	owners[4051+ordinarySlot] = 0
+	award := mode == activeChild && get(4115, 85) != 0
+	if award {
+		ordinarySlot = 64
+		names[4115], owners[4115] = "R 's Planet", 3
+		if day == 312 && get(4087, 85) != 0 {
+			names[4087], owners[4087] = "R 's Planet", 3
+		}
+		if day == 311 {
+			if get(4095, 85) != 0 {
+				names[4095], owners[4095] = "Q 's Planet", 2
+			}
+			if get(4098, 85) != 0 {
+				names[4098], owners[4098] = "R 's Planet", 3
+			}
+		}
+		if day >= 310 && get(2610, 93) == 64 {
+			owners[4115] = 0
+		}
+	}
 	physicalLimit, mercLimit := 110000, 100000
+	largeGarrison := mixed && day == 312 && get(605, 81) == 218587 && get(605, 85) == -2 && get(605, 93) == 1
+	if largeGarrison {
+		physicalLimit += 218587
+	}
 	if mode == mineChild {
 		names[4053] = "Convergence Haven"
 		owners[4053] = -1
@@ -115,7 +153,8 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 		}
 	}
 	ground := get(4151, 77)
-	if ground < 0 || ground > 600000 {
+	civilHome := mode == activeChild && (day >= 310 && day <= 312) && (ground < 0 || ground > 600000) && number(4151, 77) > 0 && number(4151, 77) <= 5100000
+	if !civilHome && (ground < 0 || ground > 600000) {
 		return fail("bounded whole Xannoron ground")
 	}
 	hq := get(1, 117)
@@ -129,7 +168,10 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 	for s := 1; s <= 3000; s++ {
 		r := 51 + s
 		force, owner, link, mine := get(r, 81), get(r, 85), get(r, 93), get(r, 129)
-		if force < 0 || force > 100000 || force > 0 && (owner != -1 && owner != -2 && owner != 0) || owner == 0 && force > 0 && force != 37 && !(profile != nil && s == 3000 && force == profile.guard) {
+		deployment := mode == activeChild && activeDeployment(s, owner, force)
+		unknownOwner := owner != -1 && owner != -2 && owner != 0 && !deployment
+		unknownNeutral := owner == 0 && force != 37 && !(profile != nil && s == 3000 && force == profile.guard)
+		if force < 0 || force > 100000 && !(largeGarrison && s == 554) || force > 0 && (unknownOwner || unknownNeutral) {
 			return fail("bounded physical factions")
 		}
 		physicalTotal += force
@@ -139,7 +181,7 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 			mercenaries += force
 		}
 
-		if link < -1 || link > 100 || link > 0 && link != 1 && link != ordinarySlot && link != 99 && link != 100 {
+		if link < -1 || link > 100 || link > 0 && link != 1 && link != ordinarySlot && link != 99 && link != 100 && !(award && day == 312 && link == 36 && s == 2033) && !(award && day == 311 && (link == 44 && s == 1344 || link == 47 && s == 547)) {
 			return fail("known planet links")
 		}
 		if link > 0 {
@@ -203,6 +245,14 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 				return fail("second gateway stock or occupants")
 			}
 		}
+	} else if award {
+		expected := 2559
+		if day == 310 && owners[4115] == 3 {
+			expected = 2507
+		}
+		if len(links[64]) != 1 || links[64][0] != expected {
+			return fail("award link")
+		}
 	} else if number(4053, 85) != 0 {
 		if len(links[2]) != 1 {
 			return fail("one Route Haven link")
@@ -259,14 +309,23 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 	}
 	rng := qbrng.New(in.State)
 	index := 0
+	var calls [3]int
 	draw := func(bound int) int { stats.Draws++; return int(float32(rng.Float32()*float32(bound))) + 1 }
 	helper := func(family int, caller uint16, bound int) (int, error) {
-		if index >= len(in.Helpers) || bound < 1 || bound > 10000 {
+		// The reinforced player raises the day-310 allocation pool above 10,000.
+		largePool := mixed && day == 310 && caller == 0x31a3 && get(2415, 81) == 97437 && bound <= 30000
+		if (!mixed && index >= len(in.Helpers)) || index >= 512 || bound < 1 || (bound > 10000 && !largePool) {
 			return 0, fmt.Errorf("helper exhaustion or bound")
 		}
-		c := in.Helpers[index]
+		var c ContinuationClock
+		if mixed {
+			calls[family]++
+			c = ContinuationClock{family, caller, timing.timer(family, calls[family])}
+		} else {
+			c = in.Helpers[index]
+		}
 		if c.Family != family || c.Caller != caller {
-			return 0, fmt.Errorf("helper chronology")
+			return 0, fmt.Errorf("helper chronology index %d got %x need %x state %x", index, c.Caller, caller, rng.State())
 		}
 		index++
 		old := rng.State()
@@ -304,16 +363,48 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 	}
 	stats.Draws++
 	stats.XannoronIncrement = int(float32(rng.Float32() * 25))
-	put(4151, 77, ground+stats.XannoronIncrement)
+	if civilHome {
+		// Apply the whole regeneration increment to the unrounded survivor field.
+		putraw(4151, 77, portSingleBytes(float32(number(4151, 77))+float32(stats.XannoronIncrement)))
+	} else {
+		put(4151, 77, ground+stats.XannoronIncrement)
+	}
 	put(4151, 73, -1)
 	if number(4151, 117) == 0 {
 		put(4151, 117, 1000000)
 	}
-	top, e := helper(1, 0x26a8, 2993)
-	if e != nil {
-		return fail(e.Error())
+	topTarget := 0
+	leader, selected := 0, 0
+	if mode == activeChild {
+		var id int
+		id, leader = activeLeader(work)
+		stats.Regeneration = activeRegeneration(leader, cacheTotal)
+		if leader > 0 {
+			stats.BeforeTop = rng.State()
+			roll := rng.Float32()
+			stats.Draws++
+			// An undetected leader sends group 20 to fallback even when
+			// another player tied for first is visible.
+			if qbplayer.PursuitDetected(int64(leader), float32(number(id, 125)), roll) {
+				draw(1)
+				switch get(id, 57) {
+				case 7: // Protected sector still consumes both draws.
+				case 2321, 854, 2559:
+					topTarget, selected = get(id, 57), id
+				default:
+					return fail("unqualified leader sector")
+				}
+			}
+		}
 	}
-	stats.TopFallback = top + 7
+	if topTarget == 0 {
+		top, e := helper(1, 0x26a8, 2993)
+		if e != nil {
+			return fail(e.Error())
+		}
+		stats.TopFallback = top + 7
+		topTarget = stats.TopFallback
+	}
 	for g := 0; g < 20; g++ {
 		put(52+g, 105, 0)
 	}
@@ -322,8 +413,17 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 		putraw(51+s, 85, [4]byte{0, 0, 128, 0})
 	}
 	stats.Groups = stats.Cache
-	remaining := stats.Cache[0].Strength
+	remaining := stats.Cache[0].Strength + stats.Regeneration
+	var e error
 	preferred := 0
+	if revenge {
+		preferred = get(2, 57)
+		// Sector 21's consumed pointer retains the mantissa of 21.
+		residue := encode(21)
+		residue[3] = 0
+		putraw(72, 105, residue)
+		stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "revenge", news: " *** Xannor REVENGE! ***\a"})
+	}
 	path := func(origin, target int) ([]int, bool) {
 		var prev [3001]int
 		prev[origin] = -1
@@ -352,6 +452,9 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 	for g := 1; g < 20; g++ {
 		strength, origin := stats.Groups[g].Strength, stats.Groups[g].Sector
 		if strength < 1 || origin < 1 {
+			if remaining*2000 < leader {
+				continue
+			}
 			strength, e = helper(2, 0x31a3, remaining)
 			if e != nil {
 				return fail(e.Error())
@@ -377,26 +480,48 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 			if !different {
 				return fail("fallback rejection guard")
 			}
-			candidate, e := helper(1, 0x3284, 3000)
-			if e != nil {
-				return fail(e.Error())
+			// A death clears pursuit of that ship. The revenge flag and the
+			// late-group override survive the death for the rest of the day.
+			attempts := 1
+			if revenge {
+				attempts = 25
 			}
-			if get(51+candidate, 81) > 1 && get(51+candidate, 85) != -1 || get(51+candidate, 93) > 1 {
-				preferred = candidate
-			}
-			candidateDraws := 0
-			if preferred == 0 {
-				candidateDraws = 50
-				for j := 0; j < 50; j++ {
-					draw(1)
+			candidate, candidateDraws := 0, 0
+			for range attempts {
+				candidate, e = helper(1, 0x3284, 3000)
+				if e != nil {
+					return fail(e.Error())
+				}
+				if get(51+candidate, 81) > 1 && get(51+candidate, 85) != -1 || get(51+candidate, 93) > 1 {
+					preferred = candidate
+				}
+				if preferred == 0 {
+					if stats.BeforeCandidate == 0 {
+						stats.BeforeCandidate = rng.State()
+					}
+					for id := 2; id <= 51; id++ {
+						roll := rng.Float32()
+						stats.Draws++
+						candidateDraws++
+						if mode == activeChild && get(id, 85) > 0 && get(id, 57) == candidate && (revenge || roll > float32(number(id, 125))) {
+							preferred = candidate
+							break
+						}
+					}
+				}
+				if preferred != 0 {
+					break
 				}
 			}
 			target := fallback
 			if preferred > 7 {
 				target = preferred
 			}
-			if g == 19 {
-				target = stats.TopFallback
+			if g == 19 || revenge && g >= 15 {
+				target = topTarget
+			}
+			if remaining*2000 < leader {
+				target = hq
 			}
 			route, ok := path(origin, target)
 			if !ok {
@@ -405,71 +530,154 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 			scans := 0
 			entered := []int{}
 			for _, s := range route[1:] {
+
 				entered = append(entered, s)
 				if g == 19 {
 					group20Travel = true
 				}
 				if get(51+s, 129) != 0 {
-					if mode != mineChild || day != 308 || s < 8 || get(51+s, 129) != 1 || get(51+s, 81) != 0 || get(51+s, 93) != 0 || stats.MineLosses != 0 {
+					if !(mode == mineChild && day == 308 || (mode == hiringChild || mixed) && day == 310 || mixed && day == 311) || s < 8 || get(51+s, 129) != 1 || get(51+s, 81) != 0 || get(51+s, 93) != 0 || stats.MineLosses != 0 {
 						return fail("entered mine encounter")
 					}
 					roll, err := helper(1, 0x7312, 1000)
-					if err != nil || roll < strength {
+					if err != nil || roll < strength && !(mixed && g == 19 && s == 712 && strength == 500) {
 						return fail("unqualified mine outcome")
 					}
 					// Cancellation preserves the mantissa of the physical record number.
 					residue := encode(51 + s)
 					residue[3] = 0
 					putraw(51+s, 129, residue)
-					stats.FatalMineSector, stats.MineLosses = s, strength
-					strength = 0
-					break
+					stats.MineForce, stats.MineLosses = strength, min(roll, strength)
+					if mixed {
+						stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "mine", Group: g + 1, Sector: s})
+					}
+					strength -= stats.MineLosses
+					if strength == 0 {
+						stats.FatalMineSector = s
+						break
+					}
 				}
 				if get(51+s, 81) > 0 && get(51+s, 85) != 0 && get(51+s, 85) != -1 {
-					if mode != mercenaryChild || day != 310 {
+					owner := get(51+s, 85)
+					human := mode == activeChild && day == 309 && owner > 1
+					if !human && ((mode != mercenaryChild && mode != hiringChild && mode != activeChild) || (day != 310 && !(mixed && (day == 311 || day == 312))) || owner != -2) {
 						return fail("foreign defense")
 					}
-					next, event, err := replayForeignDefenseAt(work, ForeignDefenseInputs{Group: g + 1, Sector: s, Force: strength, State: rng.State()})
-					if err != nil || event.Force != 0 || event.Defenders == 0 {
-						return fail("expected fatal survivor defense")
+					next, event, err := replaySectorDefense(work, ForeignDefenseInputs{Group: g + 1, Sector: s, Force: strength, State: rng.State()}, owner)
+					if err != nil || (mode == mercenaryChild && (event.Force != 0 || event.Defenders == 0)) || (mode == hiringChild && (event.Force == 0 || event.Defenders != 0)) {
+						return fail("unexpected survivor defense outcome")
 					}
 					work = next
 					rng = qbrng.New(event.FinalState)
 					stats.Draws += event.Draws
-					stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "defense", Group: g + 1, Sector: s, Defense: &event})
-					strength = 0
-					preferred = s
-					break
+					stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "defense", Group: g + 1, Sector: s, Defense: &event, defender: owner})
+					strength = event.Force
+					if strength == 0 {
+						preferred = s
+						break
+					}
+					preferred = 0
 				}
 				if slot := get(51+s, 93); slot > 0 && get(4051+slot, 85) != 0 && get(4051+slot, 73) != -1 {
 					qualified := s == 854 && slot == 2
 					if mode == mineChild || mode == neutralChild {
 						qualified = slot == 1 && s >= 8
 					}
-					if gateway {
+					if gateway || mode == activeChild {
 						qualified = s >= 8 && (slot == 1 || slot == 99)
 					}
 					record := 4051 + slot
 					defenders := get(record, 77)
-					if !qualified || get(51+s, 81) != 0 || defenders < 1 || defenders > 600000 {
+					// Repeated attacks on the Base after civil war consume whole
+					// units and leave any fractional SINGLE residue intact.
+					crowded := mode == activeChild && (record == 4150 || record == 4052) && (day >= 310 && day <= 312) && number(record, 77) > 600000 && number(record, 77) <= 5200000
+					if crowded {
+						defenders = int(number(record, 77))
+					}
+					personal := award && (day == 309 || day == 311) && slot == 64
+					if (!qualified && !personal) || get(51+s, 81) != 0 || defenders < 0 || (defenders == 0 && !personal) || (defenders > 600000 && !crowded) {
 						return fail("unqualified planet combat")
 					}
-					next, event, err := replayQualifiedPlanetGround(work, NeutralGroundInputs{Group: g + 1, Sector: s, Force: strength, State: rng.State()}, record, defenders)
+					if stats.BeforeGround == 0 {
+						stats.BeforeGround = rng.State()
+					}
+					assault := replayQualifiedPlanetGround
+					if personal {
+						assault = replayPersonalPlanet
+					}
+					next, event, err := assault(work, NeutralGroundInputs{Group: g + 1, Sector: s, Force: strength, State: rng.State()}, record, defenders)
 					if err != nil {
 						return fail(err.Error())
+					}
+					if crowded {
+						remaining := portSingleBytes(float32(number(record, 77) - float64(event.Draws)))
+						copy(next[(record-1)*RecordSize+77:], remaining[:])
 					}
 					work = next
 					rng = qbrng.New(event.FinalState)
 					stats.Draws += event.Draws
 					strength = event.Force
 					preferred = s
+					if stats.rounds == 0 && event.rounds > 0 {
+						stats.firstGate = event.firstGate
+					}
+					if stats.damageRounds == 0 && event.damageRounds > 0 {
+						stats.firstDamage = event.firstDamage
+					}
+					stats.rounds += event.rounds
+					stats.damageRounds += event.damageRounds
+					if event.destroyed {
+						preferred = 0
+					}
 					stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "planet", Group: g + 1, Sector: s, Ground: &event})
 					if strength == 0 {
 						break
 					}
 				}
-				for j := 0; j < 50; j++ {
-					draw(1)
+				if mode == activeChild && stats.BeforeScan == 0 {
+					stats.BeforeScan = rng.State()
+				}
+				strike := 0
+				if g == 19 && selected != 0 && s == topTarget && get(selected, 57) == s {
+					strike = selected
+				}
+				if mode == activeChild && (g != 19 || strike != 0) && (s == get(2, 57) || s == get(3, 57) || s == get(4, 57)) {
+					stream := activeStream{rng: rng}
+					result := ActiveResult{WorldFields: make(map[int][4]byte)}
+					old := strength
+					var transferred []int
+					var news []string
+					strength = result.encounterShips(work, work[RecordSize:51*RecordSize], &stream, s, strength, &transferred, &news, strike)
+					for _, line := range news {
+						stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "ship", Group: g + 1, Sector: s, news: line})
+					}
+					if len(news) > 0 && strength > 0 {
+						preferred = 0
+					}
+					for _, sector := range transferred {
+						if get(51+sector, 85) != -2 {
+							return fail("unexpected estate")
+						}
+					}
+					stats.EstateForce += result.EstateForce
+
+					stats.Draws += stream.draws
+					stats.ShipLosses += old - strength
+					stats.ShipRadio = append(stats.ShipRadio, result.Radio...)
+					if stats.BeforeFighters == 0 {
+						stats.BeforeFighters = result.BeforeFighters
+					} else if stats.BeforeSecondShip == 0 && result.BeforeFighters != 0 {
+						stats.BeforeSecondShip = result.BeforeFighters
+					}
+					if strength == 0 {
+						preferred = s
+						scans += 50
+						break
+					}
+				} else {
+					for j := 0; j < 50; j++ {
+						draw(1)
+					}
 				}
 				scans += 50
 			}
@@ -503,19 +711,21 @@ func replayOccupiedHomeMobile(before []byte, in ContinuationInputs, mode childMo
 		}
 		groupTotal += item.Strength
 	}
-	losses := stats.MineLosses
+	losses := stats.MineLosses + stats.ShipLosses
 	for _, e := range stats.Events {
 		if e.Defense != nil {
-			losses += e.Defense.InitialForce
+			losses += e.Defense.InitialForce - e.Defense.Force
 			continue
 		}
-		losses += e.Ground.InitialForce - e.Ground.Force
+		if e.Ground != nil {
+			losses += e.Ground.InitialForce - e.Ground.Force
+		}
 	}
-	if groupTotal != cacheTotal-losses {
+	if groupTotal != cacheTotal+stats.Regeneration-losses {
 		return fail("group conservation")
 	}
 
-	if index != len(in.Helpers) {
+	if !mixed && index != len(in.Helpers) {
 		return fail("unconsumed phase helper clocks")
 	}
 	stats.FinalState = rng.State()

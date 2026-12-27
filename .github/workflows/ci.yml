@@ -13,7 +13,6 @@ jobs:
   validate:
     name: Go tests, evidence and terminal smoke
     runs-on: ubuntu-24.04
-    # Full retained evidence replay plus terminal/package checks exceeds 90 minutes.
     timeout-minutes: 120
     defaults:
       run:
@@ -88,140 +87,6 @@ jobs:
           python3 scripts/test_earth_lottery_verifier.py
           python3 scripts/verify_cloak_equipment.py
           python3 scripts/test_cloak_equipment_verifier.py
-          python3 scripts/verify_maintenance_runtime_streams.py
-          python3 scripts/test_verify_maintenance_runtime_streams.py
-          python3 scripts/verify_initial_maintenance.py
-          python3 scripts/test_verify_initial_maintenance.py
-          python3 scripts/verify_maintenance_rng.py
-          python3 scripts/test_verify_maintenance_rng.py
-          python3 scripts/verify_maintenance_sequence.py
-          python3 scripts/test_verify_maintenance_sequence.py
-          python3 scripts/verify_maintenance_chronology.py
-          python3 scripts/test_verify_maintenance_chronology.py
-          python3 scripts/verify_maintenance_record_inputs.py
-          python3 scripts/test_verify_maintenance_record_inputs.py
-          python3 scripts/test_replay_maintenance_ports.py
-          python3 scripts/test_replay_maintenance_records.py
-          python3 scripts/test_capture_maintenance_clock_deadline.py
-          python3 scripts/verify_maintenance_calendar.py
-          python3 scripts/test_maintenance_calendar.py
-          python3 scripts/verify_maintenance_clock_neutral.py
-          python3 scripts/test_verify_maintenance_clock_neutral.py
-          python3 scripts/test_replay_maintenance_clock_neutral.py
-          python3 scripts/verify_maintenance_clock_matrix.py
-          python3 scripts/test_verify_maintenance_clock_matrix.py
-          python3 scripts/test_replay_maintenance_clock_matrix.py
-          python3 scripts/verify_maintenance_wanderer.py
-          python3 scripts/test_verify_maintenance_wanderer.py
-          python3 scripts/test_replay_maintenance_wanderer.py
-          python3 scripts/verify_maintenance_placement.py
-          python3 scripts/test_verify_maintenance_placement.py
-          python3 scripts/test_replay_maintenance_placement.py
-          python3 scripts/verify_maintenance_occupied.py
-          python3 scripts/test_verify_maintenance_occupied.py
-          python3 scripts/verify_maintenance_convergence.py
-          python3 scripts/test_verify_maintenance_convergence.py
-          python3 scripts/verify_maintenance_evolved_clocks.py
-          python3 scripts/test_verify_maintenance_evolved_clocks.py
-          python3 scripts/verify_maintenance_evolved_combat.py
-          python3 scripts/test_verify_maintenance_evolved_combat.py
-          python3 scripts/replay_maintenance_gateway_records.py
-          python3 scripts/test_replay_maintenance_gateway_ports.py
-          python3 scripts/test_replay_maintenance_gateway_planets.py
-          python3 scripts/test_replay_maintenance_gateway_mercenary.py
-          python3 scripts/test_replay_maintenance_gateway_aux.py
-          python3 scripts/test_replay_maintenance_gateway_records.py
-          python3 scripts/replay_maintenance_departure_records.py
-          python3 scripts/test_replay_maintenance_departure_ports.py
-          python3 scripts/test_replay_maintenance_departure_planets.py
-          python3 scripts/test_replay_maintenance_departure_mercenary.py
-          python3 scripts/test_replay_maintenance_departure_aux.py
-          python3 scripts/test_replay_maintenance_departure_records.py
-          python3 scripts/verify_maintenance_departure_merge.py
-          python3 scripts/test_verify_maintenance_departure_merge.py
-          python3 scripts/test_capture_maintenance_departure.py
-          python3 scripts/verify_maintenance_stock_conversion.py
-          python3 scripts/test_verify_maintenance_stock_conversion.py
-          python3 scripts/verify_maintenance_stock_conversion_native.py
-          python3 scripts/test_verify_maintenance_stock_conversion_native.py
-          python3 scripts/test_capture_maintenance_stock_conversion.py
-          python3 scripts/replay_maintenance_stock_records.py
-          python3 scripts/test_replay_maintenance_stock_economy.py
-          python3 scripts/test_replay_maintenance_stock_mercenary.py
-          python3 scripts/test_replay_maintenance_stock_aux.py
-          python3 scripts/test_replay_maintenance_stock_records.py
-          python3 scripts/replay_maintenance_friendly_stock_records.py
-          python3 scripts/test_replay_maintenance_friendly_stock_records.py
-          python3 scripts/test_replay_maintenance_friendly_stock_mercenary.py
-          python3 scripts/test_replay_maintenance_friendly_stock_aux.py
-          python3 scripts/verify_maintenance_friendly_stock.py
-          python3 scripts/test_verify_maintenance_friendly_stock.py
-          python3 scripts/verify_maintenance_friendly_stock_native.py
-          python3 scripts/test_verify_maintenance_friendly_stock_native.py
-          python3 scripts/verify_maintenance_departed_stock.py
-          python3 scripts/test_verify_maintenance_departed_stock.py
-          python3 scripts/verify_maintenance_neutral_owner_stock.py
-          python3 scripts/test_verify_maintenance_neutral_owner_stock.py
-          python3 scripts/verify_maintenance_tax_hiring.py
-          python3 scripts/test_verify_maintenance_tax_hiring.py
-          python3 scripts/replay_maintenance_tax_hiring_records.py
-          python3 scripts/test_replay_maintenance_tax_hiring.py
-          python3 scripts/verify_maintenance_defender_stock.py
-          python3 scripts/test_verify_maintenance_defender_stock.py
-          python3 scripts/replay_maintenance_defender_stock_records.py
-          python3 scripts/test_replay_maintenance_defender_stock_records.py
-          python3 scripts/test_replay_maintenance_defender_stock_mercenary.py
-          python3 scripts/test_replay_maintenance_defender_stock_aux.py
-          python3 scripts/replay_maintenance_neutral_owner_stock_records.py
-          python3 scripts/test_replay_maintenance_neutral_owner_stock_records.py
-          python3 scripts/test_replay_maintenance_neutral_owner_stock_mercenary.py
-          python3 scripts/test_replay_maintenance_neutral_owner_stock_aux.py
-          python3 scripts/replay_maintenance_departed_stock_records.py
-          python3 scripts/test_replay_maintenance_departed_stock_records.py
-          python3 scripts/test_replay_maintenance_departed_stock_mercenary.py
-          python3 scripts/test_replay_maintenance_departed_stock_aux.py
-          python3 scripts/verify_maintenance_gateway_hazards.py
-          python3 scripts/test_verify_maintenance_gateway_hazards.py
-          python3 scripts/verify_maintenance_survivor_chains.py
-          python3 scripts/test_verify_maintenance_survivor_chains.py
-          python3 scripts/verify_maintenance_evolved_replay.py
-          python3 scripts/test_verify_maintenance_evolved_replay.py
-          python3 scripts/test_replay_maintenance_evolved_ports.py
-          python3 scripts/test_replay_maintenance_evolved_planets.py
-          python3 scripts/test_replay_maintenance_evolved_aux.py
-          python3 scripts/test_replay_maintenance_evolved_records.py
-          python3 scripts/replay_maintenance_evolved_clock_records.py
-          python3 scripts/test_replay_maintenance_evolved_clock_ports.py
-          python3 scripts/test_replay_maintenance_evolved_clock_planets.py
-          python3 scripts/test_replay_maintenance_evolved_clock_aux.py
-          python3 scripts/test_replay_maintenance_evolved_clock_npcs.py
-          python3 scripts/test_replay_maintenance_evolved_clock_records.py
-          python3 scripts/replay_maintenance_evolved_combat_records.py
-          python3 scripts/test_replay_maintenance_evolved_combat_planets.py
-          python3 scripts/test_replay_maintenance_evolved_combat_aux.py
-          python3 scripts/test_replay_maintenance_evolved_combat_npcs.py
-          python3 scripts/test_replay_maintenance_evolved_combat_records.py
-          python3 scripts/replay_maintenance_survivor_records.py
-          python3 scripts/test_replay_maintenance_survivor_ports.py
-          python3 scripts/test_replay_maintenance_survivor_planets.py
-          python3 scripts/test_replay_maintenance_survivor_aux.py
-          python3 scripts/test_replay_maintenance_survivor_npcs.py
-          python3 scripts/test_replay_maintenance_survivor_records.py
-          python3 scripts/verify_maintenance_occupied_replay.py
-          python3 scripts/test_verify_maintenance_occupied_replay.py
-          python3 scripts/test_replay_maintenance_active_planets.py
-          python3 scripts/test_replay_maintenance_occupied_combat.py
-          python3 scripts/test_replay_maintenance_occupied_aux.py
-          python3 scripts/test_replay_maintenance_occupied_records.py
-          python3 scripts/verify_maintenance_collision_replay.py
-          python3 scripts/test_verify_maintenance_collision_replay.py
-          python3 scripts/test_replay_maintenance_collision_records.py
-          python3 scripts/test_replay_maintenance_collision_aux.py
-          python3 scripts/test_replay_maintenance_collision_mercenary.py
-          python3 scripts/verify_maintenance_lottery.py
-          python3 scripts/test_maintenance_lottery_verifier.py
-          python3 scripts/verify_plague_civil_war.py
-          python3 scripts/test_plague_civil_war_verifier.py
           python3 scripts/verify_rankings.py
           python3 scripts/verify_spies.py
           python3 scripts/verify_spy_triggers.py
@@ -272,78 +137,6 @@ jobs:
           python3 scripts/test_verify_inline_double_compare.py
           python3 scripts/verify_sign_zero.py
           python3 scripts/test_verify_sign_zero.py
-          python3 scripts/export_clean_port_fixture.py --check
-          python3 scripts/test_export_clean_port_fixture.py
-          python3 scripts/export_evolved_port_fixture.py --check
-          python3 scripts/test_export_evolved_port_fixture.py
-          python3 scripts/test_export_survivor_port_fixture.py
-          python3 scripts/test_export_gateway_planet_fixture.py
-          python3 scripts/test_export_gateway_mobile_fixture.py
-          python3 scripts/export_evolved_planet_fixture.py --check
-          python3 scripts/test_export_evolved_planet_fixture.py
-          python3 scripts/export_evolved_occupied_planet_fixture.py --check
-          python3 scripts/test_export_evolved_occupied_planet_fixture.py
-          python3 scripts/export_evolved_occupied_mobile_fixture.py --check
-          python3 scripts/test_export_evolved_occupied_mobile_fixture.py
-          python3 scripts/export_evolved_occupied_tail_fixture.py --check
-          python3 scripts/test_export_evolved_occupied_tail_fixture.py
-          python3 scripts/export_evolved_occupied_chain_fixture.py --check
-          python3 scripts/test_export_evolved_occupied_chain_fixture.py
-          python3 scripts/export_occupied_planet_fixture.py --check
-          python3 scripts/test_export_occupied_planet_fixture.py
-          python3 scripts/export_foreign_defense_fixture.py --check
-          python3 scripts/test_export_foreign_defense_fixture.py
-          python3 scripts/export_neutral_ground_fixture.py --check
-          python3 scripts/test_export_neutral_ground_fixture.py
-          python3 scripts/export_occupied_routing_fixture.py --check
-          python3 scripts/test_export_occupied_routing_fixture.py
-          python3 scripts/export_occupied_report_fixture.py --check
-          python3 scripts/test_export_occupied_report_fixture.py
-          python3 scripts/export_occupied_records_fixture.py --check
-          python3 scripts/test_export_occupied_records_fixture.py
-          python3 scripts/export_friendly_stock_fixture.py --check
-          python3 scripts/test_export_friendly_stock_fixture.py
-          python3 scripts/export_departed_stock_fixture.py --check
-          python3 scripts/test_export_departed_stock_fixture.py
-          python3 scripts/export_neutral_owner_stock_fixture.py --check
-          python3 scripts/test_export_neutral_owner_stock_fixture.py
-          python3 scripts/export_defender_stock_fixture.py --check
-          python3 scripts/test_export_defender_stock_fixture.py
-          python3 scripts/export_gateway_victory_fixture.py --check
-          python3 scripts/test_export_gateway_victory_fixture.py
-          python3 scripts/export_clear_gateway_stock_fixture.py --check
-          python3 scripts/test_export_clear_gateway_stock_fixture.py
-          python3 scripts/export_evolved_continuation_fixture.py --check
-          python3 scripts/test_export_evolved_continuation_fixture.py
-          python3 scripts/export_evolved_tail_fixture.py --check
-          python3 scripts/test_export_evolved_tail_fixture.py
-          python3 scripts/export_convergence_day_one_fixture.py --check
-          python3 scripts/test_export_convergence_day_one_fixture.py
-          python3 scripts/export_evolved_aux_fixture.py --check
-          python3 scripts/test_export_evolved_aux_fixture.py
-          python3 scripts/export_inactive_rank_fixture.py --check
-          python3 scripts/test_export_inactive_rank_fixture.py
-          python3 scripts/export_wanderer_birth_fixture.py --check
-          python3 scripts/test_export_wanderer_birth_fixture.py
-          python3 scripts/export_xannoron_birth_fixture.py --check
-          python3 scripts/test_export_xannoron_birth_fixture.py
-          python3 scripts/export_mobile_groups_fixture.py --check
-          python3 scripts/test_export_mobile_groups_fixture.py
-          python3 scripts/export_mercenary_base_fixture.py --check
-          python3 scripts/test_export_mercenary_base_fixture.py
-          python3 scripts/export_npc_tail_fixture.py --check
-          python3 scripts/test_export_npc_tail_fixture.py
-          python3 scripts/export_initial_aux_fixture.py --check
-          python3 scripts/test_export_initial_aux_fixture.py
-          python3 scripts/export_wanderer_assault_fixture.py --check
-          python3 scripts/test_export_wanderer_assault_fixture.py
-          python3 scripts/export_late_clock_fixture.py --check
-          python3 scripts/test_export_late_clock_fixture.py
-          python3 scripts/test_export_replay_cli_recipes.py
-          python3 scripts/test_chain_cli_recipes.py
-          python3 scripts/test_occupied_cli_recipes.py
-          python3 scripts/test_evolved_chain_cli_recipes.py
-          python3 scripts/smoke_replay_cli.py
           python3 scripts/verify_inline_add_double.py
           python3 scripts/test_verify_inline_add_double.py
           python3 scripts/verify_single_add.py
@@ -498,6 +291,268 @@ jobs:
           python3 scripts/build_release.py --version 0.0.0-ci --out "$RUNNER_TEMP/yt-packages"
           python3 scripts/verify_release_packages.py "$RUNNER_TEMP/yt-packages"
 
+  maintenance-evidence:
+    name: DOS maintenance evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: yankeetrader
+    steps:
+      - name: Check out Yankee Trader
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: yankeetrader
+          persist-credentials: false
+      - name: Check out minimum supported GoDoors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: robbiew/godoors
+          ref: d040641937f3d153eefa9d46f23049c4cf91994e
+          path: godoors
+          persist-credentials: false
+      - name: Set up minimum supported Go version
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.23.x'
+          cache-dependency-path: yankeetrader/go.sum
+      - name: Verify DOS maintenance evidence
+        run: |
+          python3 scripts/verify_maintenance_runtime_streams.py
+          python3 scripts/test_verify_maintenance_runtime_streams.py
+          python3 scripts/verify_initial_maintenance.py
+          python3 scripts/test_verify_initial_maintenance.py
+          python3 scripts/verify_maintenance_rng.py
+          python3 scripts/test_verify_maintenance_rng.py
+          python3 scripts/verify_maintenance_sequence.py
+          python3 scripts/test_verify_maintenance_sequence.py
+          python3 scripts/verify_maintenance_chronology.py
+          python3 scripts/test_verify_maintenance_chronology.py
+          python3 scripts/verify_maintenance_record_inputs.py
+          python3 scripts/test_verify_maintenance_record_inputs.py
+          python3 scripts/test_replay_maintenance_ports.py
+          python3 scripts/test_replay_maintenance_records.py
+          python3 scripts/test_capture_maintenance_clock_deadline.py
+          python3 scripts/verify_maintenance_calendar.py
+          python3 scripts/test_maintenance_calendar.py
+          python3 scripts/verify_maintenance_clock_neutral.py
+          python3 scripts/test_verify_maintenance_clock_neutral.py
+          python3 scripts/test_replay_maintenance_clock_neutral.py
+          python3 scripts/verify_maintenance_clock_matrix.py
+          python3 scripts/test_verify_maintenance_clock_matrix.py
+          python3 scripts/test_replay_maintenance_clock_matrix.py
+          python3 scripts/verify_maintenance_wanderer.py
+          python3 scripts/test_verify_maintenance_wanderer.py
+          python3 scripts/test_replay_maintenance_wanderer.py
+          python3 scripts/verify_maintenance_placement.py
+          python3 scripts/test_verify_maintenance_placement.py
+          python3 scripts/test_replay_maintenance_placement.py
+          python3 scripts/verify_maintenance_occupied.py
+          python3 scripts/test_verify_maintenance_occupied.py
+          python3 scripts/verify_maintenance_convergence.py
+          python3 scripts/test_verify_maintenance_convergence.py
+          python3 scripts/verify_maintenance_evolved_clocks.py
+          python3 scripts/test_verify_maintenance_evolved_clocks.py
+          python3 scripts/verify_maintenance_evolved_combat.py
+          python3 scripts/test_verify_maintenance_evolved_combat.py
+          python3 scripts/replay_maintenance_gateway_records.py
+          python3 scripts/test_replay_maintenance_gateway_ports.py
+          python3 scripts/test_replay_maintenance_gateway_planets.py
+          python3 scripts/test_replay_maintenance_gateway_mercenary.py
+          python3 scripts/test_replay_maintenance_gateway_aux.py
+          python3 scripts/test_replay_maintenance_gateway_records.py
+          python3 scripts/replay_maintenance_departure_records.py
+          python3 scripts/test_replay_maintenance_departure_ports.py
+          python3 scripts/test_replay_maintenance_departure_planets.py
+          python3 scripts/test_replay_maintenance_departure_mercenary.py
+          python3 scripts/test_replay_maintenance_departure_aux.py
+          python3 scripts/test_replay_maintenance_departure_records.py
+          python3 scripts/verify_maintenance_departure_merge.py
+          python3 scripts/test_verify_maintenance_departure_merge.py
+          python3 scripts/test_capture_maintenance_departure.py
+          python3 scripts/verify_maintenance_stock_conversion.py
+          python3 scripts/test_verify_maintenance_stock_conversion.py
+          python3 scripts/verify_maintenance_stock_conversion_native.py
+          python3 scripts/test_verify_maintenance_stock_conversion_native.py
+          python3 scripts/test_capture_maintenance_stock_conversion.py
+          python3 scripts/replay_maintenance_stock_records.py
+          python3 scripts/test_replay_maintenance_stock_economy.py
+          python3 scripts/test_replay_maintenance_stock_mercenary.py
+          python3 scripts/test_replay_maintenance_stock_aux.py
+          python3 scripts/test_replay_maintenance_stock_records.py
+          python3 scripts/replay_maintenance_friendly_stock_records.py
+          python3 scripts/test_replay_maintenance_friendly_stock_records.py
+          python3 scripts/test_replay_maintenance_friendly_stock_mercenary.py
+          python3 scripts/test_replay_maintenance_friendly_stock_aux.py
+          python3 scripts/verify_maintenance_friendly_stock.py
+          python3 scripts/test_verify_maintenance_friendly_stock.py
+          python3 scripts/verify_maintenance_friendly_stock_native.py
+          python3 scripts/test_verify_maintenance_friendly_stock_native.py
+          python3 scripts/verify_maintenance_departed_stock.py
+          python3 scripts/test_verify_maintenance_departed_stock.py
+          python3 scripts/verify_maintenance_neutral_owner_stock.py
+          python3 scripts/test_verify_maintenance_neutral_owner_stock.py
+          python3 scripts/verify_maintenance_tax_hiring.py
+          python3 scripts/test_verify_maintenance_tax_hiring.py
+          python3 scripts/replay_maintenance_tax_hiring_records.py
+          python3 scripts/test_replay_maintenance_tax_hiring.py
+          python3 scripts/verify_maintenance_defender_stock.py
+          python3 scripts/test_verify_maintenance_defender_stock.py
+          python3 scripts/replay_maintenance_defender_stock_records.py
+          python3 scripts/test_replay_maintenance_defender_stock_records.py
+          python3 scripts/test_replay_maintenance_defender_stock_mercenary.py
+          python3 scripts/test_replay_maintenance_defender_stock_aux.py
+          python3 scripts/replay_maintenance_neutral_owner_stock_records.py
+          python3 scripts/test_replay_maintenance_neutral_owner_stock_records.py
+          python3 scripts/test_replay_maintenance_neutral_owner_stock_mercenary.py
+          python3 scripts/test_replay_maintenance_neutral_owner_stock_aux.py
+          python3 scripts/replay_maintenance_departed_stock_records.py
+          python3 scripts/test_replay_maintenance_departed_stock_records.py
+          python3 scripts/test_replay_maintenance_departed_stock_mercenary.py
+          python3 scripts/test_replay_maintenance_departed_stock_aux.py
+          python3 scripts/verify_maintenance_gateway_hazards.py
+          python3 scripts/test_verify_maintenance_gateway_hazards.py
+          python3 scripts/verify_maintenance_survivor_chains.py
+          python3 scripts/test_verify_maintenance_survivor_chains.py
+          python3 scripts/verify_maintenance_evolved_replay.py
+          python3 scripts/test_verify_maintenance_evolved_replay.py
+          python3 scripts/test_replay_maintenance_evolved_ports.py
+          python3 scripts/test_replay_maintenance_evolved_planets.py
+          python3 scripts/test_replay_maintenance_evolved_aux.py
+          python3 scripts/test_replay_maintenance_evolved_records.py
+          python3 scripts/replay_maintenance_evolved_clock_records.py
+          python3 scripts/test_replay_maintenance_evolved_clock_ports.py
+          python3 scripts/test_replay_maintenance_evolved_clock_planets.py
+          python3 scripts/test_replay_maintenance_evolved_clock_aux.py
+          python3 scripts/test_replay_maintenance_evolved_clock_npcs.py
+          python3 scripts/test_replay_maintenance_evolved_clock_records.py
+          python3 scripts/replay_maintenance_evolved_combat_records.py
+          python3 scripts/test_replay_maintenance_evolved_combat_planets.py
+          python3 scripts/test_replay_maintenance_evolved_combat_aux.py
+          python3 scripts/test_replay_maintenance_evolved_combat_npcs.py
+          python3 scripts/test_replay_maintenance_evolved_combat_records.py
+          python3 scripts/replay_maintenance_survivor_records.py
+          python3 scripts/test_replay_maintenance_survivor_ports.py
+          python3 scripts/test_replay_maintenance_survivor_planets.py
+          python3 scripts/test_replay_maintenance_survivor_aux.py
+          python3 scripts/test_replay_maintenance_survivor_npcs.py
+          python3 scripts/test_replay_maintenance_survivor_records.py
+          python3 scripts/verify_maintenance_occupied_replay.py
+          python3 scripts/test_verify_maintenance_occupied_replay.py
+          python3 scripts/test_replay_maintenance_active_planets.py
+          python3 scripts/test_replay_maintenance_occupied_combat.py
+          python3 scripts/test_replay_maintenance_occupied_aux.py
+          python3 scripts/test_replay_maintenance_occupied_records.py
+          python3 scripts/verify_maintenance_collision_replay.py
+          python3 scripts/test_verify_maintenance_collision_replay.py
+          python3 scripts/test_replay_maintenance_collision_records.py
+          python3 scripts/test_replay_maintenance_collision_aux.py
+          python3 scripts/test_replay_maintenance_collision_mercenary.py
+          python3 scripts/verify_maintenance_lottery.py
+          python3 scripts/test_maintenance_lottery_verifier.py
+          python3 scripts/verify_plague_civil_war.py
+          python3 scripts/test_plague_civil_war_verifier.py
+
+  replay-fixtures:
+    name: Go replay fixtures and CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: yankeetrader
+    steps:
+      - name: Check out Yankee Trader
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: yankeetrader
+          persist-credentials: false
+      - name: Check out minimum supported GoDoors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: robbiew/godoors
+          ref: d040641937f3d153eefa9d46f23049c4cf91994e
+          path: godoors
+          persist-credentials: false
+      - name: Set up minimum supported Go version
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.23.x'
+          cache-dependency-path: yankeetrader/go.sum
+      - name: Verify Go replay fixtures and CLI
+        run: |
+          python3 scripts/export_clean_port_fixture.py --check
+          python3 scripts/test_export_clean_port_fixture.py
+          python3 scripts/export_evolved_port_fixture.py --check
+          python3 scripts/test_export_evolved_port_fixture.py
+          python3 scripts/test_export_survivor_port_fixture.py
+          python3 scripts/test_export_gateway_planet_fixture.py
+          python3 scripts/test_export_gateway_mobile_fixture.py
+          python3 scripts/export_evolved_planet_fixture.py --check
+          python3 scripts/test_export_evolved_planet_fixture.py
+          python3 scripts/export_evolved_occupied_planet_fixture.py --check
+          python3 scripts/test_export_evolved_occupied_planet_fixture.py
+          python3 scripts/export_evolved_occupied_mobile_fixture.py --check
+          python3 scripts/test_export_evolved_occupied_mobile_fixture.py
+          python3 scripts/export_evolved_occupied_tail_fixture.py --check
+          python3 scripts/test_export_evolved_occupied_tail_fixture.py
+          python3 scripts/export_evolved_occupied_chain_fixture.py --check
+          python3 scripts/test_export_evolved_occupied_chain_fixture.py
+          python3 scripts/export_occupied_planet_fixture.py --check
+          python3 scripts/test_export_occupied_planet_fixture.py
+          python3 scripts/export_foreign_defense_fixture.py --check
+          python3 scripts/test_export_foreign_defense_fixture.py
+          python3 scripts/export_neutral_ground_fixture.py --check
+          python3 scripts/test_export_neutral_ground_fixture.py
+          python3 scripts/export_occupied_routing_fixture.py --check
+          python3 scripts/test_export_occupied_routing_fixture.py
+          python3 scripts/export_occupied_report_fixture.py --check
+          python3 scripts/test_export_occupied_report_fixture.py
+          python3 scripts/export_occupied_records_fixture.py --check
+          python3 scripts/test_export_occupied_records_fixture.py
+          python3 scripts/export_friendly_stock_fixture.py --check
+          python3 scripts/test_export_friendly_stock_fixture.py
+          python3 scripts/export_departed_stock_fixture.py --check
+          python3 scripts/test_export_departed_stock_fixture.py
+          python3 scripts/export_neutral_owner_stock_fixture.py --check
+          python3 scripts/test_export_neutral_owner_stock_fixture.py
+          python3 scripts/export_defender_stock_fixture.py --check
+          python3 scripts/test_export_defender_stock_fixture.py
+          python3 scripts/export_gateway_victory_fixture.py --check
+          python3 scripts/test_export_gateway_victory_fixture.py
+          python3 scripts/export_clear_gateway_stock_fixture.py --check
+          python3 scripts/test_export_clear_gateway_stock_fixture.py
+          python3 scripts/export_evolved_continuation_fixture.py --check
+          python3 scripts/test_export_evolved_continuation_fixture.py
+          python3 scripts/export_evolved_tail_fixture.py --check
+          python3 scripts/test_export_evolved_tail_fixture.py
+          python3 scripts/export_convergence_day_one_fixture.py --check
+          python3 scripts/test_export_convergence_day_one_fixture.py
+          python3 scripts/export_evolved_aux_fixture.py --check
+          python3 scripts/test_export_evolved_aux_fixture.py
+          python3 scripts/export_inactive_rank_fixture.py --check
+          python3 scripts/test_export_inactive_rank_fixture.py
+          python3 scripts/export_wanderer_birth_fixture.py --check
+          python3 scripts/test_export_wanderer_birth_fixture.py
+          python3 scripts/export_xannoron_birth_fixture.py --check
+          python3 scripts/test_export_xannoron_birth_fixture.py
+          python3 scripts/export_mobile_groups_fixture.py --check
+          python3 scripts/test_export_mobile_groups_fixture.py
+          python3 scripts/export_mercenary_base_fixture.py --check
+          python3 scripts/test_export_mercenary_base_fixture.py
+          python3 scripts/export_npc_tail_fixture.py --check
+          python3 scripts/test_export_npc_tail_fixture.py
+          python3 scripts/export_initial_aux_fixture.py --check
+          python3 scripts/test_export_initial_aux_fixture.py
+          python3 scripts/export_wanderer_assault_fixture.py --check
+          python3 scripts/test_export_wanderer_assault_fixture.py
+          python3 scripts/export_late_clock_fixture.py --check
+          python3 scripts/test_export_late_clock_fixture.py
+          python3 scripts/test_export_replay_cli_recipes.py
+          python3 scripts/test_chain_cli_recipes.py
+          python3 scripts/test_occupied_cli_recipes.py
+          python3 scripts/test_evolved_chain_cli_recipes.py
+          python3 scripts/smoke_replay_cli.py
+
   gateway-chains:
     name: Gateway chain evidence and research CLI
     runs-on: ubuntu-24.04
@@ -526,6 +581,7 @@ jobs:
       - name: Verify stock, gateway and survivor chains with the compiled v5 and v6 CLI
         run: |
           python3 scripts/export_survivor_chains.py --check
+          python3 scripts/export_hiring_chains.py --check
           python3 scripts/export_gateway_chains.py --check
           python3 scripts/test_gateway_cli_recipes.py
 

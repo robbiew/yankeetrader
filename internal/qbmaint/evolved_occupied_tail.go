@@ -146,30 +146,6 @@ func replayOccupiedTail(before []byte, in EvolvedTailInputs, survivor bool) ([]b
 	for range stats.DesertionSectors {
 		draw()
 	}
-	path := func(origin, target int) ([]int, bool) {
-		var prev [3001]int
-		prev[origin] = -1
-		q := []int{origin}
-		for i := 0; i < len(q) && prev[target] == 0; i++ {
-			for _, n := range warps[q[i]] {
-				if n != 0 && prev[n] == 0 {
-					prev[n] = q[i]
-					q = append(q, n)
-				}
-			}
-		}
-		if prev[target] == 0 {
-			return nil, false
-		}
-		route := []int{target}
-		for route[len(route)-1] != origin {
-			route = append(route, prev[route[len(route)-1]])
-		}
-		for i, j := 0, len(route)-1; i < j; i, j = i+1, j-1 {
-			route[i], route[j] = route[j], route[i]
-		}
-		return route, true
-	}
 	for origin := 3000; origin > 0; origin-- {
 		force := get(51+origin, 81)
 		if force <= 0 || get(51+origin, 85) != -2 {
@@ -213,7 +189,7 @@ func replayOccupiedTail(before []byte, in EvolvedTailInputs, survivor bool) ([]b
 		if !accepted {
 			return fail("same-origin rejection guard")
 		}
-		route, ok := path(origin, target)
+		route, ok := mercenaryPath(&warps, origin, target)
 		if !ok || len(route) < 2 {
 			return fail("nonempty directed route required")
 		}
@@ -291,4 +267,29 @@ func replayOccupiedTail(before []byte, in EvolvedTailInputs, survivor bool) ([]b
 	}
 	stats.FinalState = rng.State()
 	return work, stats, nil
+}
+
+func mercenaryPath(warps *[3001][6]int, origin, target int) ([]int, bool) {
+	var prev [3001]int
+	prev[origin] = -1
+	q := []int{origin}
+	for i := 0; i < len(q) && prev[target] == 0; i++ {
+		for _, n := range warps[q[i]] {
+			if n != 0 && prev[n] == 0 {
+				prev[n] = q[i]
+				q = append(q, n)
+			}
+		}
+	}
+	if prev[target] == 0 {
+		return nil, false
+	}
+	route := []int{target}
+	for route[len(route)-1] != origin {
+		route = append(route, prev[route[len(route)-1]])
+	}
+	for i, j := 0, len(route)-1; i < j; i, j = i+1, j-1 {
+		route[i], route[j] = route[j], route[i]
+	}
+	return route, true
 }

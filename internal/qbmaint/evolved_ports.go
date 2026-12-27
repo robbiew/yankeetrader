@@ -28,11 +28,17 @@ type EvolvedPortStats struct {
 // asking prices. It returns only the port block. It takes no native target,
 // child before-world, RNG or correction inputs; errors return no partial block.
 func ReplayEvolvedPorts(before []byte, s EvolvedPortSchedule) ([]byte, EvolvedPortStats, error) {
-	return replayEvolvedPorts(before, s, false)
+	return replayEvolvedPorts(before, s, false, false)
 }
 
 // replayEvolvedPorts shares only the bounded arithmetic; public admissions stay separate.
-func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor bool) ([]byte, EvolvedPortStats, error) {
+func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor, hiring bool) ([]byte, EvolvedPortStats, error) {
+	return portEconomy(before, s, portProfile{survivor: survivor, hiring: hiring})
+}
+
+type portProfile struct{ survivor, hiring, award, titled bool }
+
+func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]byte, EvolvedPortStats, error) {
 	fail := func(message string) ([]byte, EvolvedPortStats, error) {
 		return nil, EvolvedPortStats{}, fmt.Errorf("bounded ports: %s", message)
 	}
@@ -40,8 +46,12 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor bool) ([]
 		return fail("default world and complete source schedule required")
 	}
 	day := s.Days[0]
-	if (!survivor && (day < 306 || day > 308)) || (survivor && (day < 309 || day > 310)) {
-		return fail("source day outside selected convergence (306..308) or survivor (309..310) profile")
+	if profile.award {
+		if day != 298 && day != 299 {
+			return fail("lottery day")
+		}
+	} else if (!profile.survivor && (day < 306 || day > 308)) || (profile.survivor && (day < 309 || day > 310 && !(profile.titled && profile.hiring && (day == 311 || day == 312)))) {
+		return fail("source day outside selected port profile")
 	}
 	read := func(b []byte, o int) [4]byte { return [4]byte(b[o : o+4]) }
 	for o, n := range map[int]int{53: 51, 57: 3051, 61: 4051, 93: 4151} {
@@ -72,10 +82,10 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor bool) ([]
 		if initial {
 			last = 296
 		}
-		if get(45) != float64(last) || get(101) < 0 || get(101) >= 1 {
+		if get(45) != float64(last) || get(101) < 0 || get(101) >= 1 && !(profile.award && get(101) < 1440) {
 			return fail("initial or consecutive source dates/times required")
 		}
-		if get(89) != 0 || get(97) != 0 {
+		if (get(89) != 0 && !(profile.hiring && i == 1 && validHiringBalance(day, get(89)))) || (get(97) != 0 && !(profile.titled && ((i == 2 || i == 3) && get(97) == 2 || i == 4 && get(97) == 3))) {
 			return fail("zero treasury/asking-price profile required")
 		}
 		var rates [3][4]byte
@@ -86,7 +96,7 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor bool) ([]
 			rate := portSingleValue(rates[j])
 			stock := get(49 + 4*j)
 			maximumRate := 40000.0
-			if survivor {
+			if profile.survivor {
 				maximumRate = 70000
 			}
 			if rate < 1000 || rate > maximumRate {
@@ -126,7 +136,11 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor bool) ([]
 			elapsed = encode(10)
 			value = 10
 		}
-		if !initial && (value < .999 || value > 1.001) {
+		if profile.award && day == 298 {
+			if value < .43 || value > .431 {
+				return fail("lottery port interval")
+			}
+		} else if !initial && (value < .999 || value > 1.001) {
 			return fail("consecutive-day elapsed bound")
 		}
 		if i == 0 || qbmbf.CompareSingle(elapsed, stats.ElapsedMin).Carry {

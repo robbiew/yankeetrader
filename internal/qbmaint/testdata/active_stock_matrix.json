@@ -1,0 +1,677 @@
+[
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "14654f0231b863f18e2dfcab000a0d4565b656db6fd6cdf58f0f696433b928eb",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "98feea85bfc2056d6024fe438ed5ea6e0617fcaf515d8864e7c99be37ab2c21f",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "58cac497613853feba01722c46c668d3da292d284f83d6a15b3dfaade2a2b191",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "60b4c2b81394048568d131f591a68985891eeeeaed7c78c243b366d8b77fd2b4",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      0,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "58cac497613853feba01722c46c668d3da292d284f83d6a15b3dfaade2a2b191",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "60b4c2b81394048568d131f591a68985891eeeeaed7c78c243b366d8b77fd2b4",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      0,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "40c6966b6a88e04b53b1ebc2da758e02fda9c7000f17c554ea361e8e5db5648c",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "60ae673782ec96bf9aa9e22de3508ceb7e00beef8cbab5ca1542a110f20951c9",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      2000,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "f5c425b2285aefd359e17362a506e679b19699a9d2c5cbe535656ac2a399cb6f",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a3c58f880110bd10d1f019ae0fa7af29f331340543cf3836e29c4c72adca7856",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      2000,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "f5c425b2285aefd359e17362a506e679b19699a9d2c5cbe535656ac2a399cb6f",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a3c58f880110bd10d1f019ae0fa7af29f331340543cf3836e29c4c72adca7856",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      2000,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "40c6966b6a88e04b53b1ebc2da758e02fda9c7000f17c554ea361e8e5db5648c",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "60ae673782ec96bf9aa9e22de3508ceb7e00beef8cbab5ca1542a110f20951c9",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      4500,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "f5c425b2285aefd359e17362a506e679b19699a9d2c5cbe535656ac2a399cb6f",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a3c58f880110bd10d1f019ae0fa7af29f331340543cf3836e29c4c72adca7856",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      4500,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "f5c425b2285aefd359e17362a506e679b19699a9d2c5cbe535656ac2a399cb6f",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a3c58f880110bd10d1f019ae0fa7af29f331340543cf3836e29c4c72adca7856",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      0,
+      4500,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "978d44aa1d693855bc2e5c9e92851c752570c2e9770c549d5fe5fe314e6dcacd",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "c0540c173542298ef5d07927fec81c790aae0c6dd51f763a6569ee8ad9e282ae",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      0,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "87baff1ca81352312e0540b1f24eedfdb0a9a046c402a4439eeefcb3265708e5",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "2b40ac85a6251a171bd936042645325f57731ea425e57cd82b2316cdb92791df",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      0,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "87baff1ca81352312e0540b1f24eedfdb0a9a046c402a4439eeefcb3265708e5",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "2b40ac85a6251a171bd936042645325f57731ea425e57cd82b2316cdb92791df",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      0,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "2666beb6420e1eda8004606e7a2a6cdef4a3dbb27a2c1141200da57575dd0be3",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "f3403db3b736cde634f2acd602b97b81dd63921741734125cd1c5865a36b9e89",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      2000,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "517eb5eef0c7389284d0905f72510b58aaf2cc0b9a76574c370db5699ee17f26",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a13949f9c99b6e9c5b2b0b30507d81583fae7122e0a00c996c1429020ce0f31b",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      2000,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "517eb5eef0c7389284d0905f72510b58aaf2cc0b9a76574c370db5699ee17f26",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a13949f9c99b6e9c5b2b0b30507d81583fae7122e0a00c996c1429020ce0f31b",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      2000,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "2666beb6420e1eda8004606e7a2a6cdef4a3dbb27a2c1141200da57575dd0be3",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "f3403db3b736cde634f2acd602b97b81dd63921741734125cd1c5865a36b9e89",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      4500,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "517eb5eef0c7389284d0905f72510b58aaf2cc0b9a76574c370db5699ee17f26",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a13949f9c99b6e9c5b2b0b30507d81583fae7122e0a00c996c1429020ce0f31b",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      4500,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "517eb5eef0c7389284d0905f72510b58aaf2cc0b9a76574c370db5699ee17f26",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "a13949f9c99b6e9c5b2b0b30507d81583fae7122e0a00c996c1429020ce0f31b",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      37,
+      4500,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "fd8a8e0c717db930459b9a15b91a9629a020b794e02697ca051554b7c71ae111",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "351f5d2ba347d7727ea864602254069ead887ca617ab2a54c49453c7da849dc1",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      0,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "240192d287fdec9fba4203a834cf8d9431018523d1c689e5e37eb9c4c5fc7a4d",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "6c2bb8bdbd2cda9485971a8ef51c760fdb3902a783f17fadb742035c4d849b9a",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      0,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "240192d287fdec9fba4203a834cf8d9431018523d1c689e5e37eb9c4c5fc7a4d",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "6c2bb8bdbd2cda9485971a8ef51c760fdb3902a783f17fadb742035c4d849b9a",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      0,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "fc7eec5113808e686f0782f972c2c64b6151827d013f86d5cd2584ae28ef3aaf",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "52eff4c847ff23e10137b9b8df147bac881622eea28992bfe9abe233451cb90e",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      2000,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "d51fd7c88eef0950be027d5ef1178c4ba023eab28ee6531ca0eda6c044ab952a",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "748df14c4f74c7280460de4eae7c6e758ed4f27c699b1c8535358c54401b2d64",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      2000,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "d51fd7c88eef0950be027d5ef1178c4ba023eab28ee6531ca0eda6c044ab952a",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "748df14c4f74c7280460de4eae7c6e758ed4f27c699b1c8535358c54401b2d64",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      2000,
+      4500
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "fc7eec5113808e686f0782f972c2c64b6151827d013f86d5cd2584ae28ef3aaf",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "52eff4c847ff23e10137b9b8df147bac881622eea28992bfe9abe233451cb90e",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      4500,
+      0
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "d51fd7c88eef0950be027d5ef1178c4ba023eab28ee6531ca0eda6c044ab952a",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "748df14c4f74c7280460de4eae7c6e758ed4f27c699b1c8535358c54401b2d64",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      4500,
+      4123
+    ]
+  },
+  {
+    "days": [
+      {
+        "YTDATA.DAT": "d51fd7c88eef0950be027d5ef1178c4ba023eab28ee6531ca0eda6c044ab952a",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250",
+        "YTYNEWS.DAT": "0efb64271603b1f88afc924f8b7b03bddec689bb4e6e8f967c624cd2f4696c1c"
+      },
+      {
+        "YTDATA.DAT": "748df14c4f74c7280460de4eae7c6e758ed4f27c699b1c8535358c54401b2d64",
+        "YTNAME.DAT": "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f",
+        "YTNEWS.DAT": "ee2d4b14fa23359f4737f28ead063b3d11e9e1f55439b18505d2216bdfecbf33",
+        "YTRMSG.DAT": "b0cfca2a122d33a5e4746c6f28027764e2a3009ec3caa67a4b3a4877881d9312",
+        "YTSCORE.ASC": "0296414bb870e63e03d278c315fa577b5eeb2a22b901a0eab63e5d6872f090ae",
+        "YTYNEWS.DAT": "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
+      }
+    ],
+    "stock": [
+      4500,
+      4500,
+      4500
+    ]
+  }
+]
