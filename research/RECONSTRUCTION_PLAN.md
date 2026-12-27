@@ -548,13 +548,19 @@ cover all three gaps between four occupied planets, including two schedules
 with the same planet clocks and different movement. Following all five
 rates through the next maintenance confirms four versus six Mercenary
 moves at the same launch clock. The suite covers 93
-starting worlds and 205 distinct runs, including 132 with full helper logs
+starting worlds and 208 distinct runs, including 135 with full helper logs
 and 73 with independent output hashes.
 
 **Midnight rollover replay qualified.** The three November 6 controls
 now match six files each and 173 native helper calls. They separate the
 production day, final marker and scoreboard. Marker dates come from
-the measured profiles. Their exact sampling instants remain unknown.
+the measured profiles.
+
+**[Production rollover](yt-maint/ACTIVE_CHAIN.md#production-rollover) qualified.**
+Three more schedules add 175 helper comparisons and cover a date change
+during port production, a split date and timer at one port, and midnight
+between two occupied planets. Independent stops at 5785 confirm the final
+calendar return for all six late controls.
 
 **Bounded [timing prediction](yt-maint/ACTIVE_CHAIN.md#timing-prediction).**
 The first-minute clock model matches 59 startup samples and all 59 port
@@ -562,11 +568,17 @@ and planet timestamp sequences. Three intervals with matching endpoints
 predict ten two-population runs at five held-out rates. They repeat known
 schedules and do not add to the distinct replay count.
 
+[Daytime and scan estimates](yt-maint/ACTIVE_CHAIN.md#daytime-and-scan-estimates)
+match startup and production timestamps at 30 additional launch times.
+Six slow scans place midnight within two ports. Across 141 observed timer
+changes the largest miss was four ports, with one extra predicted tick
+at 10,500 cycles. Recover the per-record cost and separate date reads
+before using such estimates to select a replay schedule.
+
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged
 occupation and actual title transfer. The separate single-Base civil-war
-population controls still end on day 311. Locate the final date read and
-qualify rollover inside the production scan. Predict transitions where
+population controls still end on day 311. Predict transitions where
 neighboring rates disagree and verify unseen paths before broadening exact
 admission. Vary economic inputs
 separately and qualify arbitrary worlds before changing playable sequencing,

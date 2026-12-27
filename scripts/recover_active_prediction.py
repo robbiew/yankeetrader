@@ -8,10 +8,13 @@ import shutil
 from recover_active_civil import HOST, SHA, observe, world, FIXTURES
 
 
-def launch(host):
+def launch(host, seconds=range(1, 60)):
     starts = {}
-    for second in range(1, 60):
-        after, row = observe(host, world(), '11/06/2026', f'00:00:{second:02}', 2000000, [0x85])
+    for second in seconds:
+        hour, rem = divmod(second, 3600)
+        minute, sec = divmod(rem, 60)
+        clock = f'{hour:02}:{minute:02}:{sec:02}'
+        after, row = observe(host, world(), '11/06/2026', clock, 2000000, [0x85])
         data = after['YTDATA.DAT']
         times = b''.join(data[(record-1)*137+101:(record-1)*137+105]
                          for record in range(3052, 4052))

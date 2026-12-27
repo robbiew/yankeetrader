@@ -36,7 +36,10 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor, hiring b
 	return portEconomy(before, s, portProfile{survivor: survivor, hiring: hiring})
 }
 
-type portProfile struct{ survivor, hiring, award, titled, late bool }
+type portProfile struct {
+	survivor, hiring, award, titled bool
+	midnight                        *midnightTiming
+}
 
 func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]byte, EvolvedPortStats, error) {
 	fail := func(message string) ([]byte, EvolvedPortStats, error) {
@@ -61,14 +64,14 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 		}
 	}
 	for i, timer := range s.TimerMinutes {
-		if s.Days[i] != day {
-			return fail("one source day per complete block required")
+		if s.Days[i] != profile.midnight.productionDay(day, i+1) {
+			return fail("unexpected port calendar")
 		}
 		v := portSingleValue(timer)
-		if !validEconomyMinute(v, profile.late) {
+		if !validEconomyMinute(v, profile.midnight.lateAt(i+1)) {
 			return fail("TIMER outside qualified minute")
 		}
-		if i > 0 && qbmbf.CompareSingle(timer, s.TimerMinutes[i-1]).Carry {
+		if i > 0 && qbmbf.CompareSingle(timer, s.TimerMinutes[i-1]).Carry && !(profile.midnight != nil && i+1 == profile.midnight.timerWrap) {
 			return fail("nonmonotone clock schedule")
 		}
 	}
@@ -127,7 +130,7 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 		if e != nil {
 			return fail("clock division")
 		}
-		elapsed, ok := qbmbf.AddSingle(encode(day-last), fraction)
+		elapsed, ok := qbmbf.AddSingle(encode(s.Days[i]-last), fraction)
 		if !ok {
 			return fail("elapsed sum")
 		}
@@ -140,7 +143,7 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 			if value < .43 || value > .431 {
 				return fail("lottery port interval")
 			}
-		} else if profile.late {
+		} else if profile.midnight != nil && (profile.midnight.lateAt(i+1) || s.Days[i] > day) {
 			if value < 1.999 || value >= 2 {
 				return fail("late day elapsed bound")
 			}
@@ -193,7 +196,7 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 		stats.ClassCounts[class-1]++
 		put := func(o int, v [4]byte) { copy(rec[o:o+4], v[:]) }
 		put(41, encode(class))
-		put(45, encode(day))
+		put(45, encode(s.Days[i]))
 		for j := 0; j < 3; j++ {
 			v, _ := stocks[j].Float32()
 			put(49+4*j, portSingleBytes(v))

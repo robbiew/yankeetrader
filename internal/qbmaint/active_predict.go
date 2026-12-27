@@ -2,15 +2,58 @@ package qbmaint
 
 import "fmt"
 
-// First-minute model for the pinned DOSBox launch. Truncate once when
-// setting the BIOS tick count and again when reading DOS hundredths.
-// Integer arithmetic keeps both boundaries independent of host floats.
+const biosDayTicks = 1573040
+
+// The pinned DOSBox clock sets ticks using a nominal day and reads
+// hundredths using PIT frequency. The truncations differ later in the day.
+func setTicks(second int) int64   { return int64(second) * biosDayTicks / 86400 }
+func tickSeconds(t int64) float32 { return float32(t*65536*100/1193182) / 100 }
+
 func launchTicks(second int) (float32, float32) {
-	const pitHz int64 = 1193182
-	const divisor int64 = 65536
-	ticks := int64(second) * pitHz / divisor
-	seconds := func(t int64) float32 { return float32(t*divisor*100/pitHz) / 100 }
-	return seconds(ticks), seconds(ticks + 1)
+	ticks := setTicks(second)
+	return tickSeconds(ticks), tickSeconds((ticks + 1) % biosDayTicks)
+}
+
+// LaunchClock holds the negated RANDOMIZE argument and the production
+// TIMER/60 value as raw QuickBASIC SINGLEs.
+type LaunchClock struct{ Startup, TimerMinutes [4]byte }
+
+// PredictLaunchClock estimates a November 6 Base launch at 2,000,000
+// cycles with no tick advance during production. Excludes midnight.
+func PredictLaunchClock(secondsSinceMidnight int) (LaunchClock, error) {
+	if secondsSinceMidnight < 1 || secondsSinceMidnight >= 86400 {
+		return LaunchClock{}, fmt.Errorf("launch requires second 1..86399")
+	}
+	early, _ := launchTicks(secondsSinceMidnight)
+	return LaunchClock{portSingleBytes(-early), portSingleBytes(early / 60)}, nil
+}
+
+// PortTransition estimates the first one-based port storing a timer value.
+type PortTransition struct {
+	First   int
+	Minutes [4]byte
+}
+
+// EstimatePortTransitions models the November 6 23:59:59 5M Base scan.
+// A date read can precede a timer transition. Never infer dates from this
+// estimate or feed it into exact replay.
+func EstimatePortTransitions(cycles int) ([]PortTransition, error) {
+	if cycles < 10000 || cycles > 15000 {
+		return nil, fmt.Errorf("scan requires 10000..15000 cycles")
+	}
+	ticks := setTicks(86399)
+	out := []PortTransition{{1, portSingleBytes(tickSeconds(ticks) / 60)}}
+	for k := 1; ; k++ {
+		// First transition at ports 13 and 26. Mean spacing over the next
+		// 18 ticks at both endpoints is 3346 millionths of a port per cycle.
+		first := 13 + ((cycles-10000)*2600+(k-1)*cycles*3346+500000)/1000000
+		if first > PortCount {
+			return out, nil
+		}
+		tick := (ticks + int64(k)) % biosDayTicks
+		m := productionMinute(tickSeconds(tick), true)
+		out = append(out, PortTransition{first, m})
+	}
 }
 
 // PredictStartupTimer returns the raw negated SINGLE supplied to RANDOMIZE
@@ -20,8 +63,8 @@ func PredictStartupTimer(second int) ([4]byte, error) {
 	if second < 1 || second > 59 {
 		return [4]byte{}, fmt.Errorf("startup prediction requires second 1..59")
 	}
-	early, _ := launchTicks(second)
-	return portSingleBytes(-early), nil
+	clock, err := PredictLaunchClock(second)
+	return clock.Startup, err
 }
 
 // PredictCivilMaintenance interpolates day 310 at 00:00:03 only inside
