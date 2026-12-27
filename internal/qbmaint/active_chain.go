@@ -89,6 +89,9 @@ const (
 	activeDual
 	activePursuit
 	activeJackpot
+	activeMid100
+	activeMid80
+	activeMid50
 )
 
 // ReplayActiveChain accepts only the qualified October and November controls. Clocks
@@ -327,7 +330,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		ports.Days = append(ports.Days, day)
 		ports.TimerMinutes = append(ports.TimerMinutes, minute)
 	}
-	block, _, err := portEconomy(w, ports, portProfile{survivor: true, hiring: true, titled: true})
+	block, _, err := portEconomy(w, ports, portProfile{survivor: true, hiring: true, titled: true, late: timing.midnight != nil})
 	if err != nil {
 		return row, err
 	}
@@ -371,12 +374,18 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		return row, fmt.Errorf("unexpected award outcome")
 	}
 	scorePlayers(w, w[RecordSize:51*RecordSize], deleted)
-	marker := encode(day)
-	copy(w[81:], marker[:])
+	markerDay := day
 	date := fmt.Sprintf("2026-11-%02d", day-304)
 	clock := fmt.Sprintf("00:00:%02d", timing.startSecond())
 	scoreClock := fmt.Sprintf("00:00:%02d", timing.startSecond()+timing.scoreDelay)
-	files, err := gatewayReports(before, w, AuxInputs{date, clock, date, scoreClock}, m, l)
+	reports := AuxInputs{date, clock, date, scoreClock}
+	if midnight := timing.midnight; midnight != nil {
+		markerDay = midnight.marker
+		reports = midnight.reports
+	}
+	marker := encode(markerDay)
+	copy(w[81:], marker[:])
+	files, err := gatewayReports(before, w, reports, m, l)
 	if err != nil {
 		return row, err
 	}

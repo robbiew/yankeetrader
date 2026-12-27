@@ -185,7 +185,13 @@ func runPlanetEconomy(before []byte, in EvolvedPlanetInputs, context string, act
 		put(r, 117, math.Floor(f(float64(bank+interest))))
 		groundInterest := float64(float64(ground*elapsed) * f(.01))
 		groundBonus := float64(f(bank/10000) * elapsed)
-		put(r, 77, math.Floor(f(float64(float64(ground+groundInterest)+groundBonus))))
+		balanceGround := float64(ground + groundInterest)
+		if active && portSingleValue(c.TimerMinutes) >= 1439 {
+			// The late Base controls distinguish an intermediate SINGLE
+			// assignment from rounding only after the bank bonus.
+			balanceGround = f(balanceGround)
+		}
+		put(r, 77, math.Floor(f(balanceGround+groundBonus)))
 		bonuses := [6]float64{f(bank / 10000), f(bank / 20000), f(bank / 30000), f(bank / 500), f(bank * f(.00001)), f(bank * f(.000004))}
 		produce := func(offset int, rate float64) {
 			stock := read(r, offset)

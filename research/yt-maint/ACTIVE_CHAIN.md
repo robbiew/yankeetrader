@@ -369,15 +369,15 @@ are rejected. These are research APIs. Playable save version 35 and
 
 | Evidence | Starting worlds | Maintenance runs | Files |
 | --- | ---: | ---: | ---: |
-| Complete archives including helper logs | 67 | 129 | 774 |
+| Complete archives including helper logs | 67 | 132 | 792 |
 | Additional stock combinations with DOS output hashes | 24 | 48 | 288 |
 | Additional civil-war population with DOS output hashes | 1 | 20 | 120 |
 | Additional paired cases using DOS output hashes | 1 | 5 | 30 |
-| Total | 93 | 202 | 1212 |
+| Total | 93 | 205 | 1230 |
 
 The aftermath archives added 13 days, 78 files, 765 helper comparisons and
 26 exhaustion checks. With the civil-war, continuation, paired and follow-up
-controls, the suite checks 7,783 helpers. Each distinct clock schedule counts once
+controls, the suite checks 7,956 helpers. Each distinct clock schedule counts once
 per input world. Repeated controls and probes do not increase the total.
 The separate 27-case matrix compares all six SHA-256 digests on both
 days. The empty, full and all-middle combinations already have complete
@@ -617,11 +617,30 @@ and all four updated planets retain day 310 in each case.
 | 80,000 | 11-07-2026 00:00:00 | 311 | 00:00:00.27 |
 | 50,000 | 11-07-2026 00:00:01 | 311 | 00:00:00.98 |
 
-A printed hour of 24 alone cannot establish date rollover. These records
-preserve the exact six files and repeated logs, without helper probes.
-Late-day economy, helper timing and final marker synthesis remain outside
-the active replay. No playable clock or persistence changes follow from
-these observations.
+A printed hour of 24 alone cannot establish date rollover.
+`ReplayMidnightMaintenance` accepts the original five-million-ground
+input only. Each run uses its own measured news and scoreboard clocks,
+production schedule and final marker day. `ActiveDay.Day` remains 310.
+The selected rates add 57, 59 and 57 helper calls respectively. The new
+probe file supplies test comparisons only. The clean control archives
+remain unchanged. Both elapsed production and reporting cross boundaries
+that the earlier first-minute recipes could not test.
+
+- The port scan starts at record 3052. At 80,000 cycles the clock also
+  advances between the first and second occupied planets. Production
+  finishes before midnight in all three cases.
+- Rounding the interest-adjusted ground to SINGLE before adding the
+  bank bonus fits the observed 5,105,609 pre-war units. Rounding only
+  after addition gives 5,105,608 in two runs. This inferred order is
+  restricted to the late active controls.
+- At 80,000 cycles, slot 64 takes repeated attacks. Family one reads
+  raw zero `00 00 48 00` on call 43. At 50,000, both families see this
+  residue. The replay keeps those bytes through RANDOMIZE.
+
+The tests check phase states, callers, timers, helper exhaustion and
+every output byte. They do not locate the final calendar read, predict
+its date on another path or establish next-day eligibility. Playable
+maintenance and persistence remain unchanged.
 
 Reacquire using the pinned DOSBox Staging executable and archived originals.
 Use a new directory. Add `--controls-only` to skip the full helper archives.
@@ -630,10 +649,11 @@ Use a new directory. Add `--controls-only` to skip the full helper archives.
 scratch=$(mktemp -d)
 python3 scripts/recover_active_timing.py "$scratch/timing"
 python3 scripts/recover_active_civil_next.py --timing "$scratch/continuation"
-for f in "$scratch"/timing/* "$scratch"/continuation/*; do
+python3 scripts/recover_active_midnight.py "$scratch/midnight"
+for f in "$scratch"/timing/* "$scratch"/continuation/* "$scratch"/midnight/*; do
   cmp "$f" "internal/qbmaint/testdata/$(basename "$f")" || exit 1
 done
-go test -count=1 ./internal/qbmaint -run 'ActiveTiming|ActiveCivil'
+go test -count=1 ./internal/qbmaint -run 'ActiveMidnight|ActiveTiming|ActiveCivil'
 ```
 
 ### Day 311 and paired outbreaks

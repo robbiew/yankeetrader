@@ -597,7 +597,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 					if crowded {
 						defenders = int(number(record, 77))
 					}
-					personal := award && (day == 309 || day == 311) && slot == 64
+					personal := award && (day == 309 || day == 311 || timing.midnight != nil) && slot == 64
 					if (!qualified && !personal) || get(51+s, 81) != 0 || defenders < 0 || (defenders == 0 && !personal) || (defenders > 600000 && !crowded) {
 						return fail("unqualified planet combat")
 					}
