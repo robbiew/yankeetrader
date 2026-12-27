@@ -38,6 +38,7 @@ type mixedDay struct {
 }
 
 var mixedSchedules = map[mixedDay]mixedTiming{
+	{activeHuntSix, 310}:       {second: 6, firstLate: 38, moves: 1},
 	{activeHuntQuiet, 310}:     {firstLate: 38, moves: 1},
 	{activeHuntThree, 310}:     {second: 3, firstLate: 40, moves: 4},
 	{activeFallbackThree, 310}: {second: 3, firstLate: 41, moves: 1},
@@ -145,6 +146,8 @@ func (t mixedTiming) startSecond() int {
 }
 func (t mixedTiming) seconds() (float32, float32) {
 	switch t.startSecond() {
+	case 6:
+		return 5.98, 6.04
 	case 4:
 		return 3.95, 4.00
 	case 3:

@@ -536,13 +536,17 @@ allocation and partial mine losses.
 [Leader controls](yt-maint/ACTIVE_CHAIN.md#leader-selection-and-launch-clocks)
 add 16 full replays. Three launch seconds separate the stored score
 threshold and visibility from ordinary combat. Playable and research
-maintenance share the score and cloak comparison. The active suite covers
-93 starting worlds and 185 runs, including 120 with full helper logs and
-65 with independent output hashes.
+maintenance share the score and cloak comparison.
 
-**Remaining gates.** Isolate the second targeting draw with divergent
-cached and current positions. Check the exact cloak equality boundary
-and the effect of removing a leader before group 20 arrives. Check prolonged
+**Position selection and earlier deaths qualified locally.**
+[Position controls](yt-maint/ACTIVE_CHAIN.md#position-selection-and-earlier-deaths)
+separate the position sources in a redirected lookup and confirm the retained
+target after a group 10 kill. The active suite covers 93 starting worlds
+and 186 runs, including 121 with full helper logs and 65 with independent
+output hashes.
+
+**Remaining gates.** Real concurrent movement remains unobserved. Check
+exact cloak equality with independent native inputs. Check prolonged
 occupation and actual title transfer. The separate single-Base civil-war
 population controls still end on day 311. Measure clock changes
 within planet scans and across date boundaries. Predict schedules independently

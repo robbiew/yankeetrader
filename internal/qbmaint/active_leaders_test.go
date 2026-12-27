@@ -7,7 +7,8 @@ import (
 	"github.com/robbiew/yankeetrader/internal/qbrng"
 )
 
-func TestActiveLeaders(t *testing.T) {
+func leaderFixture(t *testing.T, key string) observation {
+	t.Helper()
 	hashes := map[string]string{
 		"tie2":       "de088ed9437997f5035d8a73270461b2200c30b7af023bf36163b2d2840514a4",
 		"swap2":      "0e511529afd7817a4d9cd97634d0093764178d005a856bf008dd3d8cc4437a22",
@@ -26,6 +27,10 @@ func TestActiveLeaders(t *testing.T) {
 		"at3":        "b7caacd03c6fadf941cc32ed36e6a0d021c205d42647ba5e7140b1eddbe6f964",
 		"at4":        "243ef1e66573dc3f385511a56151ad78f54056059da4d16ce23d02b805d5a9c4",
 	}
+	return readObservations(t, "leaders_"+key, hashes[key])["310"]
+}
+
+func TestActiveLeaders(t *testing.T) {
 	for _, tc := range []struct {
 		key                                             string
 		second, leader, selection, fighterDraws, sector int
@@ -40,7 +45,7 @@ func TestActiveLeaders(t *testing.T) {
 		{"below4", 4, 3, 0, 37, 1981}, {"at4", 4, 3, 1, 37, 2321},
 	} {
 		t.Run(tc.key, func(t *testing.T) {
-			d := readObservations(t, "leaders_"+tc.key, hashes[tc.key])["310"]
+			d := leaderFixture(t, tc.key)
 			digest, _ := activeFingerprint(d.Before)
 			if id, _ := activeLeader(d.Before["YTDATA.DAT"]); id != tc.leader {
 				t.Fatalf("leader %d", id)
