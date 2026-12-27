@@ -191,15 +191,7 @@ func (t mixedTiming) seconds() (float32, float32) {
 	if t.midnight != nil {
 		return 86398.80, 86398.86
 	}
-	switch t.startSecond() {
-	case 6:
-		return 5.98, 6.04
-	case 4:
-		return 3.95, 4.00
-	case 3:
-		return 2.96, 3.02
-	}
-	return 1.97, 2.03
+	return launchTicks(t.startSecond())
 }
 func (t mixedTiming) tail(day int, seeds []ContinuationSeed) []ContinuationClock {
 	var clocks []ContinuationClock

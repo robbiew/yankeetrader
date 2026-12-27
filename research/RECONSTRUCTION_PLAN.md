@@ -556,12 +556,19 @@ now match six files each and 173 native helper calls. They separate the
 production day, final marker and scoreboard. Marker dates come from
 the measured profiles. Their exact sampling instants remain unknown.
 
+**Bounded [timing prediction](yt-maint/ACTIVE_CHAIN.md#timing-prediction).**
+The first-minute clock model matches 59 startup samples and all 59 port
+and planet timestamp sequences. Three intervals with matching endpoints
+predict ten two-population runs at five held-out rates. They repeat known
+schedules and do not add to the distinct replay count.
+
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged
 occupation and actual title transfer. The separate single-Base civil-war
 population controls still end on day 311. Locate the final date read and
-qualify rollover inside the production scan. Predict schedules independently
-of observed timestamps before admitting unknown clocks. Vary economic inputs
+qualify rollover inside the production scan. Predict transitions where
+neighboring rates disagree and verify unseen paths before broadening exact
+admission. Vary economic inputs
 separately and qualify arbitrary worlds before changing playable sequencing,
 RNG or persistence.
 Native Windows execution, filesystem power-loss recovery and real BBS node

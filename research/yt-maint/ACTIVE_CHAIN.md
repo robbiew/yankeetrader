@@ -656,6 +656,56 @@ done
 go test -count=1 ./internal/qbmaint -run 'ActiveMidnight|ActiveTiming|ActiveCivil'
 ```
 
+### Timing prediction
+
+The first-minute model uses integer arithmetic. For a launch at
+00:00:ss, truncate `ss × 1193182 / 65536` to BIOS ticks. Convert back
+to hundredths by truncating `ticks × 65536 × 100 / 1193182`. Startup
+negates the resulting SINGLE. The same conversion on the next tick
+replaces the earlier table of first and second TIMER readings.
+The constants model the observed quantization. These samples do not
+uniquely determine the emulator frequency.
+
+For the original November 6 five-million Base at 2,000,000 cycles,
+`PredictStartupTimer` matched the raw startup operand at site 0085 for
+every nonzero whole second of the first minute. For each launch the same
+first tick divided by 60 matched the digest of the 1,000 port and four
+occupied planet timestamps in order. This checks 59,236 stored clocks.
+A startup match alone gives no prediction for later routing. Second zero,
+later minutes and different clock sources are outside this API.
+
+`PredictCivilMaintenance` makes a separate full-day estimate for the
+two admitted civil populations at 00:00:03. It uses a constant schedule
+strictly between matching measured endpoints. No target clocks or output
+files enter the predictor. The endpoints come from the scan controls
+plus two new controls at 370,200 and 379,800 cycles. Each additional
+endpoint repeated the original archive and secondary file hashes.
+
+| Endpoint rates, excluded | Held-out rates | Full helper comparison |
+| --- | --- | --- |
+| 370,000–370,200 | 370,100 | 370,100 |
+| 374,500–375,000 | 374,625, 374,750, 374,875 | 374,750 |
+| 379,800–380,000 | 379,900 | 379,900 |
+
+All 60 held-out file hashes agree. For the first population at each
+midpoint, the complete DOS observation including helper probes matched
+the original archive. Store its digest to reuse that archive. Unsampled
+interior rates could still diverge. Rates between different schedules
+have no estimate. These comparisons repeat known schedules and do not
+expand the exact replay count or qualify playable integration.
+
+Reproduce both experiments in a new directory with the pinned DOSBox
+build. `--rates-only` skips the first-minute sweep.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_active_prediction.py "$scratch/prediction"
+for f in "$scratch"/prediction/*; do
+  cmp "$f" "internal/qbmaint/testdata/$(basename "$f")" || exit 1
+done
+go test -count=1 ./internal/qbmaint -run Predict
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.
