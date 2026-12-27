@@ -16,7 +16,8 @@ func ReplayEvolvedOccupiedPlanets(before []byte, in EvolvedPlanetInputs) ([]byte
 }
 
 // ReplayGatewayPlanets applies the four-planet economy after gateway ports
-// and before mobile routing. It accepts only the retained layouts through day 312.
+// and before mobile routing. It accepts only the retained day 309 and 310 layouts.
+// Days 311 and 312 require the private active-world replay path.
 func ReplayGatewayPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, EvolvedPlanetStats, error) {
 	return replayOccupiedChildPlanets(before, in, gatewayChild, nil)
 }

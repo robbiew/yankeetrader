@@ -3097,7 +3097,8 @@ maintenance, research CLI v1–v4, save35 and release packages are unchanged.
 
 ## Gateway planet economy on days 309 and 310
 
-The research API `ReplayGatewayPlanets` now processes the three home planets
+Days 311 and 312 are confined to the active-world replay. The public
+research API `ReplayGatewayPlanets` accepts only days 309 and 310 and processes the three home planets
 and the neutral Gateway Cache in sector 3000. The cache starts with zero rates
 on day 309. Production runs before the minimum rate of one takes effect, so the
 cache gains no fighters that day. On day 310 it adds three to the remaining
