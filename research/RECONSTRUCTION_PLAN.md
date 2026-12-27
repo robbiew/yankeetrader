@@ -543,19 +543,20 @@ maintenance share the score and cloak comparison.
 separate the position sources in a redirected lookup and confirm the retained
 target after group 11 killed R. Group 20 did not fight.
 
-**Day-310 planet scan timing qualified.** [Timing controls](yt-maint/ACTIVE_CHAIN.md#planet-scan-timing-and-midnight)
+**Planet scan timing and day-311 continuation qualified.** [Timing controls](yt-maint/ACTIVE_CHAIN.md#planet-scan-timing-and-midnight)
 cover all three gaps between four occupied planets, including two schedules
-with the same planet clocks and different movement. The suite covers 93
-starting worlds and 194 distinct runs, including 125 with full helper logs
-and 69 with independent output hashes. Three late-night observations
+with the same planet clocks and different movement. Following all five
+rates through the next maintenance confirms four versus six Mercenary
+moves at the same launch clock. The suite covers 93
+starting worlds and 202 distinct runs, including 129 with full helper logs
+and 73 with independent output hashes. Three late-night observations
 separate the production day, final marker and scoreboard. They are excluded
 from the replay totals.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged
 occupation and actual title transfer. The separate single-Base civil-war
-population controls still end on day 311. Qualify day 311 for the new scan
-rates. Trace late-day helper clocks and the final date read across midnight
+population controls still end on day 311. Trace late-day helper clocks and the final date read across midnight
 before widening the economy time bounds. Predict schedules independently
 of observed timestamps before admitting unknown clocks. Vary economic inputs
 separately and qualify arbitrary worlds before changing playable sequencing,

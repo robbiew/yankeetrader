@@ -42,7 +42,7 @@ func TestActiveTimingScan(t *testing.T) {
 				}
 				verifyCivil(t, d, row)
 				checkPopulationFile(t, d, key, 3, rate, "timing", "1a167aa735af9c3ff16538bd92daf461387b0eab27883f6c13e94e403318d523")
-				if days, err := ReplayCivilChain(d.Before, 3, rate); err == nil || days != nil {
+				if days, err := ReplayCivilChain(d.Before, 3, rate+1); err == nil || days != nil {
 					t.Fatal("unmeasured continuation")
 				}
 				for _, pair := range [][2]int{{3, rate + 1}, {4, rate}} {
@@ -80,4 +80,14 @@ func TestActiveTimingMidnightEvidence(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestActiveTimingChain(t *testing.T) {
+	checkCivilChain(t, "timing_next", "778b5698e8a0f4926c167c445323f664ef59bbe61a901c0fa887f57d62775d96", "29630d71f3384b8546f9b72dc861c681c9bd4813fe046333842a061bf3be2e86", map[string]string{
+		"370000": "163e54c9b3781472cf6e1617c841028818cd5acdcbeb57608c900cc596f64284",
+		"373000": "ed40dc9da05e3923bd18ad8d6f96efe369d341d219e12d5a42a66db0ce889f94",
+		"374500": "8ee0230f83524a53f1f586b05889da2a25450f57bc5a13b71bdfc6ec6a26c900",
+		"375000": "8ee0230f83524a53f1f586b05889da2a25450f57bc5a13b71bdfc6ec6a26c900",
+		"380000": "22ba86f1baa179d0d7241a3b5704eb65ee427cfdcf58aba28f68611091424d2a",
+	})
 }
