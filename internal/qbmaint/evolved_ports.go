@@ -36,7 +36,7 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor, hiring b
 	return portEconomy(before, s, portProfile{survivor: survivor, hiring: hiring})
 }
 
-type portProfile struct{ survivor, hiring, award, titled bool }
+type portProfile struct{ survivor, hiring, award, titled, late bool }
 
 func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]byte, EvolvedPortStats, error) {
 	fail := func(message string) ([]byte, EvolvedPortStats, error) {
@@ -65,8 +65,8 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 			return fail("one source day per complete block required")
 		}
 		v := portSingleValue(timer)
-		if v < 0 || v >= 1 {
-			return fail("midnight TIMER minutes in [0,1) required")
+		if !validEconomyMinute(v, profile.late) {
+			return fail("TIMER outside qualified minute")
 		}
 		if i > 0 && qbmbf.CompareSingle(timer, s.TimerMinutes[i-1]).Carry {
 			return fail("nonmonotone clock schedule")
@@ -139,6 +139,10 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 		if profile.award && day == 298 {
 			if value < .43 || value > .431 {
 				return fail("lottery port interval")
+			}
+		} else if profile.late {
+			if value < 1.999 || value >= 2 {
+				return fail("late day elapsed bound")
 			}
 		} else if !initial && (value < .999 || value > 1.001) {
 			return fail("consecutive-day elapsed bound")

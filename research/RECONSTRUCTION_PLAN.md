@@ -548,16 +548,19 @@ cover all three gaps between four occupied planets, including two schedules
 with the same planet clocks and different movement. Following all five
 rates through the next maintenance confirms four versus six Mercenary
 moves at the same launch clock. The suite covers 93
-starting worlds and 202 distinct runs, including 129 with full helper logs
-and 73 with independent output hashes. Three late-night observations
-separate the production day, final marker and scoreboard. They are excluded
-from the replay totals.
+starting worlds and 205 distinct runs, including 132 with full helper logs
+and 73 with independent output hashes.
+
+**Midnight rollover replay qualified.** The three November 6 controls
+now match six files each and 173 native helper calls. They separate the
+production day, final marker and scoreboard. Marker dates come from
+the measured profiles. Their exact sampling instants remain unknown.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged
 occupation and actual title transfer. The separate single-Base civil-war
-population controls still end on day 311. Trace late-day helper clocks and the final date read across midnight
-before widening the economy time bounds. Predict schedules independently
+population controls still end on day 311. Locate the final date read and
+qualify rollover inside the production scan. Predict schedules independently
 of observed timestamps before admitting unknown clocks. Vary economic inputs
 separately and qualify arbitrary worlds before changing playable sequencing,
 RNG or persistence.

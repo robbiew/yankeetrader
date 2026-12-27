@@ -55,7 +55,7 @@ func TestActiveTimingScan(t *testing.T) {
 	}
 }
 
-// These are unmodified DOS observations, outside the replay's first-minute gate.
+// Check the clean controls independently of replay and helper probes.
 func TestActiveTimingMidnightEvidence(t *testing.T) {
 	cases := readObservations(t, "timing_midnight", "cfcc33141f9a2abe350179b99f0012fd0329058922bcb2cc557b3add9426c97d")
 	for _, tc := range []struct {

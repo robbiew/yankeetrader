@@ -21,6 +21,7 @@ func (ticks timerSeries) at(ordinal int, initial float32) float32 {
 // determines the number and order of calls, including all candidate retries.
 // Explicit series take precedence over single-transition schedules.
 type mixedTiming struct {
+	midnight *midnightTiming
 	// The clock carries across all port slots and then occupied planets only.
 	economyTicks          timerSeries
 	helperTicks           [2]timerSeries
@@ -98,6 +99,18 @@ var mixedSchedules = map[mixedDay]mixedTiming{
 		{{1, 3.02}, {17, 3.07}, {37, 3.13}, {42, 3.18}},
 		{{1, 3.02}, {4, 3.07}, {13, 3.13}},
 	}},
+	{activeMid100, 310}: {midnight: midnightReports(310, "2026-11-06", "24:00:00"), moves: 2, selection: true, economyTicks: timerSeries{{263, 86398.86}, {597, 86398.91}, {931, 86398.97}}, helperTicks: [2]timerSeries{
+		{{1, 86398.97}, {5, 86399.02}, {9, 86399.08}, {13, 86399.13}, {15, 86399.19}, {19, 86399.24}, {23, 86399.30}, {27, 86399.35}, {35, 86399.41}, {37, 86399.46}, {41, 86399.57}, {42, 86399.63}, {43, 86399.68}},
+		{{1, 86398.97}, {2, 86399.13}, {3, 86399.19}, {5, 86399.24}, {7, 86399.30}, {9, 86399.35}, {12, 86399.41}, {13, 86399.46}},
+	}},
+	{activeMid80, 310}: {midnight: midnightReports(311, "2026-11-07", "00:00:00"), moves: 5, economyTicks: timerSeries{{210, 86398.86}, {475, 86398.91}, {741, 86398.97}, {PortCount + 2, 86399.02}}, helperTicks: [2]timerSeries{
+		{{1, 86399.02}, {5, 86399.13}, {7, 86399.19}, {9, 86399.24}, {11, 86399.30}, {15, 86399.35}, {23, 86399.41}, {25, 86399.46}, {27, 86399.52}, {33, 86399.57}, {35, 86399.63}, {39, 86399.68}, {41, 86399.79}, {43, 0.00}, {44, 0.05}, {45, 0.10}},
+		{{1, 86399.02}, {2, 86399.30}, {3, 86399.35}, {7, 86399.41}, {8, 86399.46}, {9, 86399.52}, {11, 86399.57}, {12, 86399.63}, {14, 86399.68}},
+	}},
+	{activeMid50, 310}: {midnight: midnightReports(311, "2026-11-07", "00:00:01"), moves: 3, economyTicks: timerSeries{{125, 86398.86}, {292, 86398.91}, {460, 86398.97}, {626, 86399.02}, {792, 86399.08}, {958, 86399.13}}, helperTicks: [2]timerSeries{
+		{{1, 86399.13}, {5, 86399.30}, {7, 86399.41}, {11, 86399.46}, {13, 86399.52}, {17, 86399.57}, {19, 86399.63}, {21, 86399.68}, {23, 86399.79}, {25, 0.00}, {27, 0.05}, {29, 0.10}, {31, 0.16}, {33, 0.21}, {35, 0.27}, {37, 0.32}, {39, 0.38}, {41, 0.65}, {42, 0.76}, {43, 0.82}},
+		{{1, 86399.13}, {2, 86399.52}, {4, 86399.57}, {5, 86399.63}, {6, 86399.68}, {7, 86399.79}, {8, 0.00}, {9, 0.05}, {10, 0.10}, {11, 0.21}, {12, 0.27}, {13, 0.32}, {14, 0.38}},
+	}},
 	{activeSlow400, 310}: {second: 3, moves: 3, helperTicks: [2]timerSeries{
 		{{1, 3.02}, {17, 3.07}, {39, 3.13}, {43, 3.18}},
 		{{1, 3.02}, {4, 3.07}, {14, 3.13}},
@@ -156,7 +169,12 @@ func (t mixedTiming) timer(family, ordinal int) [4]byte {
 	}
 	early, late := t.seconds()
 	if len(t.helperTicks[family-1]) > 0 {
-		return portSingleBytes(t.helperTicks[family-1].at(ordinal, early))
+		seconds := t.helperTicks[family-1].at(ordinal, early)
+		// The midnight helper reads a zero exponent with a retained mantissa.
+		if seconds == 0 && t.midnight != nil {
+			return [4]byte{0, 0, 0x48, 0}
+		}
+		return portSingleBytes(seconds)
 	}
 	if tick != 0 && ordinal >= tick {
 		return portSingleBytes(late)
@@ -170,6 +188,9 @@ func (t mixedTiming) startSecond() int {
 	return t.second
 }
 func (t mixedTiming) seconds() (float32, float32) {
+	if t.midnight != nil {
+		return 86398.80, 86398.86
+	}
 	switch t.startSecond() {
 	case 6:
 		return 5.98, 6.04

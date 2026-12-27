@@ -82,7 +82,9 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult) (gatewayLe
 		}
 		c := in.Helpers[index]
 		index++
-		if c.Family != family || c.Caller != caller || portSingleValue(c.Timer) < 0 || portSingleValue(c.Timer) >= 60 {
+		seconds := portSingleValue(c.Timer)
+		late := active != nil && seconds >= 86399 && seconds < 86400
+		if c.Family != family || c.Caller != caller || seconds < 0 || seconds >= 60 && !late {
 			return 0, fmt.Errorf("invalid helper %x at %d, want %x", c.Caller, index, caller)
 		}
 		old := rng.State()

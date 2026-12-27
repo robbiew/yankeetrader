@@ -3169,8 +3169,8 @@ cleanup, transferred defenses, six awards, private mail, news and rankings.
 The partial controls use inferred clocks. Separate DOS runs now confirm
 the RNG states at strong-ship arrival and the midnight lottery gate.
 The [active replay](research/yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
-now covers 93 starting worlds and 202 distinct maintenance runs across the measured days and schedules.
-Complete archives cover 129 runs and 7,783 helper calls. The other 73 runs
+now covers 93 starting worlds and 205 distinct maintenance runs across the measured days and schedules.
+Complete archives cover 132 runs and 7,956 helper calls. The other 73 runs
 match DOS SHA-256 digests for all six files. The October award to player 12
 feeds the next day's production, score and newspaper. November controls
 cover surviving attacks, two deaths in one sector, simultaneous title and
@@ -3206,10 +3206,13 @@ schedules reproduce all six files for both populations on days 310 and 311.
 `ReplayCivilChain` feeds its own day-310 files into the second day at
 00:00:02 and 2,000,000 cycles. The economy clock
 now carries from the last port through occupied planets in file order.
-Three late-night controls show how the scoreboard date and final day
-marker can change after production. These remain observations only.
+`qbmaint.ReplayMidnightMaintenance(before, cycles)` reproduces all six files
+from the original five-million-ground Base input at 23:59:59 on November 6.
+At 100,000 cycles DOS prints 24:00:00 on the original date. At 80,000 and
+50,000 cycles the scoreboard and final marker advance to November 7 while
+planet updates retain November 6. The clocks are measured inputs.
 Playable maintenance and save version 35 are unchanged.
-Run `go test -count=1 ./internal/qbmaint -run 'ActiveTiming|ActiveCivil'`.
+Run `go test -count=1 ./internal/qbmaint -run 'ActiveMidnight|ActiveTiming|ActiveCivil'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
