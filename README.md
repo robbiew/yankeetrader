@@ -3214,6 +3214,15 @@ planet updates retain November 6. The clocks are measured inputs.
 Playable maintenance and save version 35 are unchanged.
 Run `go test -count=1 ./internal/qbmaint -run 'ActiveMidnight|ActiveTiming|ActiveCivil'`.
 
+[Timing prediction](research/yt-maint/ACTIVE_CHAIN.md#timing-prediction)
+is a separate research path. `PredictStartupTimer(second)` predicts the
+negated startup SINGLE for seconds 1–59 at 2,000,000 cycles. At 00:00:03,
+`PredictCivilMaintenance(before, cycles)` estimates a full day only between
+matching observations in three narrow cycle ranges. Five held-out rates
+matched all six DOS files for both populations. Unsampled rates inside
+those ranges remain estimates. Exact replay admission is unchanged.
+Run `go test -count=1 ./internal/qbmaint -run Predict`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two

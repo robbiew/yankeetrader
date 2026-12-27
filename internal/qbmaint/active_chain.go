@@ -553,15 +553,22 @@ func activeDaysFrom310(before map[string][]byte, profile activeProfile, last int
 	return days, nil
 }
 
-func civilProfile(before map[string][]byte, second, cycles int) (activeProfile, error) {
+func checkCivilWorld(before map[string][]byte) error {
 	digest, err := activeFingerprint(before)
 	if err != nil {
-		return 0, err
+		return err
 	}
 	switch digest {
 	case "628fb367e80d952c187419658c46ac62b3ef6cc61e0ed1d7d0ee10078e19a712", "2c025b400bbf52698b11c7e563af5db80c11b9e9a8224d0c92bbf84ee70c5465":
 	default:
-		return 0, fmt.Errorf("unqualified civil-war world")
+		return fmt.Errorf("unqualified civil-war world")
+	}
+	return nil
+}
+
+func civilProfile(before map[string][]byte, second, cycles int) (activeProfile, error) {
+	if err := checkCivilWorld(before); err != nil {
+		return 0, err
 	}
 	profile, ok := map[[2]int]activeProfile{
 		{2, 2000000}: activeCivil2, {3, 2000000}: activeCivil3, {4, 2000000}: activeCivil4,
