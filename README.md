@@ -3237,7 +3237,8 @@ precision, movement and random stream. Run
 add a fourth launch clock on the tied world. An isolated DOS probe switched
 the cache lookup to the neighboring player's sector to distinguish the two
 position sources. Clean runs confirm that group 20 kept its destination
-after group 10 killed the target, without a second fight. Playable routing
+after group 10 lost to R and group 11 killed R. Group 20 never fought.
+Playable routing
 continues to use one locked position. Run
 `go test -count=1 ./internal/qbmaint -run ActivePositions`.
 

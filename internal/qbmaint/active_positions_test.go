@@ -81,8 +81,29 @@ func TestActivePositions(t *testing.T) {
 			check("3cde", 0x7b8c, encode(20))
 			state("3cde", a.state)
 			if tc.key == "high4" {
+				// The first fighter draw identifies the opener. Check the
+				// clean transcript separately for the outcome of each fight.
+				group := 0
+				var fights []int
+				for _, line := range bytes.Split(d.Control["TRACE.BIN"], []byte("\n")) {
+					if bytes.Contains(line, []byte("Group:")) {
+						if _, err := fmt.Sscanf(string(line), "  -  Group: %d", &group); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if bytes.Contains(line, []byte("R : lost")) {
+						fights = append(fights, group)
+						if group == 10 && !bytes.Contains(line, []byte("(Xannor Lost)")) || group == 11 && !bytes.Contains(line, []byte("(Player Killed)")) {
+							t.Fatalf("unexpected group %d outcome: %s", group, line)
+						}
+					}
+				}
+				if group != 20 || len(fights) != 2 || fights[0] != 10 || fights[1] != 11 {
+					t.Fatalf("last group %d, fights %v", group, fights)
+				}
+
 				if a.current != 0 || a.state == row.BeforeFighters {
-					t.Fatal("group 10 kill must precede group 20 arrival")
+					t.Fatal("group 11 kill must precede group 20 arrival")
 				}
 				check("3cde", cache, [4]byte{0, 0, 128, 0})
 			} else {

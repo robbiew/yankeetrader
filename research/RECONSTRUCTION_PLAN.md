@@ -541,7 +541,7 @@ maintenance share the score and cloak comparison.
 **Position selection and earlier deaths qualified locally.**
 [Position controls](yt-maint/ACTIVE_CHAIN.md#position-selection-and-earlier-deaths)
 separate the position sources in a redirected lookup and confirm the retained
-target after a group 10 kill. The active suite covers 93 starting worlds
+target after group 11 killed R. Group 20 did not fight. The active suite covers 93 starting worlds
 and 186 runs, including 121 with full helper logs and 65 with independent
 output hashes.
 

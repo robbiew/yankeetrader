@@ -859,7 +859,8 @@ entry to the group-20 path at 3cde from fighter-loop draws at 5a25.
 
 * At second 3, group 20 enters the targeted path with R still in 2321.
   The first fighter draw has the same RNG state as the arrival stop.
-* At second 4, group 10 starts combat with R in 2321. By group 20's
+* At second 4, group 10 loses to R in 2321 and group 11 kills R.
+  Group 20 does not fight. By group 20's
   arrival, record 3 and destination 2321 remain selected, while the
   cached sector holds raw zero `00 00 80 00`. There is no further fight.
 * Below threshold at second 4, group 10 also starts combat. Both cases
