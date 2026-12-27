@@ -74,4 +74,8 @@ class SurvivorCLI(GatewayCLI):
     import export_survivor_cli_recipes as exporter
     count, version = 12, 6
 
+class HiringCLI(GatewayCLI):
+    import export_hiring_cli_recipes as exporter
+    count, version = 6, 7
+
 if __name__=='__main__':unittest.main()

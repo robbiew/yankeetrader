@@ -123,6 +123,9 @@ func replayInitialAux(before map[string][]byte, world []byte, in AuxInputs, even
 // formatAuxReports is shared by the strict bootstrap and bounded evolved
 // admissions. It owns no admission policy, filesystem, clock or oracle reads.
 func formatAuxReports(in AuxInputs, score int, created [3]bool, events []WandererEncounter) ([]byte, []byte, error) {
+	return formatRegenerationReports(in, score, created, events, 0)
+}
+func formatRegenerationReports(in AuxInputs, score int, created [3]bool, events []WandererEncounter, regen int) ([]byte, []byte, error) {
 	date := func(value string) (string, error) {
 		d, e := time.Parse("2006-01-02", value)
 		if e != nil || d.Year() < 2026 || d.Year() > 2028 {
@@ -160,7 +163,7 @@ func formatAuxReports(in AuxInputs, score int, created [3]bool, events []Wandere
 	if created[1] {
 		news = append(news, "  -  The Xannor have made a Planet!", "The Xannor home base now has a planet!")
 	}
-	news = append(news, "  -  Xannor report:", "Calculated Dynamic Xannor Regeneration is 0 fighters.")
+	news = append(news, "  -  Xannor report:", fmt.Sprintf("Calculated Dynamic Xannor Regeneration is %d fighters.", regen))
 	for _, event := range events {
 		news = append(news, fmt.Sprintf(" *** %d Xannor attacked the planet \"The Wanderer\"", event.Inputs.Force), " *** Xannor fighters destroyed!")
 	}

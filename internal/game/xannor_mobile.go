@@ -3,6 +3,8 @@ package game
 import (
 	"sort"
 	"time"
+
+	"github.com/robbiew/yankeetrader/internal/qbplayer"
 )
 
 const xannorMobileGroups = 19
@@ -105,8 +107,8 @@ func (w *World) xannorHuntSector(ids []int, top *Player, rng func() float64) int
 	// The detection draw is eager for a positive-score leader, even below the
 	// hunt threshold. Current locked position replaces the legacy cache/.25 draw.
 	if top != nil {
-		detected := rng() >= top.Cloak-.33
-		if detected && top.StoredScore >= 2500000 && top.Sector > 7 && w.Sectors[top.Sector] != nil {
+		detected := qbplayer.PursuitDetected(top.StoredScore, top.Cloak, rng())
+		if detected && top.Sector > 7 && w.Sectors[top.Sector] != nil {
 			return top.Sector
 		}
 	}

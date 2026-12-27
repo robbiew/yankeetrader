@@ -5,6 +5,8 @@ import (
 	"math/big"
 	"sort"
 	"time"
+
+	"github.com/robbiew/yankeetrader/internal/overcrowding"
 )
 
 // One pass per successful daily transaction, in stable ID order. Economic
@@ -55,24 +57,22 @@ func (w *World) overcrowding(now time.Time, rng func() float64) {
 		p := w.Planets[id]
 		p.update(now, false)
 		// Three eager, independent gates, including quiet/zero-rate planets.
-		r1, r2, r3 := rng(), rng(), rng()
-		kind := NewsKind("")
-		if r1*(p.Production[0]+p.Production[1]+p.Production[2]) > r2*1_000_000+100_000 {
-			kind = NewsPlanetPlague
+		rolls := [3]float64{rng(), rng(), rng()}
+		event := overcrowding.Select(p.Production[0]+p.Production[1]+p.Production[2], float64(p.Ground), rolls)
+		if event == overcrowding.Quiet {
+			continue
 		}
-		if r3*float64(p.Ground) > 1_000_000 {
+		kind := NewsPlanetPlague
+		if event == overcrowding.CivilWar {
 			kind = NewsCivilWar
 		}
 		// Do not silently destroy assets when journal metadata cannot record
 		// their event. Full retained history rolls over normally; exhausted
 		// IDs or a future journal clock defer damage, without additional draws.
-		if kind == "" || w.prepareNews(now) != nil {
+		if w.prepareNews(now) != nil {
 			continue
 		}
-		for i := range p.Production {
-			p.Production[i] *= rng()
-			p.Cargo[i] = math.Min(p.Cargo[i], 10*p.Production[i])
-		}
+		overcrowding.Damage(&p.Production, &p.Cargo, rng)
 		if p.Ground > 0 {
 			a, b := rng(), rng()
 			p.Ground = int64(math.Floor(float64(p.Ground) * (1 - a*b)))

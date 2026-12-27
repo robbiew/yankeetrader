@@ -70,7 +70,7 @@ func Run(c Config) (Receipt, error) {
 	var chain []qbmaint.ConvergenceDayInputs
 	var occupied qbmaint.OccupiedInputs
 	var evolved []qbmaint.EvolvedOccupiedDayInputs
-	if envelope.Format == EvolvedChainFormat || envelope.Format == GatewayFormat || envelope.Format == SurvivorFormat {
+	if envelope.Format == EvolvedChainFormat || envelope.Format == GatewayFormat || envelope.Format == SurvivorFormat || envelope.Format == HiringFormat {
 		var v EvolvedChainDocument
 		v, evolved, e = decodeLongChain(data, envelope.Format)
 		d = Document{Format: v.Format, Profile: v.Profile, Name: v.Name, BeforeSHA256: v.BeforeSHA256, SourceSHA256: v.SourceSHA256}
@@ -168,10 +168,13 @@ func Run(c Config) (Receipt, error) {
 	var stats qbmaint.InitialStats
 	var encounters []qbmaint.WandererEncounter
 	receipt := Receipt{Format: "qbmaint-receipt-v1", Profile: d.Profile, Name: d.Name, RecipeSHA256: digest(data), BeforeSHA256: d.BeforeSHA256, SourceSHA256: d.SourceSHA256, OutputSHA256: map[string]string{}, StateEvidence: "modeled-not-native-endpoint"}
-	if d.Format == GatewayFormat || d.Format == SurvivorFormat {
+	if d.Format == GatewayFormat || d.Format == SurvivorFormat || d.Format == HiringFormat {
 		var rows []qbmaint.GatewayDay
 		var err error
-		if d.Format == SurvivorFormat {
+		if d.Format == HiringFormat {
+			rows, err = qbmaint.ReplayHiringChain(before, evolved, hiringBalance(d.Profile))
+			receipt.Format = "qbmaint-receipt-v7"
+		} else if d.Format == SurvivorFormat {
 			rows, err = qbmaint.ReplaySurvivorChain(before, evolved)
 			receipt.Format = "qbmaint-receipt-v6"
 		} else {

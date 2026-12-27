@@ -1,0 +1,57 @@
+//go:build !windows
+
+package menu
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/ViSiON-3/vision-3-bbs/internal/config"
+)
+
+func TestYankeeTraderLocal(t *testing.T) {
+	env := newMenuEnv(t)
+	wd := t.TempDir()
+	data := filepath.Join(wd, "data")
+	bin := os.Getenv("YT_TEST_BINARY")
+	if out, e := exec.Command(bin, "-data", data, "-init", "-daily-cloak-decay", "-generation-profile", "qb36-v1", "-qb-state", "0xc805", "-qb-date", "2027-01-01").CombinedOutput(); e != nil {
+		t.Fatal(e, string(out))
+	}
+	for _, mode := range []string{"stdio", "reconnect", "pty", "socket"} {
+		t.Run(mode, func(t *testing.T) {
+			s := newDoorcovSession()
+			s.isPty = mode == "pty"
+			defer s.eof()
+			s.whenOutput(" turns > ", func() { s.send("q\r") })
+			ioMode := ""
+			if mode == "socket" {
+				ioMode = "socket"
+			}
+			ctx := doorcovCtx(env, s, config.DoorConfig{
+				Commands: []string{bin, "-data", data, "-ascii", "-compact", "-system", "yt-test", "-drop", "{NODEDIR}"},
+				IOMode:   ioMode, WorkingDirectory: wd, DropfileType: "DOOR32.SYS", RequiresRawTerminal: mode == "pty",
+			})
+			if err := doorcovExec(t, s, executeNativeDoor, ctx); err != nil {
+				t.Fatal(err, s.output())
+			}
+			if !strings.Contains(s.output(), "Saved. Safe travels, Neo.") {
+				t.Fatal(s.output())
+			}
+			if _, e := os.Stat(filepath.Join(wd, "DOOR32.SYS")); !os.IsNotExist(e) {
+				t.Fatal("dropfile remains")
+			}
+			raw, err := os.ReadFile(filepath.Join(data, "world.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var saved struct{ Players map[string]json.RawMessage }
+			if err := json.Unmarshal(raw, &saved); err != nil || len(saved.Players) != 1 || saved.Players["1"] == nil {
+				t.Fatal("expected a single persistent ship", err)
+			}
+		})
+	}
+}

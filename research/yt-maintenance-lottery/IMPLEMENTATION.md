@@ -134,3 +134,83 @@ Daily wear runs before NPC actions. The game keeps the existing identity,
 retirement and award safeguards. A dead playable ship already has zero
 energy. Private notices use the modern radio archive and stable player IDs.
 See [host checks](../../docs/MAINTENANCE_ACCEPTANCE.md).
+
+## Conditional active-world composition in Go
+
+The earlier cleanup and rank APIs remain available. Two additional research
+APIs return selected fields and reports for pinned before worlds. Neither
+returns a complete save. Their tests reuse the original compressed DOS files
+and side-file bytes. The [independent DOS checks](../yt-maint/ACTIVE_CHAIN.md) retain new observations separately.
+
+### Ship arrival
+
+`ReplayShipRoute` applies player cleanup, intercepts in ascending record order
+along group 2's route from 100 through 101 to HQ 1114, then calculates scores.
+The ordinary arrival test admits equality per the later
+[BRUN flags analysis](../yt-xannor-revenge/RECOVERY.md). Combat preserves the
+fighter/shield tie distinction, the 500/5000 thresholds, exponent-zero
+residues and the stale saved shield field on death. The diagnostic negative
+killer marker can cause death mail even on a surviving record.
+
+The two estate examples exercise clearing a port's title and treasury,
+removing a team member while retaining the captain, and transferring 37
+deployed fighters to the Mercenaries. A failed path from 300 to 103 logs an
+error and still permits a second activation. The next path crosses HQ and
+leaves 68 defenders. The replay rejects other estate continuations.
+The isolated captain control has a blank team name. The separate active chain includes two named teams. The score pass rounds SINGLE
+components with credits last, consistent with the large-inventory example.
+The evidence does not uniquely determine a general evaluation order.
+
+The 32 [ship controls](../yt-xannor-ships/RECOVERY.md) compare all 50 player
+records per run, the modeled sector, roster and port fields, the scoreboard,
+news and radio bytes. The original inputs were inferred. A separate strong-ship probe now confirms the arrival state. Filtering
+24-bit pre-scan states by cloak visibility, the weak ship's three rounds,
+the strong and shield-only losses, and the boundary cases left candidates
+`460899` and `82e8f6` in the tested search. The HQ control distinguishes
+90 versus 95 human fighter losses after the intervening scan. The former
+state is also consistent with low byte 68, RANDOMIZE at 0.05 seconds and
+51 advances. The estate test uses 0.21 seconds for movement. These are
+conditional reproductions using outcomes to constrain timing.
+
+### Lottery and reports
+
+`ReplayPlayerLottery` uses the isolated no-exit HQ profile. The 19 attempted
+routes consume allocation, fallback, candidate and player-scan draws.
+The final target uses the earlier group-20 fallback. Physical desertion
+precedes the gate. Each eligibility failure terminates selection immediately.
+Recent dead names can win. Awards leave mines in place, preserve the old
+planet date, time, fighters and plasma, and replace the link, production,
+bank and ground fields. The test compares complete 137-byte awarded records,
+their links, the player block, 19 route diagnostics, deletion and award news,
+radio bytes and final scoreboard in 12 controls including six wins.
+
+The low byte and centisecond schedules in `TestPlayerLottery` are hypotheses.
+The top target uses a bound of 2,993 plus seven. Fallback targets use 3,000.
+The repeated no-exit targets constrain a 56-draw spacing between groups.
+The usual low byte 67 and first two midnight TIMER values of 0.05 and 0.10
+seconds reproduce the route list. The full-planet case starts at 227.
+The bank and rate bytes constrain the selection reseed. The tested midnight
+and 08:00 mixes are 0xa929 and 0x8f45. Failed choices cannot establish
+an unobserved random draw. No native start-to-finish state trace is claimed.
+
+```sh
+python3 scripts/verify_xannor_ships.py
+python3 scripts/verify_maintenance_lottery.py
+go test ./internal/qbmaint -run 'ShipRoute|PlayerLottery|ActiveAdmission|LotteryRejection|HiringChains'
+```
+
+### Whole-world qualification
+
+The initial [active chain](../yt-maint/ACTIVE_CHAIN.md) qualifies five funded
+worlds over two days, including captain death, transfer of a personal
+deployment and rankings for two named teams. `ReplayLotteryGrowth`
+replays the winning record into the next day. The new controls independently
+measure the RNG around that economic update and the first helper clocks
+at two cycle settings. The [lifecycle controls](../yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
+now check the October award and following day across all six files. A
+separate November award follows 18 surviving ship encounters. Its following
+day grows the award and replenishes 18 mobile groups. Multiple
+deployments and victims, revenge and deletion are covered under the documented clocks.
+The separate [v7 hiring chain](../yt-maint/REPLAY_CLI.md#five-day-tax-and-hiring-replay-v7)
+already has whole-file qualification for its inactive-human profiles.
+Playable maintenance retains its current death, privacy and award policies.

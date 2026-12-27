@@ -10,7 +10,7 @@ import (
 // ReplayEvolvedPorts. No RNG, native target or phase correction is accepted.
 // The returned block is independently owned; errors return no partial block.
 func ReplaySurvivorPorts(before []byte, s EvolvedPortSchedule) ([]byte, EvolvedPortStats, error) {
-	return replayEvolvedPorts(before, s, true)
+	return replayEvolvedPorts(before, s, true, false)
 }
 
 // ReplayGatewayPorts adds the retained neutral Gateway Cache and unique physical

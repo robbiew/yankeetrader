@@ -17,6 +17,9 @@ type NeutralGroundInputs struct {
 // capped group death. Routing, pointer clearing, pursuit and news are caller work.
 type NeutralGroundStats struct {
 	InitialForce, RawForce, Force, InitialGround, Ground, Draws int
+	firstGate, firstDamage                                      uint32
+	rounds, damageRounds                                        int
+	destroyed                                                   bool
 	InitialState, FinalState                                    uint32
 }
 

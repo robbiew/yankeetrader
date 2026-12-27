@@ -11,6 +11,18 @@ import (
 	"time"
 )
 
+const HiringFormat = "qbmaint-replay-v7"
+
+func hiringBalance(profile string) int {
+	switch profile {
+	case "hiring-one-group":
+		return 100
+	case "hiring-ten-groups":
+		return 1000
+	}
+	return 0
+}
+
 const SurvivorFormat = "qbmaint-replay-v6"
 const SurvivorProfile = "survivor-five-day"
 const GatewayFormat = "qbmaint-replay-v5"
@@ -50,7 +62,11 @@ func decodeLongChain(data []byte, format string) (EvolvedChainDocument, []qbmain
 		return fail(e)
 	}
 	gateway, survivor := format == GatewayFormat, format == SurvivorFormat
-	if survivor {
+	if format == HiringFormat {
+		if d.Format != HiringFormat || hiringBalance(d.Profile) == 0 || len(d.Days) != 5 || !validName(d.Name) || d.BeforeSHA256["YTDATA.DAT"] != "0e5d8934af1be3debc72708ecdd3e2825a2c4000398253fc8b793340907669a6" || !validHash(d.SourceSHA256["research/yt-maint/tax-hiring-controls/pins.json"]) {
+			return fail(fmt.Errorf("qualified five-day hiring profile, evidence and original required"))
+		}
+	} else if survivor {
 		if d.Format != SurvivorFormat || d.Profile != SurvivorProfile || len(d.Days) != 5 || !validName(d.Name) {
 			return fail(fmt.Errorf("five-day survivor recipe required"))
 		}
@@ -75,6 +91,9 @@ func decodeLongChain(data []byte, format string) (EvolvedChainDocument, []qbmain
 	}
 	for n, h := range d.SourceSHA256 {
 		additionalSource := survivor && (chainSourceReference(n) || n == "research/yt-maint/survivor-chain-controls/pins.json" || n == "research/yt-maint/evolved-clock-controls/pins.json")
+		if format == HiringFormat && n == "research/yt-maint/tax-hiring-controls/pins.json" {
+			additionalSource = true
+		}
 		if gateway {
 			switch n {
 			case "research/yt-maint/collision-replay-native/rea.json", "research/yt-maint/gateway-hazard-controls/pins.json",

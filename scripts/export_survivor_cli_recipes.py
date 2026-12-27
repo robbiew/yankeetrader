@@ -15,12 +15,18 @@ def build():
     paths.extend(['scripts/export_survivor_chains.py', 'scripts/export_survivor_cli_recipes.py',
                   'scripts/replay_maintenance_survivor_records.py'])
     sources = {n:SHA((ROOT/n).read_bytes()) for n in paths}
+    return child_recipes(parents, sources, 'survivor_chains', 12)
+
+
+def child_recipes(parents, sources, fixture, expected):
     rows = []
-    for case in occupied.load('survivor_chains'):
+    for case in occupied.load(fixture):
         obs = case['observation']
         parent = parents[case['prefix']+'-'+obs if case['prefix'] else obs]
         name = case['profile']+'-'+obs
         recipe = dict(parent['recipe'], format='qbmaint-replay-v6', profile='survivor-five-day', name=name)
+        if fixture == 'hiring_chains':
+            recipe.update(format='qbmaint-replay-v7', profile='hiring-'+case['profile'])
         recipe['source_sha256'] = {**recipe['source_sha256'], **sources}
         days = recipe['days'][:5-len(case['days'])]
         for d in case['days']:
@@ -32,7 +38,7 @@ def build():
         oracles = [dict(files=h, final_state=s, draws=n)
                    for h,s,n in zip(case['hashes'],case['states'],case['draws'],strict=True)]
         rows.append(dict(name=name, recipe=recipe, before=parent['before'], oracles=oracles))
-    assert len(rows)==12
+    assert len(rows)==expected
     return rows
 
 

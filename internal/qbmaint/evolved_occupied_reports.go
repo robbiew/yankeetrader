@@ -213,10 +213,10 @@ func ReplayEvolvedOccupiedAux(before map[string][]byte, world []byte, in AuxInpu
 	for _, b := range tail.Battles {
 		merc = append(merc, fmt.Sprintf(" *** %d Mercenaries attacking %d fighters beloning to The Xannor!", b.InitialForce, b.InitialDefenders), " *** The Mercenaries Won!")
 	}
-	return formatChildReports(before, in, stats, extra, merc)
+	return formatChildReports(before, in, stats, extra, merc, nil, 0)
 }
 
-func formatChildReports(before map[string][]byte, in AuxInputs, stats OccupiedReportStats, extra, merc []string) (map[string][]byte, OccupiedReportStats, error) {
+func formatChildReports(before map[string][]byte, in AuxInputs, stats OccupiedReportStats, extra, merc []string, roster []byte, regen int) (map[string][]byte, OccupiedReportStats, error) {
 	fail := func(s string) (map[string][]byte, OccupiedReportStats, error) {
 		return nil, OccupiedReportStats{}, fmt.Errorf("child reports: %s", s)
 	}
@@ -238,7 +238,7 @@ func formatChildReports(before map[string][]byte, in AuxInputs, stats OccupiedRe
 		}
 		stats.PercentHundredths[i] = int(q)
 	}
-	news, board, e := formatAuxReports(in, stats.Scores[0], [3]bool{}, nil)
+	news, board, e := formatRegenerationReports(in, stats.Scores[0], [3]bool{}, nil, regen)
 	if e != nil {
 		return fail(e.Error())
 	}
@@ -268,5 +268,8 @@ func formatChildReports(before map[string][]byte, in AuxInputs, stats OccupiedRe
 	lines := strings.Split(string(board), "\r\n")
 	lines[len(lines)-3] = fmt.Sprintf("  %15s  %7s%%    %15s  %6s%%", comma(stats.Scores[0]), percent(stats.PercentHundredths[0]), comma(stats.Scores[1]), percent(stats.PercentHundredths[1]))
 	board = []byte(strings.Join(lines, "\r\n"))
+	if roster != nil {
+		board = rankBoard(board, roster[:50*RecordSize], stats.Scores[0], stats.Scores[1], roster[50*RecordSize:])
+	}
 	return map[string][]byte{"YTNAME.DAT": bytes.Clone(before["YTNAME.DAT"]), "YTYNEWS.DAT": bytes.Clone(before["YTNEWS.DAT"]), "YTRMSG.DAT": {}, "YTNEWS.DAT": news, "YTSCORE.ASC": board}, stats, nil
 }

@@ -20,6 +20,8 @@ type OccupiedCombatEvent struct {
 	Group, Sector int
 	Defense       *ForeignDefenseStats
 	Ground        *NeutralGroundStats
+	defender      int
+	news          string
 }
 
 // OccupiedRoutingStats contains calculated traversal, combat and home receipts.

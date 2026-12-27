@@ -15,6 +15,8 @@ const (
 	planetChild
 	neutralChild
 	mineChild
+	hiringChild
+	activeChild
 )
 
 // ReplaySurvivorChain derives five six-file worlds from three measured original
@@ -73,13 +75,25 @@ func survivorDay(before map[string][]byte, d EvolvedOccupiedDayInputs, day int, 
 	if mode == neutralChild && day == 309 {
 		score = "00:00:01"
 	}
-	if d.Day != day || d.Creation != nil || d.Reports.NewsDate != date || d.Reports.ScoreDate != date || d.Reports.NewsClock != "00:00:00" || d.Reports.ScoreClock != score {
+	news := "00:00:00"
+	if mode == hiringChild {
+		news, score = "00:00:02", "00:00:03"
+		if day == 309 && portSingleValue([4]byte(before["YTDATA.DAT"][treasuryOffset:treasuryOffset+4])) == 100 {
+			score = news
+		}
+	}
+	if d.Day != day || d.Creation != nil || d.Reports.NewsDate != date || d.Reports.ScoreDate != date || d.Reports.NewsClock != news || d.Reports.ScoreClock != score {
 		return zero, fmt.Errorf("calendar or publication clock")
 	}
 	world := bytes.Clone(before["YTDATA.DAT"])
 	ports := ReplaySurvivorPorts
 	if day == 308 {
 		ports = ReplayEvolvedPorts
+	}
+	if mode == hiringChild {
+		ports = func(w []byte, s EvolvedPortSchedule) ([]byte, EvolvedPortStats, error) {
+			return replayEvolvedPorts(w, s, true, true)
+		}
 	}
 	block, port, err := ports(world, d.Ports)
 	if err != nil || port.Day != day {
@@ -100,23 +114,34 @@ func survivorDay(before map[string][]byte, d EvolvedOccupiedDayInputs, day int, 
 	if err != nil {
 		return zero, err
 	}
-	world, t, err := replayOccupiedTail(world, EvolvedTailInputs{State: m.FinalState, Helpers: d.TailHelpers}, day > 308)
-	if err != nil {
-		return zero, err
-	}
-	if len(t.Battles) != 0 {
-		return zero, fmt.Errorf("unexpected survivor offensive battle")
+	var ledger gatewayLedger
+	var candidate int
+	tail := EvolvedTailInputs{State: m.FinalState, Helpers: d.TailHelpers}
+	if mode == hiringChild {
+		ledger, candidate, err = hiringTail(world, tail, nil)
+		if err != nil {
+			return zero, err
+		}
+	} else {
+		var t EvolvedOccupiedTailStats
+		world, t, err = replayOccupiedTail(world, tail, day > 308)
+		if err != nil {
+			return zero, err
+		}
+		if len(t.Battles) != 0 {
+			return zero, fmt.Errorf("unexpected survivor offensive battle")
+		}
+		ledger.FinalForce, ledger.FinalState, ledger.Draws, candidate = t.FinalForce, t.FinalState, t.Draws, t.Candidate
 	}
 	world, err = ReplayInactiveRanks(world, day)
 	if err != nil {
 		return zero, err
 	}
-	var ledger gatewayLedger
-	ledger.FinalForce = t.FinalForce
+
 	files, err := gatewayReports(before, world, d.Reports, m, ledger)
 	if err != nil {
 		return zero, err
 	}
 	files["YTDATA.DAT"] = world
-	return GatewayDay{Day: day, Draws: p.Draws + m.Draws + t.Draws, FinalState: t.FinalState, LotteryCandidate: t.Candidate, Files: files}, nil
+	return GatewayDay{Day: day, Draws: p.Draws + m.Draws + ledger.Draws, FinalState: ledger.FinalState, LotteryCandidate: candidate, Files: files}, nil
 }

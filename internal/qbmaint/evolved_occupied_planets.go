@@ -16,7 +16,7 @@ func ReplayEvolvedOccupiedPlanets(before []byte, in EvolvedPlanetInputs) ([]byte
 }
 
 // ReplayGatewayPlanets applies the four-planet economy after gateway ports
-// and before mobile routing. It accepts only the retained day 309/310 layouts.
+// and before mobile routing. It accepts only the retained layouts through day 312.
 func ReplayGatewayPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, EvolvedPlanetStats, error) {
 	return replayOccupiedChildPlanets(before, in, gatewayChild, nil)
 }
@@ -41,21 +41,34 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode chil
 		}
 	}
 	for r := 2; r <= 51; r++ {
-		if get(r, 85) != 0 {
+		if get(r, 85) != 0 && !(mode == activeChild && r <= 4) {
 			return fail("active human player")
 		}
 	}
 	prior := get(1, 81)
 	if mode != occupiedChild {
-		if prior != 308 && prior != 309 {
-			return fail("only gateway days 309/310")
+		if prior != 308 && prior != 309 && !(mode == activeChild && (prior == 310 || prior == 311)) {
+			return fail("unqualified gateway day")
 		}
 	} else if prior != 306 && prior != 307 {
 		return fail("only occupied child days 307/308")
 	}
 	day := int(prior) + 1
 	active := []int{4052, 4150, 4151}
-	if gateway {
+	award := mode == activeChild && get(4115, 85) != 0
+	prize := 0
+	if award {
+		active = []int{4052}
+		if day >= 311 {
+			for _, r := range []int{4087, 4095, 4098} {
+				if get(r, 85) != 0 {
+					prize = r
+					active = append(active, r)
+				}
+			}
+		}
+		active = append(active, 4115, 4150, 4151)
+	} else if gateway {
 		active = []int{4052, 4054, 4150, 4151}
 	} else if get(4053, 85) != 0 {
 		active = []int{4052, 4053, 4150, 4151}
@@ -71,6 +84,23 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode chil
 	}
 	names := map[int]string{4052: "The Wanderer", 4053: "Route Haven", 4054: "Gateway Cache", 4150: "Mercenary Base", 4151: "Xannoron"}
 	owners := map[int]int{4052: 0, 4053: 0, 4054: 0, 4150: -2, 4151: -1}
+	if award {
+		names[4115], owners[4115] = "R 's Planet", 3
+		if day == 312 {
+			names[4087], owners[4087] = "R 's Planet", 3
+		}
+		if day == 311 {
+			if get(4095, 85) != 0 {
+				names[4095], owners[4095] = "Q 's Planet", 2
+			}
+			if get(4098, 85) != 0 {
+				names[4098], owners[4098] = "R 's Planet", 3
+			}
+		}
+		if day >= 310 && get(2610, 93) == 64 {
+			owners[4115] = 0
+		}
+	}
 	if mode == mineChild {
 		names[4053] = "Convergence Haven"
 		owners[4053] = -1
@@ -90,6 +120,13 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode chil
 			return fail("named planet and owner context")
 		}
 		last := prior
+		if r == 4115 && day == 309 && get(r, 41) == 309 && get(r, 89) == minute {
+			last = 309
+		}
+		if r == prize || r == 4115 && day == 310 && owners[r] == 3 {
+			// Only the prior lottery profile inherits the configuration day.
+			last = 11
+		}
 		if prior == 306 && (r == 4052 || r == 4150) {
 			last = 296
 		}
@@ -102,7 +139,10 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode chil
 				return fail("positive assets below bounded numeric scale")
 			}
 		}
-		if get(r, 77) < 0 || get(r, 77) > 600000 || get(r, 117) < 0 || get(r, 117) > 30000000 {
+		crowded := mode == activeChild && r == 4150 && (prior == 309 && (get(r, 77) == 5000000 || get(r, 77) == 5100000) || (prior == 310 || prior == 311) && get(r, 77) <= 4300000)
+		paired := mode == activeChild && prior == 309 && (r == 4052 || r == 4115 || r == 4151) && get(r, 77) == 5000000
+		continuing := mode == activeChild && (prior == 310 || prior == 311) && (r == 4052 || r == 4151) && get(r, 77) <= 5000000
+		if get(r, 77) < 0 || get(r, 77) > 600000 && !crowded && !paired && !continuing || get(r, 117) < 0 || get(r, 117) > 30000000 {
 			return fail("bounded ground/bank")
 		}
 		for _, o := range []int{45, 49, 53} {
@@ -110,7 +150,7 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode chil
 				if get(r, o) != prior-308 {
 					return fail("gateway starting rates")
 				}
-			} else if get(r, o) < 1 || get(r, o) > 200000 {
+			} else if get(r, o) < 1 || get(r, o) > 200000 && !(mode == activeChild && r == 4151 && get(r, o) <= 340000) {
 				return fail("bounded cargo rates")
 			}
 		}
@@ -157,5 +197,5 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode chil
 			return fail("unique physical planet link")
 		}
 	}
-	return replayQualifiedPlanetEconomy(before, in, context)
+	return runPlanetEconomy(before, in, context, mode == activeChild)
 }

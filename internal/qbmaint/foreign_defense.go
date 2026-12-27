@@ -36,6 +36,12 @@ func ReplayForeignDefense(before []byte, in ForeignDefenseInputs) ([]byte, Forei
 
 // The survivor chain derives the encounter sector from the actual route.
 func replayForeignDefenseAt(before []byte, in ForeignDefenseInputs) ([]byte, ForeignDefenseStats, error) {
+	return replaySectorDefense(before, in, -2)
+}
+
+// Public foreign-defense callers still require Mercenary ownership. Only
+// fingerprinted active worlds admit a named player's physical deployment.
+func replaySectorDefense(before []byte, in ForeignDefenseInputs, defender int) ([]byte, ForeignDefenseStats, error) {
 	fail := func(s string) ([]byte, ForeignDefenseStats, error) {
 		return nil, ForeignDefenseStats{}, fmt.Errorf("foreign defense: %s", s)
 	}
@@ -52,10 +58,13 @@ func replayForeignDefenseAt(before []byte, in ForeignDefenseInputs) ([]byte, For
 	r := 51 + in.Sector
 	defenders, ok := integer(raw(r, 81))
 	owner, owned := integer(raw(r, 85))
-	if !ok || defenders < 1 || defenders > 100000 || !owned || owner != -2 {
-		return fail("bounded whole Mercenary defense")
+	if !ok || defenders < 1 || defenders > 100000 || !owned || owner != defender || defender != -2 && (defender < 2 || defender > 51 || raw(defender, 85)[3] == 0) {
+		return fail("bounded whole defense and owner")
 	}
-	if raw(r, 129)[3] != 0 || raw(r, 93)[3] != 0 {
+	// The screened Base controls continue into planetary combat only
+	// after the human deployment has been completely removed.
+	screen := owner == 3 && in.Sector == 1434 && raw(r, 93) == encode(99)
+	if raw(r, 129)[3] != 0 || raw(r, 93)[3] != 0 && !screen {
 		return fail("mine or planet hazard")
 	}
 	rng := qbrng.New(in.State)

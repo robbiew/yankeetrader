@@ -526,6 +526,7 @@ jobs:
       - name: Verify stock, gateway and survivor chains with the compiled v5 and v6 CLI
         run: |
           python3 scripts/export_survivor_chains.py --check
+          python3 scripts/export_hiring_chains.py --check
           python3 scripts/export_gateway_chains.py --check
           python3 scripts/test_gateway_cli_recipes.py
 

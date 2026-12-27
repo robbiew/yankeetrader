@@ -586,7 +586,7 @@ The door also reads [DOORDROP.INI 1.0](https://github.com/SynchronetBBS/sbbs/blo
 - **Sound:** `PREF_SOUND=0` turns off the exit music.
 - **Transport:** configure the door for CP437 text (not "Support UTF-8") and `COMM_TYPE=stdio` on Linux/macOS, or `stdio` or `socket` on Windows. GoDoors rejects other connection types and character sets with an error instead of garbling the session. New players' default in-game alias is `USER_REALNAME` when the BBS sends it, otherwise `USER_ALIAS`.
 
-GoDoors handles standard I/O on macOS/Linux and inherited Door32 sockets on supported Windows hosts. Linux/macOS sessions accept unused Door32 communication handles such as `-1`, using the BBS-provided standard I/O streams. Rebuild older binaries with the GoDoors revision below to pick up this startup fix. The door honors the drop file's remaining session time (1–1,440 minutes). The DOS-style interface supports ANSI/CP437 and plain text; `-compact` retains the original printable-ASCII command interface. Neither requires terminal probing.
+GoDoors handles standard I/O on macOS/Linux and inherited Door32 sockets on supported Windows hosts. On Linux and macOS the game also accepts ViSiON/3 socket launches with `DOOR_SOCKET_FD=3` and a connected Unix stream endpoint. Leave this variable unset for stdio or PTY launches. Linux/macOS sessions accept unused Door32 communication handles such as `-1`, using the BBS-provided standard I/O streams. Rebuild older binaries with the GoDoors revision below to pick up this startup fix. The door honors the drop file's remaining session time (1–1,440 minutes). The DOS-style interface supports ANSI/CP437 and plain text; `-compact` retains the original printable-ASCII command interface. Neither requires terminal probing.
 
 Door sessions never depend on cursor save/restore (neither `ESC 7`/`ESC 8` nor `CSI s`/`CSI u`). Some terminals and BBS stdio bridges drop restore, which used to scramble the opening art and leave typing stranded after the prompt's live clock (reported from SyncTERM through a stdio-mode door). The opening art no longer contains save/restore. Remote callers' prompt clock is redrawn using only carriage return and relative cursor-forward moves, and it pauses once a typed command reaches the right margin. The local console also keeps its status-row clock. `scripts/smoke_prompt_clock.py` drives a Door32 stdio session against a terminal model that honors no save/restore at all.
 
@@ -1356,6 +1356,9 @@ A near-cutoff rate can increase and an outbreak can remain above the threshold.
 Planetary plague uses production-based random gates; ground-based civil war takes
 priority, reduces production/ground and additionally spends a random whole-credit
 amount from the post-interest bank. Plague never debits its bank.
+Playable maintenance and DOS replay share the event thresholds, priority,
+rate reductions and warehouse caps. Playable maintenance keeps its own
+random source, whole-unit ground and exact whole-credit debits.
 
 Events preserve titles, names, links and weapon stocks. Ground results are floored
 to whole units; zero production remains valid. Same-day/rollback safeguards and
@@ -1363,7 +1366,7 @@ atomic saves prevent repeated damage. Existing daily docking/landing sessions
 expire. Newspaper entries report the port count or planet name without exposing
 private forces, balances or expenditure. No legacy stale expense text is copied.
 
-Plague/civil-war news was introduced in version 19 and is retained in version 27
+Plague/civil-war news was introduced in version 19 and is retained in version 35
 with existing assets and history.
 Read-only migration does not rewrite old saves. If news IDs are exhausted or its
 clock is ahead, unreportable damage is deferred. See the
@@ -3157,7 +3160,83 @@ The [player replay](research/yt-maintenance-lottery/IMPLEMENTATION.md) matches
 2,050 player records and the name and radio files for 24 cleanup runs.
 Both engines use the same inventory and deployed-fighter score weights.
 Live scores still use actual port titles and the modern balance limit.
-The player controls are separate from the inactive-human six-file chains.
+The [v7 hiring replay](research/yt-maint/REPLAY_CLI.md#five-day-tax-and-hiring-replay-v7)
+adds six five-day schedules with port tax, hiring, movement, combat and reports.
+All 180 file hashes and 30 daily RNG receipts match the reference replay.
+
+The [active-world Go controls](research/yt-maintenance-lottery/IMPLEMENTATION.md#conditional-active-world-composition-in-go)
+cover 32 ship encounters and 12 lottery scenarios, including team and port
+cleanup, transferred defenses, six awards, private mail, news and rankings.
+The partial controls use inferred clocks. Separate DOS runs now confirm
+the RNG states at strong-ship arrival and the midnight lottery gate.
+The [active replay](research/yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
+now covers 93 starting worlds and 185 maintenance runs across the measured days and schedules.
+Complete archives cover 120 runs and 7,311 helper calls. The other 65 runs
+match DOS SHA-256 digests for all six files. The October award to player 12
+feeds the next day's production, score and newspaper. November controls
+cover surviving attacks, two deaths in one sector, simultaneous title and
+deployment transfers, revenge with and without combat, a second lottery
+award and its next-day growth after combat, and a dead player's deletion at 14 days of inactivity.
+The [mixed encounter controls](research/yt-maint/ACTIVE_CHAIN.md#mixed-encounters-and-pursuit)
+cover player defenses screening the Mercenary Base, renewed searches
+after the victim dies, ordered news and two desertion outcomes. In two
+controls the search finds a second player who either survives 13 attacks
+or dies before nine attacks on the Base. Four
+cases continue into the next day, including mine losses after planet combat.
+
+The [human planet and reinforcement controls](research/yt-maint/ACTIVE_CHAIN.md#human-planets-and-reinforcement)
+cover ground depletion, loss of title, damage to all three production rates,
+warehouse limits and destruction. DOS leaves a surviving planet neutral.
+The two-day reinforcement case carries combat and Mercenary mail through
+the following lottery award. Paired production runs cover one elapsed day
+and an update at the same recorded time, including the raw DOS zeros.
+Run `go test ./internal/qbmaint -run 'Active|CombatChain|Lottery|ShipRoute'`.
+The [aftermath controls](research/yt-maint/ACTIVE_CHAIN.md#mercenary-attacks-and-planet-aftermath)
+add Mercenary attacks against human defenses, next-day production on neutral
+planets and checks that destroyed planets stay inactive. A one-second delay
+on day 310 triggers a verified Mercenary Base plague in one control.
+The replay admits 27 measured combinations of warehouse stocks on one
+starting world. The [civil-war controls](research/yt-maint/ACTIVE_CHAIN.md#civil-war-and-variable-clocks)
+add two starting populations and six schedules each. They cover civil war
+overriding plague, fractional survivors under repeated assault, and clock
+changes during port production, routing and scoreboard publication.
+[Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
+extend all 12 civil-war runs through the next day using Go-generated files.
+Nine additional controls vary a second crowded planet. Eight produce two
+civil wars in one scan. The playable regression checks that an empty bank
+still consumes its draw and news remains ordered without revealing balances.
+Run `go test ./internal/overcrowding ./internal/game ./internal/qbmaint -run 'Civil|PairedOutbreaks|Thresholds|DamageOrder'`.
+
+[Mixed outbreaks, pursuit and occupation](research/yt-maint/ACTIVE_CHAIN.md#mixed-outbreaks-pursuit-and-occupation)
+cover both orders of plague and civil war, three paired outbreaks through
+day 311 and five high-score pursuit controls. Mercenaries can take stock
+and occupy a sector while the planet stays neutral. DOS can print the
+same expense twice after a civil war and plague while charging it once.
+These observations apply to the research replay only.
+
+[Day 312 and pursuit limits](research/yt-maint/ACTIVE_CHAIN.md#day-312-and-pursuit-limits)
+continue all five outbreak chains from the generated files. Both occupied
+planets remain neutral. The Wanderer moves and its former garrison leaves
+sector 554. The other garrison stays in 2559. Twelve leader controls cover
+the 2,500,000 score boundary, adjacent cloak values, partial mine losses
+and fleets starting with 18, 19 or 20 occupied slots. These are measured
+research cases with fixed clocks and inputs.
+Run `go test -count=1 ./internal/qbmaint -run 'ActiveFollow|ActivePursuitLimits'`.
+
+[Leader selection and launch clocks](research/yt-maint/ACTIVE_CHAIN.md#leader-selection-and-launch-clocks)
+cover ties, alternate player records, a shared sector and three detection
+draws. DOS selects the first tied record before checking its cloak. A hidden
+leader sends group 20 to fallback even when the other tied ship is visible.
+Playable maintenance already selected the lowest player ID on ties. It now
+shares the score and cloak check with the replay while keeping its own
+precision, movement and random stream. Run
+`go test -count=1 ./internal/qbmaint ./internal/game -run 'ActiveLeaders|XannorLeaderControls'`.
+
+The 103-byte port difference is reproducible by shifting the first timer
+tick. Matching the historical world at 195,700 cycles changes one route
+in the news. DOS timing, raw file replay and detailed financial reports
+remain research-only. Save
+format 35, existing saves and the `yt -maint` interface are unchanged.
 
 For a new playable world, add `-daily-cloak-decay` to `-init` for five
 extra points of daily cloak wear. Existing worlds retain turn-only wear.
@@ -3167,5 +3246,7 @@ both forms of season reset. This optional version-35 field is absent by
 default. Older strict readers reject saves that enable it.
 
 [Host verification](docs/MAINTENANCE_ACCEPTANCE.md) covers loopback Door32,
-concurrent maintenance, process exit and Windows checks. Full arbitrary
+concurrent maintenance, process exit and the ViSiON/3 launcher with a
+scripted caller. The macOS launcher passed stdio, reconnect, PTY and
+Unix socket mode. Windows x64 cross-builds passed. Full arbitrary
 DOS maintenance, native Windows runtime and live BBS sign-off remain open.

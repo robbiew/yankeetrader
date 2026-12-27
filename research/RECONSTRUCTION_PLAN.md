@@ -7,7 +7,7 @@ Build a modern Go BBS door using godoors, grounded in the supplied original 3.6 
 ## Current implementation and next work — checked 2026-12-16
 
 This section is the current planning baseline, checked against merged `main`
-through `64a45e8d` after #195, plus local v5 and v6 chain work, including the later composition/stock phases audited below
+through `64a45e8d` after #195, plus local v5 through v7 chain work, including the later composition/stock phases audited below
 (earlier recovery includes bounded maintenance replay PRs #151–155 and #158–163 and merged numeric PRs #117–138 and #140–150 and merged maintenance PRs #88, #90–94 and #97–116, cursor fix #95 and smoke evidence #96), including PRs [#73](https://github.com/robbiew/yankeetrader/pull/73)
 (port rules/pricing), [#74](https://github.com/robbiew/yankeetrader/pull/74)
 (warp rules), [#75](https://github.com/robbiew/yankeetrader/pull/75)
@@ -462,9 +462,93 @@ The playable engine shares the optional cloak rule and preserves the setting
 through both season transitions. [Host acceptance](../docs/MAINTENANCE_ACCEPTANCE.md)
 includes a local loopback check, restart tests and a Windows workflow for review.
 
-**Remaining gates.** Reconstruct complete active-world side effects across
-ownership, hiring, interceptions, lottery and reporting from original inputs.
-Verify full file and RNG agreement before considering wider production use.
+**Local composition.** [Hiring v7](yt-maint/REPLAY_CLI.md#five-day-tax-and-hiring-replay-v7)
+covers the two funded profiles on all six five-day schedules. Reuse the
+[active-world controls](yt-maintenance-lottery/IMPLEMENTATION.md#conditional-active-world-composition-in-go)
+for 32 ship routes and 12 lottery scenarios. These compare player blocks,
+selected ownership and award writes, mail, news and rankings using inferred
+timing. The original [two-day qualification](yt-maint/ACTIVE_CHAIN.md)
+covers five funded profiles, 60 file comparisons and 477 helper calls.
+Captain death, port release, personal deployment transfer, two-team ranking
+and next-day movement are covered. A separate control matches awarded
+planet growth. Moving the port timer boundary explains all 103 changed
+bytes, with different news at the setting that restores the old world.
+ViSiON/3 stdio, reconnect, PTY and Unix socket runs passed with a scripted
+caller on macOS.
+
+**Completed local qualification.** The [lifecycle matrix](yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
+adds eight inputs, 13 days, 78 full-file comparisons and 678 helper calls.
+It includes the October award and growth chain, surviving combat and
+regeneration, multiple assets and victims, revenge, an award in a funded
+combat world, and death followed by retirement. The funded post-award day
+covers growth and 18 new allocations. Reuse these controls.
+
+**Mixed encounters qualified locally.** The [mixed controls](yt-maint/ACTIVE_CHAIN.md#mixed-encounters-and-pursuit)
+add 12 initial worlds, 16 days and 1,284 helper comparisons. The replay
+follows the victim's death into repeated searches, resolves human defenses
+before the planet in the same sector, preserves encounter order in news
+and distinguishes desertion from transfers on death. Four next-day
+continuations cover additional defenses, mines and replenishment.
+Two more day-309 controls within the 12 worlds confirm that pursuit finds
+R at 2559 after Q dies. They cover both survival and a second death.
+
+**Human planet assaults and Mercenary reinforcement qualified locally.**
+[Six additional worlds](yt-maint/ACTIVE_CHAIN.md#human-planets-and-reinforcement)
+cover seven days, 42 complete file comparisons and 1,222 helper calls.
+One ground unit falls before production combat. A surviving planet loses its
+owner, and a destroyed planet loses its active name and sector link.
+Controls include low and high stocks and zero elapsed time. Incoming
+Mercenaries join a human deployment. Its new score changes next-day
+targeting and HQ allocation. Three private messages survive a fourth
+message from the lottery.
+
+**Mercenary attacks, aftermath and clock controls qualified locally.**
+[Full results and reproduction](yt-maint/ACTIVE_CHAIN.md#mercenary-attacks-and-planet-aftermath)
+cover both human defense outcomes, all five planet continuations, two
+later-clock runs including Base plague, and a 27-combination stock matrix.
+
+**Civil war and variable clocks qualified locally.**
+[Day 310 controls](yt-maint/ACTIVE_CHAIN.md#civil-war-and-variable-clocks)
+add 12 six-file runs. Two Base populations reuse the day-309 survivor world.
+Playable maintenance shares event selection and commodity damage with
+the replay. The existing balance policy, news privacy and save schema remain.
+
+**Next-day survivors and paired civil wars qualified locally.**
+[Day 311 and paired outbreaks](yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
+add 12 continuations and nine paired-planet runs. The same-day controls check ordered
+damage and reporting on two planets, including an empty bank. Day 311
+covers production and defense of a previously neutralized planet and
+both new lottery titles. These cases remain outside the playable scheduler.
+
+**Mixed outbreaks and leader pursuit qualified locally.**
+[Follow-up controls](yt-maint/ACTIVE_CHAIN.md#mixed-outbreaks-pursuit-and-occupation)
+add 12 six-file runs across both outbreak orders, day 311 after three
+paired wars, and protected and exposed leaders. Both observed occupations leave the
+planet neutral even when the report announces capture.
+
+**Day 312 and pursuit limits qualified locally.**
+[Five continuations and twelve pursuit controls](yt-maint/ACTIVE_CHAIN.md#day-312-and-pursuit-limits)
+cover relocation, continued occupation without title, another civil war
+on the Wanderer, a one-point score boundary, adjacent cloak values, group
+allocation and partial mine losses.
+
+**Tied leaders and additional pursuit clocks qualified locally.**
+[Leader controls](yt-maint/ACTIVE_CHAIN.md#leader-selection-and-launch-clocks)
+add 16 full replays. Three launch seconds separate the stored score
+threshold and visibility from ordinary combat. Playable and research
+maintenance share the score and cloak comparison. The active suite covers
+93 starting worlds and 185 runs, including 120 with full helper logs and
+65 with independent output hashes.
+
+**Remaining gates.** Isolate the second targeting draw with divergent
+cached and current positions. Check the exact cloak equality boundary
+and the effect of removing a leader before group 20 arrives. Check prolonged
+occupation and actual title transfer. The separate single-Base civil-war
+population controls still end on day 311. Measure clock changes
+within planet scans and across date boundaries. Predict schedules independently
+of observed timestamps before admitting unknown clocks. Vary economic inputs
+separately and qualify arbitrary worlds before changing playable sequencing,
+RNG or persistence.
 Native Windows execution, filesystem power-loss recovery and real BBS node
 acceptance still require target environments. General DOS save interchange
 is outside the admitted replay profiles.
