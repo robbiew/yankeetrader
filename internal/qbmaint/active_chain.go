@@ -49,6 +49,10 @@ const (
 	activePair2
 	activePair3
 	activePair4
+	activeScan370
+	activeScan373
+	activeScan375
+	activeScan380
 	activeSlow400
 	activeSlow200
 	activeSlow100
@@ -318,8 +322,8 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	startup.RandomizeMBF(portSingleBytes(-early))
 
 	var ports EvolvedPortSchedule
-	for i := 1; i <= 1000; i++ {
-		minute := portSingleBytes(timing.portTicks.at(i, early) / 60)
+	for i := 1; i <= PortCount; i++ {
+		minute := portSingleBytes(timing.economyTicks.at(i, early) / 60)
 		ports.Days = append(ports.Days, day)
 		ports.TimerMinutes = append(ports.TimerMinutes, minute)
 	}
@@ -333,7 +337,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		if w[(r-1)*RecordSize+88] == 0 {
 			continue
 		}
-		minute := portSingleBytes(timing.planetTicks.at(len(in.Clocks)+1, early) / 60)
+		minute := portSingleBytes(timing.economyTicks.at(PortCount+len(in.Clocks)+1, early) / 60)
 		in.Clocks = append(in.Clocks, PlanetClock{r, day, minute})
 	}
 	w, p, err := replayOccupiedChildPlanets(w, in, activeChild, nil)
@@ -521,6 +525,9 @@ func ReplayCivilChain(before map[string][]byte, second, cycles int) ([]ActiveDay
 	if err != nil {
 		return nil, err
 	}
+	if _, ok := mixedSchedules[mixedDay{profile, 311}]; !ok {
+		return nil, fmt.Errorf("unqualified civil-war continuation")
+	}
 	return activeDaysFrom310(before, profile, 311)
 }
 
@@ -549,6 +556,8 @@ func civilProfile(before map[string][]byte, second, cycles int) (activeProfile, 
 	}
 	profile, ok := map[[2]int]activeProfile{
 		{2, 2000000}: activeCivil2, {3, 2000000}: activeCivil3, {4, 2000000}: activeCivil4,
+		{3, 370000}: activeScan370, {3, 373000}: activeScan373,
+		{3, 374500}: activeScan375, {3, 375000}: activeScan375, {3, 380000}: activeScan380,
 		{3, 400000}: activeSlow400, {3, 200000}: activeSlow200, {3, 100000}: activeSlow100,
 	}[[2]int{second, cycles}]
 	if !ok {

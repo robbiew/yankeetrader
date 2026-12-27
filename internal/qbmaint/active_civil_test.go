@@ -144,8 +144,13 @@ func verifyEvent(t *testing.T, stops observation, row ActiveDay) {
 
 func checkPopulation(t *testing.T, d observation, key string, second, cycles int) {
 	t.Helper()
-	b, err := os.ReadFile("testdata/civil_population.json")
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != "963d90e773609e2bb6c5df875f68dd30ba89479b3d2a15a761913ae66adcb676" {
+	checkPopulationFile(t, d, key, second, cycles, "civil", "963d90e773609e2bb6c5df875f68dd30ba89479b3d2a15a761913ae66adcb676")
+}
+
+func checkPopulationFile(t *testing.T, d observation, key string, second, cycles int, name, digest string) {
+	t.Helper()
+	b, err := os.ReadFile("testdata/" + name + "_population.json")
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != digest {
 		t.Fatal("population controls", err)
 	}
 	var cases map[string]map[string]string
