@@ -23,6 +23,10 @@ func ReplayGatewayPlanets(before []byte, in EvolvedPlanetInputs) ([]byte, Evolve
 }
 
 func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode childMode, profile *gatewayScenario) ([]byte, EvolvedPlanetStats, error) {
+	return scheduledPlanets(before, in, mode, profile, nil)
+}
+
+func scheduledPlanets(before []byte, in EvolvedPlanetInputs, mode childMode, profile *gatewayScenario, midnight *midnightTiming) ([]byte, EvolvedPlanetStats, error) {
 	gateway := mode == gatewayChild
 	context := "evolved occupied planets"
 	if gateway {
@@ -109,11 +113,11 @@ func replayOccupiedChildPlanets(before []byte, in EvolvedPlanetInputs, mode chil
 	if profile != nil {
 		owners[4054] = profile.governor
 	}
-	late := mode == activeChild && day == 310 && len(in.Clocks) > 0 && portSingleValue(in.Clocks[0].TimerMinutes) >= 1439
+
 	for i, r := range active {
 		c := in.Clocks[i]
 		minute := portSingleValue(c.TimerMinutes)
-		if actual[i] != r || c.Record != r || c.Day != day || !validEconomyMinute(minute, late) {
+		if actual[i] != r || c.Record != r || c.Day != midnight.productionDay(day, PortCount+i+1) || !validEconomyMinute(minute, midnight.lateAt(PortCount+i+1)) {
 			return fail("ordered record/day clocks")
 		}
 		at := (r - 1) * RecordSize

@@ -92,6 +92,9 @@ const (
 	activeMid100
 	activeMid80
 	activeMid50
+	activeCross14
+	activeCross1475
+	activeCross161
 )
 
 // ReplayActiveChain accepts only the qualified October and November controls. Clocks
@@ -326,11 +329,11 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 
 	var ports EvolvedPortSchedule
 	for i := 1; i <= PortCount; i++ {
-		minute := portSingleBytes(timing.economyTicks.at(i, early) / 60)
-		ports.Days = append(ports.Days, day)
+		stamp, minute := timing.productionClock(day, i)
+		ports.Days = append(ports.Days, stamp)
 		ports.TimerMinutes = append(ports.TimerMinutes, minute)
 	}
-	block, _, err := portEconomy(w, ports, portProfile{survivor: true, hiring: true, titled: true, late: timing.midnight != nil})
+	block, _, err := portEconomy(w, ports, portProfile{survivor: true, hiring: true, titled: true, midnight: timing.midnight})
 	if err != nil {
 		return row, err
 	}
@@ -340,10 +343,10 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		if w[(r-1)*RecordSize+88] == 0 {
 			continue
 		}
-		minute := portSingleBytes(timing.economyTicks.at(PortCount+len(in.Clocks)+1, early) / 60)
-		in.Clocks = append(in.Clocks, PlanetClock{r, day, minute})
+		stamp, minute := timing.productionClock(day, PortCount+len(in.Clocks)+1)
+		in.Clocks = append(in.Clocks, PlanetClock{r, stamp, minute})
 	}
-	w, p, err := replayOccupiedChildPlanets(w, in, activeChild, nil)
+	w, p, err := scheduledPlanets(w, in, activeChild, nil, timing.midnight)
 	if err != nil {
 		return row, err
 	}

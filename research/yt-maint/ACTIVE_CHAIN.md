@@ -369,15 +369,15 @@ are rejected. These are research APIs. Playable save version 35 and
 
 | Evidence | Starting worlds | Maintenance runs | Files |
 | --- | ---: | ---: | ---: |
-| Complete archives including helper logs | 67 | 132 | 792 |
+| Complete archives including helper logs | 67 | 135 | 810 |
 | Additional stock combinations with DOS output hashes | 24 | 48 | 288 |
 | Additional civil-war population with DOS output hashes | 1 | 20 | 120 |
 | Additional paired cases using DOS output hashes | 1 | 5 | 30 |
-| Total | 93 | 205 | 1230 |
+| Total | 93 | 208 | 1248 |
 
 The aftermath archives added 13 days, 78 files, 765 helper comparisons and
 26 exhaustion checks. With the civil-war, continuation, paired and follow-up
-controls, the suite checks 7,956 helpers. Each distinct clock schedule counts once
+controls, the suite checks 8,131 helpers. Each distinct clock schedule counts once
 per input world. Repeated controls and probes do not increase the total.
 The separate 27-case matrix compares all six SHA-256 digests on both
 days. The empty, full and all-middle combinations already have complete
@@ -638,8 +638,8 @@ that the earlier first-minute recipes could not test.
   residue. The replay keeps those bytes through RANDOMIZE.
 
 The tests check phase states, callers, timers, helper exhaustion and
-every output byte. They do not locate the final calendar read, predict
-its date on another path or establish next-day eligibility. Playable
+every output byte. They do not predict the marker on another path
+or establish next-day eligibility. Playable
 maintenance and persistence remain unchanged.
 
 Reacquire using the pinned DOSBox Staging executable and archived originals.
@@ -656,10 +656,50 @@ done
 go test -count=1 ./internal/qbmaint -run 'ActiveMidnight|ActiveTiming|ActiveCivil'
 ```
 
+### Production rollover
+
+`ReplayMidnightMaintenance` also covers three slower November 6 runs
+on the same five-million Base input. Day 310 is the launch day.
+The production clock visits 1,000 non-Earth ports starting at record
+3052, then occupied records 4052, 4115, 4150 and 4151.
+
+| Cycles | First zero TIMER | First day 311 | Helper calls | November 7 scoreboard |
+| ---: | --- | --- | ---: | --- |
+| 14,000 | Port 866 | Port 866 | 45 + 14 | 00:00:08 |
+| 14,750 | Port 915 | Port 916 | 44 + 14 | 00:00:08 |
+| 16,100 | Planet 4115 | Planet 4115 | 44 + 14 | 00:00:05 |
+
+DOS reads the date before the numeric timer. Port 915 in the second run
+therefore retains day 310 with raw minutes `00 00 48 00`. It gets roughly
+one day of production while its neighbors get almost two. The last run
+keeps all ports and the first occupied planet on day 310. The private
+schedule supplies a date per record and preserves the raw timer residue.
+Public single-day economy APIs keep their previous restrictions.
+
+The [existing calendar call inventory](clock-matrix-native/FINDINGS.md)
+identifies the final calendar call at 5780. A separate first-hit stop at
+its return, 5785, gives the same raw day as the clean configuration field
+at offset 81 in all six late launches. This verifies the value at the
+return site. The replay still requires measured clocks and marker days.
+It does not simulate instruction timing or advance a playable save.
+
+Reproduce from the pinned originals in a new directory. The script
+rechecks the earlier clean controls and acquires independent helper
+traces for the three new runs.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_production_rollover.py "$scratch/scan"
+for f in "$scratch"/scan/*; do
+  cmp "$f" "internal/qbmaint/testdata/$(basename "$f")" || exit 1
+done
+go test -count=1 ./internal/qbmaint -run 'ProductionRollover|ActiveMidnight'
+```
+
 ### Timing prediction
 
-The first-minute model uses integer arithmetic. For a launch at
-00:00:ss, truncate `ss × 1193182 / 65536` to BIOS ticks. Convert back
+Following the [pinned DOS time setter and reader](clock-neutral-host/src--dos--dos.cpp#L790-L829),
+truncate `seconds × 1573040 / 86400` to BIOS ticks. Convert back
 to hundredths by truncating `ticks × 65536 × 100 / 1193182`. Startup
 negates the resulting SINGLE. The same conversion on the next tick
 replaces the earlier table of first and second TIMER readings.
@@ -701,6 +741,54 @@ build. `--rates-only` skips the first-minute sweep.
 scratch=$(mktemp -d)
 python3 scripts/recover_active_prediction.py "$scratch/prediction"
 for f in "$scratch"/prediction/*; do
+  cmp "$f" "internal/qbmaint/testdata/$(basename "$f")" || exit 1
+done
+go test -count=1 ./internal/qbmaint -run Predict
+```
+
+### Daytime and scan estimates
+
+For the same 2,000,000-cycle control, `PredictLaunchClock` accepts
+whole seconds 1–86,399 since midnight. It assumes the first tick lasts
+through production. Thirty additional DOS launches from 00:01:00 through
+23:59:59 agree at 0085 and across 30,120 stored timestamps. The combined
+89 samples cover 89,356 timestamps. Other seconds remain predictions.
+DOS treats setting time to zero specially, so zero stays excluded.
+
+For slower 23:59:59 launches, `EstimatePortTransitions` estimates the
+first port at each new timer tick. Use only the November 6 five-million
+Base with 10,000–15,000 cycles. At the endpoints the first transitions
+occur at ports 13 and 26, and tick 19 at 615 and 930. Interpolate the
+first position linearly. Scale subsequent spacing by the mean of
+602/(18 × 10000) and 904/(18 × 15000), rounded to 0.003346 ports per
+cycle. Round each position once to the nearest port. The timer wraps
+at tick 19 with raw minute bytes `00 00 48 00`.
+
+| Held-out cycles | Predicted midnight port | DOS | Largest absolute error across matched ticks |
+| --- | --- | --- | --- |
+| 10,500 | 647 | 647 | 3 |
+| 11,500 | 710 | 708 | 3 |
+| 12,500 | 772 | 772 | 2 |
+| 13,500 | 835 | 837 | 4 |
+| 14,250 | 882 | 883 | 2 |
+| 14,900 | 923 | 924 | 2 |
+
+All 141 observed transitions had the expected timer bytes in order.
+Mean absolute position error was 124/141 (0.88 ports). The model also
+predicted one extra transition at port 998 at 10,500 cycles. These
+errors preclude using estimates for exact replay. Calendar reads can
+straddle ticks independently. Neither estimator supplies report clocks
+or RNG schedules.
+
+The scan fixture retains each clean port block digest and the one-based
+start of every distinct run of raw DATE and TIMER/60 pairs. The daytime
+fixture retains startup probes and timestamp digests. Repeat both with
+the pinned host and a fresh output directory.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_scan_prediction.py "$scratch/estimates"
+for f in "$scratch"/estimates/*; do
   cmp "$f" "internal/qbmaint/testdata/$(basename "$f")" || exit 1
 done
 go test -count=1 ./internal/qbmaint -run Predict

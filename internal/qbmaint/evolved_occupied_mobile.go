@@ -134,6 +134,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		owners[4054] = profile.governor
 		physicalLimit, mercLimit = 410000, 400000
 	}
+	planetOrdinal := PortCount
 	for r := 4052; r <= 4151; r++ {
 		name, active := names[r]
 		if r == 4053 && number(r, 85) == 0 {
@@ -146,7 +147,8 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 			continue
 		}
 		at := (r - 1) * RecordSize
-		if get(r, 85) != len(name) || !bytes.Equal(work[at:at+41], append([]byte(name), bytes.Repeat([]byte{' '}, 41-len(name))...)) || get(r, 73) != owners[r] || get(r, 41) != day {
+		planetOrdinal++
+		if get(r, 85) != len(name) || !bytes.Equal(work[at:at+41], append([]byte(name), bytes.Repeat([]byte{' '}, 41-len(name))...)) || get(r, 73) != owners[r] || get(r, 41) != timing.midnight.productionDay(day, planetOrdinal) {
 			return fail("existing named post-economy homes required")
 		}
 		if number(r, 117) < 0 || number(r, 117) > 33000000 {

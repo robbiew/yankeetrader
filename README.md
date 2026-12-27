@@ -3169,8 +3169,8 @@ cleanup, transferred defenses, six awards, private mail, news and rankings.
 The partial controls use inferred clocks. Separate DOS runs now confirm
 the RNG states at strong-ship arrival and the midnight lottery gate.
 The [active replay](research/yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
-now covers 93 starting worlds and 205 distinct maintenance runs across the measured days and schedules.
-Complete archives cover 132 runs and 7,956 helper calls. The other 73 runs
+now covers 93 starting worlds and 208 distinct maintenance runs across the measured days and schedules.
+Complete archives cover 135 runs and 8,131 helper calls. The other 73 runs
 match DOS SHA-256 digests for all six files. The October award to player 12
 feeds the next day's production, score and newspaper. November controls
 cover surviving attacks, two deaths in one sector, simultaneous title and
@@ -3214,6 +3214,13 @@ planet updates retain November 6. The clocks are measured inputs.
 Playable maintenance and save version 35 are unchanged.
 Run `go test -count=1 ./internal/qbmaint -run 'ActiveMidnight|ActiveTiming|ActiveCivil'`.
 
+[Production rollover](research/yt-maint/ACTIVE_CHAIN.md#production-rollover)
+adds 14,000, 14,750 and 16,100 cycles to the same research API. The first
+two cross midnight among the ports. The last crosses between occupied
+planets. A port can store day 310 with a day-311 timer because DOS samples
+the date first. All six files are checked for each run.
+Run `go test -count=1 ./internal/qbmaint -run ProductionRollover`.
+
 [Timing prediction](research/yt-maint/ACTIVE_CHAIN.md#timing-prediction)
 is a separate research path. `PredictStartupTimer(second)` predicts the
 negated startup SINGLE for seconds 1–59 at 2,000,000 cycles. At 00:00:03,
@@ -3221,6 +3228,12 @@ negated startup SINGLE for seconds 1–59 at 2,000,000 cycles. At 00:00:03,
 matching observations in three narrow cycle ranges. Five held-out rates
 matched all six DOS files for both populations. Unsampled rates inside
 those ranges remain estimates. Exact replay admission is unchanged.
+[Daytime and scan estimates](research/yt-maint/ACTIVE_CHAIN.md#daytime-and-scan-estimates)
+extend this research. `PredictLaunchClock` matched 30 more DOS launches
+through 23:59:59 at two million cycles. `EstimatePortTransitions` placed
+midnight within two ports at six held-out rates. Other transitions missed
+by up to four ports and one predicted tick never occurred. Both estimates
+stay outside playable maintenance and leave saves unchanged.
 Run `go test -count=1 ./internal/qbmaint -run Predict`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)

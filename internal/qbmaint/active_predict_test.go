@@ -112,3 +112,92 @@ func TestPredictCivil(t *testing.T) {
 		t.Fatal("changed input")
 	}
 }
+
+func TestPredictLaunchClock(t *testing.T) {
+	var cases map[string]struct {
+		Start   map[string][]byte
+		Economy string
+	}
+	readPrediction(t, "daytime", "58b8ff48ae9654534dd2ec2e24906069c46fa599bee6e8678a21e555ed7acaef", &cases)
+	if len(cases) != 30 {
+		t.Fatal(len(cases))
+	}
+	for key, row := range cases {
+		second, err := strconv.Atoi(key)
+		if err != nil || second < 60 {
+			t.Fatal(key)
+		}
+		clock, err := PredictLaunchClock(second)
+		stop := observation{Traces: map[string]map[string][]byte{"85": row.Start}}
+		stop.check(t, "85", 5)
+		if err != nil || clock.Startup != [4]byte(stop.sample(t, "85")) {
+			t.Errorf("second %d startup %x %v", second, clock.Startup, err)
+		}
+		if fmt.Sprintf("%x", sha256.Sum256(bytes.Repeat(clock.TimerMinutes[:], PortCount+4))) != row.Economy {
+			t.Errorf("second %d scan clocks", second)
+		}
+	}
+	for _, s := range []int{-1, 0, 86400} {
+		if _, err := PredictLaunchClock(s); err == nil {
+			t.Fatal(s)
+		}
+	}
+}
+
+func TestPredictPortTransitions(t *testing.T) {
+	var cases map[string]struct{ Changes map[int]string }
+	readPrediction(t, "scan", "a9996f285a29eca8bc880ba2adc8e7093190b78aba9a275e5678e49c5499b51c", &cases)
+	count, total, maximum := 0, 0, 0
+	for _, rate := range []int{10000, 15000, 10500, 11500, 12500, 13500, 14250, 14900} {
+		estimate, err := EstimatePortTransitions(rate)
+		changes := cases[strconv.Itoa(rate)].Changes
+		// At 10500 the model predicts one extra tick before the end.
+		expected := len(changes)
+		if rate == 10500 {
+			expected++
+			if len(estimate) != expected || estimate[expected-1].First != 998 {
+				t.Fatal("unexpected scan tail", estimate)
+			}
+		}
+		if err != nil || len(estimate) != expected {
+			t.Fatalf("%d: %d vs %d %v", rate, len(estimate), len(changes), err)
+		}
+		k := 0
+		for i := 1; i <= PortCount; i++ {
+			stamp, ok := changes[i]
+			if !ok {
+				continue
+			}
+			day := 310
+			if k >= 19 {
+				day++
+			}
+			if fmt.Sprintf("%x%x", encode(day), estimate[k].Minutes) != stamp {
+				t.Fatalf("%d transition %d got %x want %s", rate, k, estimate[k].Minutes, stamp)
+			}
+			delta := estimate[k].First - i
+			if delta < 0 {
+				delta = -delta
+			}
+			if k == 0 && delta != 0 || k == 19 && delta > 2 {
+				t.Fatal(rate, k, delta)
+			}
+			if rate != 10000 && rate != 15000 && k > 0 {
+				count++
+				total += delta
+				if delta > maximum {
+					maximum = delta
+				}
+			}
+			k++
+		}
+	}
+	if count != 141 || total != 124 || maximum != 4 {
+		t.Fatal(count, total, maximum)
+	}
+	for _, rate := range []int{9999, 15001} {
+		if out, err := EstimatePortTransitions(rate); err == nil || out != nil {
+			t.Fatal(rate)
+		}
+	}
+}
