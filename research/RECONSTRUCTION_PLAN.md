@@ -541,15 +541,22 @@ maintenance share the score and cloak comparison.
 **Position selection and earlier deaths qualified locally.**
 [Position controls](yt-maint/ACTIVE_CHAIN.md#position-selection-and-earlier-deaths)
 separate the position sources in a redirected lookup and confirm the retained
-target after group 11 killed R. Group 20 did not fight. The active suite covers 93 starting worlds
-and 186 runs, including 121 with full helper logs and 65 with independent
-output hashes.
+target after group 11 killed R. Group 20 did not fight.
+
+**Day-310 planet scan timing qualified.** [Timing controls](yt-maint/ACTIVE_CHAIN.md#planet-scan-timing-and-midnight)
+cover all three gaps between four occupied planets, including two schedules
+with the same planet clocks and different movement. The suite covers 93
+starting worlds and 194 distinct runs, including 125 with full helper logs
+and 69 with independent output hashes. Three late-night observations
+separate the production day, final marker and scoreboard. They are excluded
+from the replay totals.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged
 occupation and actual title transfer. The separate single-Base civil-war
-population controls still end on day 311. Measure clock changes
-within planet scans and across date boundaries. Predict schedules independently
+population controls still end on day 311. Qualify day 311 for the new scan
+rates. Trace late-day helper clocks and the final date read across midnight
+before widening the economy time bounds. Predict schedules independently
 of observed timestamps before admitting unknown clocks. Vary economic inputs
 separately and qualify arbitrary worlds before changing playable sequencing,
 RNG or persistence.

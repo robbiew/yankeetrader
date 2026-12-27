@@ -3169,8 +3169,8 @@ cleanup, transferred defenses, six awards, private mail, news and rankings.
 The partial controls use inferred clocks. Separate DOS runs now confirm
 the RNG states at strong-ship arrival and the midnight lottery gate.
 The [active replay](research/yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
-now covers 93 starting worlds and 186 maintenance runs across the measured days and schedules.
-Complete archives cover 121 runs and 7,351 helper calls. The other 65 runs
+now covers 93 starting worlds and 194 distinct maintenance runs across the measured days and schedules.
+Complete archives cover 125 runs and 7,588 helper calls. The other 69 runs
 match DOS SHA-256 digests for all six files. The October award to player 12
 feeds the next day's production, score and newspaper. November controls
 cover surviving attacks, two deaths in one sector, simultaneous title and
@@ -3199,8 +3199,18 @@ starting world. The [civil-war controls](research/yt-maint/ACTIVE_CHAIN.md#civil
 add two starting populations and six schedules each. They cover civil war
 overriding plague, fractional survivors under repeated assault, and clock
 changes during port production, routing and scoreboard publication.
+
+[Planet scan timing and midnight](research/yt-maint/ACTIVE_CHAIN.md#planet-scan-timing-and-midnight)
+adds five measured DOSBox rates at second 3 on day 310. Four distinct
+schedules reproduce all six files for both populations. The economy clock
+now carries from the last port through occupied planets in file order.
+Three late-night controls show how the scoreboard date and final day
+marker can change after production. These remain observations only.
+Playable maintenance and save version 35 are unchanged.
+Run `go test -count=1 ./internal/qbmaint -run 'ActiveTiming|ActiveCivil'`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
-extend all 12 civil-war runs through the next day using Go-generated files.
+extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two
 civil wars in one scan. The playable regression checks that an empty bank
 still consumes its draw and news remains ordered without revealing balances.

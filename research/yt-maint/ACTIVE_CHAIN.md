@@ -369,15 +369,15 @@ are rejected. These are research APIs. Playable save version 35 and
 
 | Evidence | Starting worlds | Maintenance runs | Files |
 | --- | ---: | ---: | ---: |
-| Complete archives including helper logs | 67 | 121 | 726 |
+| Complete archives including helper logs | 67 | 125 | 750 |
 | Additional stock combinations with DOS output hashes | 24 | 48 | 288 |
-| Additional civil-war population with DOS output hashes | 1 | 12 | 72 |
+| Additional civil-war population with DOS output hashes | 1 | 16 | 96 |
 | Additional paired cases using DOS output hashes | 1 | 5 | 30 |
-| Total | 93 | 186 | 1116 |
+| Total | 93 | 194 | 1164 |
 
 The aftermath archives added 13 days, 78 files, 765 helper comparisons and
 26 exhaustion checks. With the civil-war, continuation, paired and follow-up
-controls, the suite checks 7,351 helpers. Each distinct clock schedule counts once
+controls, the suite checks 7,588 helpers. Each distinct clock schedule counts once
 per input world. Repeated controls and probes do not increase the total.
 The separate 27-case matrix compares all six SHA-256 digests on both
 days. The empty, full and all-middle combinations already have complete
@@ -558,6 +558,61 @@ python3 scripts/recover_active_civil.py "$scratch/civil"
 for capture in "$scratch"/civil/*; do
   cmp "$capture" "internal/qbmaint/testdata/$(basename "$capture")" || exit 1
 done
+```
+
+### Planet scan timing and midnight
+
+`ReplayCivilMaintenance` admits these additional day-310 runs at
+00:00:03 on November 6, 2026. The input is the same s501 child with
+5,000,000 or 5,100,000 at the Base. Startup reads 2.96 seconds.
+The economy clock advances over 1,000 physical port slots followed by
+occupied records 4052, 4115, 4150 and 4151. Empty planet slots consume
+no update ordinal. A tick during port production now carries forward
+without a second entry for the first planet.
+
+| DOSBox cycles | First planet at 3.02 seconds | Helper calls by family | Movement calls at 48cf |
+| ---: | ---: | ---: | ---: |
+| 370,000 | 4115 | 45 + 14 | 4 |
+| 373,000 | 4150 | 45 + 14 | 4 |
+| 374,500 and 375,000 | 4151 | 45 + 14 | 4 |
+| 380,000 | 4151 | 46 + 14 | 5 |
+
+Each acquisition repeats the unmodified run before probing disposable
+copies. The first population checks all six files, startup and phase
+states, every helper caller, prior state and timer, and both end probes.
+The second population checks all six file hashes. The independently run
+374,500 control duplicates the complete 375,000 archive and secondary
+hashes. Count that schedule once per population. At 380,000 the first
+family advances to 3.07 on call 17 instead of 15 despite identical planet
+timestamps. The replay selects measured schedules from inputs alone.
+It rejects unlisted rates and day-311 continuation for these new cases.
+
+Three separate clean controls set the DOS clock to 23:59:59 on November 6.
+DOS logs 23:59:58.80 before launch. News prints 23:59:59 on November 6
+and all four updated planets retain day 310 in each case.
+
+| Cycles | Scoreboard | Final day marker | DOS end time |
+| ---: | --- | ---: | --- |
+| 100,000 | 11-06-2026 24:00:00 | 310 | 23:59:59.74 |
+| 80,000 | 11-07-2026 00:00:00 | 311 | 00:00:00.27 |
+| 50,000 | 11-07-2026 00:00:01 | 311 | 00:00:00.98 |
+
+A printed hour of 24 alone cannot establish date rollover. These records
+preserve the exact six files and repeated logs, without helper probes.
+Late-day economy, helper timing and final marker synthesis remain outside
+the active replay. No playable clock or persistence changes follow from
+these observations.
+
+Reacquire using the pinned DOSBox Staging executable and archived originals.
+Use a new directory. Add `--controls-only` to skip the full helper archives.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_active_timing.py "$scratch/timing"
+for f in "$scratch"/timing/*; do
+  cmp "$f" "internal/qbmaint/testdata/$(basename "$f")" || exit 1
+done
+go test -count=1 ./internal/qbmaint -run 'ActiveTiming|ActiveCivil'
 ```
 
 ### Day 311 and paired outbreaks

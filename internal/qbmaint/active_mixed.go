@@ -21,20 +21,31 @@ func (ticks timerSeries) at(ordinal int, initial float32) float32 {
 // determines the number and order of calls, including all candidate retries.
 // Explicit series take precedence over single-transition schedules.
 type mixedTiming struct {
-	portTicks, planetTicks timerSeries
-	helperTicks            [2]timerSeries
-	scoreDelay             int
-	firstLate, secondLate  int
-	moves                  int
-	mineAfter              int
-	second                 int
-	selection, award       bool
-	timedTail              bool
+	// The clock carries across all port slots and then occupied planets only.
+	economyTicks          timerSeries
+	helperTicks           [2]timerSeries
+	scoreDelay            int
+	firstLate, secondLate int
+	moves                 int
+	mineAfter             int
+	second                int
+	selection, award      bool
+	timedTail             bool
 }
 
 type mixedDay struct {
 	profile activeProfile
 	day     int
+}
+
+// The third and fourth planet transitions share one helper schedule
+// at 373000 and 375000 cycles. The 374500 control repeats the latter.
+// A matching planet timestamp alone cannot select the helper schedule.
+func scanTiming(first int) mixedTiming {
+	return mixedTiming{second: 3, moves: 4, selection: true, economyTicks: timerSeries{{PortCount + first, 3.02}}, helperTicks: [2]timerSeries{
+		{{1, 3.02}, {15, 3.07}, {41, 3.13}, {44, 3.18}},
+		{{1, 3.02}, {3, 3.07}},
+	}}
 }
 
 var mixedSchedules = map[mixedDay]mixedTiming{
@@ -73,15 +84,25 @@ var mixedSchedules = map[mixedDay]mixedTiming{
 	{activeCivil2, 311}:        {firstLate: 31, moves: 1, selection: true},
 	{activeCivil4, 311}:        {firstLate: 36, secondLate: 14, moves: 4, selection: true},
 	{activeCivil3, 311}:        {firstLate: 42, moves: 7},
+	{activeScan370, 310}: {second: 3, moves: 4, selection: true, economyTicks: timerSeries{{PortCount + 2, 3.02}}, helperTicks: [2]timerSeries{
+		{{1, 3.02}, {15, 3.07}, {39, 3.13}, {44, 3.18}},
+		{{1, 3.02}, {3, 3.07}, {14, 3.13}},
+	}},
+	{activeScan373, 310}: scanTiming(3),
+	{activeScan375, 310}: scanTiming(4),
+	{activeScan380, 310}: {second: 3, moves: 5, selection: true, economyTicks: timerSeries{{PortCount + 4, 3.02}}, helperTicks: [2]timerSeries{
+		{{1, 3.02}, {17, 3.07}, {37, 3.13}, {42, 3.18}},
+		{{1, 3.02}, {4, 3.07}, {13, 3.13}},
+	}},
 	{activeSlow400, 310}: {second: 3, moves: 3, helperTicks: [2]timerSeries{
 		{{1, 3.02}, {17, 3.07}, {39, 3.13}, {43, 3.18}},
 		{{1, 3.02}, {4, 3.07}, {14, 3.13}},
 	}},
-	{activeSlow200, 310}: {second: 3, moves: 4, portTicks: timerSeries{{543, 3.02}}, planetTicks: timerSeries{{1, 3.02}}, helperTicks: [2]timerSeries{
+	{activeSlow200, 310}: {second: 3, moves: 4, economyTicks: timerSeries{{543, 3.02}}, helperTicks: [2]timerSeries{
 		{{1, 3.02}, {5, 3.07}, {9, 3.13}, {19, 3.18}, {29, 3.24}, {33, 3.29}, {41, 3.35}, {43, 3.40}},
 		{{1, 3.02}, {2, 3.13}, {5, 3.18}, {10, 3.24}, {11, 3.29}},
 	}},
-	{activeSlow100, 310}: {second: 3, moves: 3, selection: true, scoreDelay: 1, portTicks: timerSeries{{265, 3.02}, {600, 3.07}, {935, 3.13}}, planetTicks: timerSeries{{1, 3.13}}, helperTicks: [2]timerSeries{
+	{activeSlow100, 310}: {second: 3, moves: 3, selection: true, scoreDelay: 1, economyTicks: timerSeries{{265, 3.02}, {600, 3.07}, {935, 3.13}}, helperTicks: [2]timerSeries{
 		{{1, 3.13}, {5, 3.24}, {11, 3.29}, {13, 3.35}, {19, 3.40}, {23, 3.46}, {25, 3.51}, {33, 3.57}, {41, 3.68}, {42, 3.73}, {43, 3.78}},
 		{{1, 3.13}, {2, 3.35}, {5, 3.40}, {7, 3.46}, {8, 3.51}, {11, 3.57}},
 	}},
