@@ -3169,8 +3169,8 @@ cleanup, transferred defenses, six awards, private mail, news and rankings.
 The partial controls use inferred clocks. Separate DOS runs now confirm
 the RNG states at strong-ship arrival and the midnight lottery gate.
 The [active replay](research/yt-maint/ACTIVE_CHAIN.md#whole-world-lifecycle-controls)
-now covers 93 starting worlds and 194 distinct maintenance runs across the measured days and schedules.
-Complete archives cover 125 runs and 7,588 helper calls. The other 69 runs
+now covers 93 starting worlds and 202 distinct maintenance runs across the measured days and schedules.
+Complete archives cover 129 runs and 7,783 helper calls. The other 73 runs
 match DOS SHA-256 digests for all six files. The October award to player 12
 feeds the next day's production, score and newspaper. November controls
 cover surviving attacks, two deaths in one sector, simultaneous title and
@@ -3202,7 +3202,9 @@ changes during port production, routing and scoreboard publication.
 
 [Planet scan timing and midnight](research/yt-maint/ACTIVE_CHAIN.md#planet-scan-timing-and-midnight)
 adds five measured DOSBox rates at second 3 on day 310. Four distinct
-schedules reproduce all six files for both populations. The economy clock
+schedules reproduce all six files for both populations on days 310 and 311.
+`ReplayCivilChain` feeds its own day-310 files into the second day at
+00:00:02 and 2,000,000 cycles. The economy clock
 now carries from the last port through occupied planets in file order.
 Three late-night controls show how the scoreboard date and final day
 marker can change after production. These remain observations only.

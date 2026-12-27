@@ -369,15 +369,15 @@ are rejected. These are research APIs. Playable save version 35 and
 
 | Evidence | Starting worlds | Maintenance runs | Files |
 | --- | ---: | ---: | ---: |
-| Complete archives including helper logs | 67 | 125 | 750 |
+| Complete archives including helper logs | 67 | 129 | 774 |
 | Additional stock combinations with DOS output hashes | 24 | 48 | 288 |
-| Additional civil-war population with DOS output hashes | 1 | 16 | 96 |
+| Additional civil-war population with DOS output hashes | 1 | 20 | 120 |
 | Additional paired cases using DOS output hashes | 1 | 5 | 30 |
-| Total | 93 | 194 | 1164 |
+| Total | 93 | 202 | 1212 |
 
 The aftermath archives added 13 days, 78 files, 765 helper comparisons and
 26 exhaustion checks. With the civil-war, continuation, paired and follow-up
-controls, the suite checks 7,588 helpers. Each distinct clock schedule counts once
+controls, the suite checks 7,783 helpers. Each distinct clock schedule counts once
 per input world. Repeated controls and probes do not increase the total.
 The separate 27-case matrix compares all six SHA-256 digests on both
 days. The empty, full and all-middle combinations already have complete
@@ -585,7 +585,27 @@ The second population checks all six file hashes. The independently run
 hashes. Count that schedule once per population. At 380,000 the first
 family advances to 3.07 on call 17 instead of 15 despite identical planet
 timestamps. The replay selects measured schedules from inputs alone.
-It rejects unlisted rates and day-311 continuation for these new cases.
+It rejects unlisted rates.
+
+For each rate, `ReplayCivilChain` passes its six generated files unchanged
+to November 7 at 00:00:02 and 2,000,000 cycles. DOS controls independently
+recreate the predecessor before running that second maintenance. The five
+rates yield four distinct inputs per population. The two shared cases
+also agree on day 311. Each first-population run saw another Base civil war,
+1,199 planetary attack rounds and 583 damage rounds. The first family
+advances from 1.97 to 2.03 seconds at different calls even though all
+second days use the same launch clock.
+
+| Predecessor cycles | First late call in family 1 | Helper calls by family | Mercenary moves |
+| ---: | ---: | ---: | ---: |
+| 370,000 / 373,000 / 374,500 / 375,000 | 39 | 44 + 5 | 4 |
+| 380,000 | 35 | 46 + 2 | 6 |
+
+Family 2 stays early throughout. The four distinct archives add 195
+helper comparisons and eight exhaustion checks. Independent probes check
+the event gates, damage draws and round counts. The larger population
+checks all six hashes on both days. These results qualify the specified
+launch pairs only. They do not supply an arbitrary clock predictor.
 
 Three separate clean controls set the DOS clock to 23:59:59 on November 6.
 DOS logs 23:59:58.80 before launch. News prints 23:59:59 on November 6
@@ -609,7 +629,8 @@ Use a new directory. Add `--controls-only` to skip the full helper archives.
 ```sh
 scratch=$(mktemp -d)
 python3 scripts/recover_active_timing.py "$scratch/timing"
-for f in "$scratch"/timing/*; do
+python3 scripts/recover_active_civil_next.py --timing "$scratch/continuation"
+for f in "$scratch"/timing/* "$scratch"/continuation/*; do
   cmp "$f" "internal/qbmaint/testdata/$(basename "$f")" || exit 1
 done
 go test -count=1 ./internal/qbmaint -run 'ActiveTiming|ActiveCivil'
@@ -644,7 +665,7 @@ mantissa. Attacking an already empty garrison preserves the existing
 zero bytes. The three slower predecessors have independent DOS checks
 of production gates, damage draws and round counts on the following day.
 
-Six continuations retain all files and 287 helper calls. The alternative
+The original six continuations retain all files and 287 helper calls. The alternative
 population checks six more continuations by file hash. The 12 first
 days were already counted. This experiment does not cover day 312.
 
