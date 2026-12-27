@@ -2,9 +2,9 @@
 
 Version **0.1.0**, with the original game by Alan Davenport, based on Yankee Trader Version 3.6. A reconstruction for local play and BBS doors, built with Go/GoDoors. The first playable milestone supports persistent players, sector navigation, cloak-aware adjacent-sector sensors, directed path finding and confirmed autopilot, cargo trading, Earth equipment purchases, automatic saves, and planet creation, production, transfers and banking, plus port buyouts, personal treasury collection, teams/shared planets, and daily port/planet production and turn maintenance. The original DOS distribution and research evidence are untouched. The app name, semantic version, original creator and version, and repository link come from [`internal/version`](internal/version/version.go); run `./bin/yt -version` to display the release identity.
 
-The full CI validation job has a bounded 90-minute budget: retained research
-verification and terminal smoke run sequentially. All tests, evidence checks and
-release-package checks remain required.
+CI runs DOS maintenance evidence and Go replay fixture checks in parallel
+with the Go tests, remaining evidence, terminal and packaging job. Each
+of these three jobs has a 120-minute limit. All checks remain required.
 
 ## Start here
 
@@ -880,8 +880,7 @@ If a save error occurs, stop and inspect the filesystem before retrying a purcha
 
 ## Build and validate
 
-CI allows 60 minutes for the complete race, evidence, terminal and cross-build
-sequence. Wanderer-aware maintenance fixtures isolate unrelated production and
+Wanderer-aware maintenance fixtures isolate unrelated production and
 random encounters while retaining their resource, replay and durability checks.
 
 Requires Go 1.23+ and a local GoDoors checkout at commit [`d040641937f3d153eefa9d46f23049c4cf91994e`](https://github.com/robbiew/godoors/commit/d040641937f3d153eefa9d46f23049c4cf91994e) or a descendant. That revision adds DOORDROP.INI 1.0 support (required terminal keys, host-supplied size and the `PREF_SOUND` preference) and GoDoors' MIT licence, which release archives bundle under `licenses/`; it also fixes `OpenSession` rejecting unused Unix Door32 handles such as `-1`, and includes the timed-input API and preserves partial escape sequences across the 1 ms autopilot polls. `go.mod` currently replaces `github.com/robbiew/godoors` with `../godoors`, matching this workspace. For another checkout, point that replacement at the matching GoDoors source before building. CI and release builds pin this GoDoors revision. The Unix handle regression and GoDoors suite pass locally, along with Yankee Trader startup and door tests; live Scorpio BBS acceptance remains pending.
@@ -2890,10 +2889,9 @@ owned writes, unchanged historical guards and late failures after pickup.
 The v5 chain uses these receipts for final publication. General encounters and
 production maintenance remain separate.
 
-The main CI validation job now has a 120-minute allowance after its 90-minute
-limit canceled an otherwise progressing retained-evidence run. The departure
-fixture checks passed before cancellation; all existing evidence, race/vet,
-terminal and release-package checks remain required and unchanged.
+The former combined validation job reached its two-hour limit during
+departed-stock verification. Separate runners now execute the maintenance
+evidence and replay fixture suites with the same pinned dependencies.
 
 ### Bounded Go neutral-owner transfer and mine-before-stock pickup
 
