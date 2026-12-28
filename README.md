@@ -3260,6 +3260,15 @@ the four long intervals from the BASIC string allocator. Ordinary costs
 remain approximate. This research leaves gameplay and saves unchanged.
 Run `go test -count=1 ./internal/qbmaint -run 'NovemberLaunchIO|PredictPortCost'`.
 
+[Ordinary port costs and startup across rates](research/yt-maint/ACTIVE_CHAIN.md#ordinary-port-costs-and-startup-across-rates)
+introduces `EstimateNovemberBase` for the fixed 60-byte mount and Base port block
+at 10,000–15,000 cycles/ms. On 20 held-out rates the estimator missed
+71 of 20,000 TIMER ticks and four dates, down from 160 and ten. Six
+additional runs exposed a one-millisecond startup miss at 11,010 cycles/ms.
+Measured positions reproduce all 47 DOS port blocks. Estimates remain
+research-only and leave playable maintenance and save compatibility unchanged.
+Run `go test -count=1 ./internal/qbmaint -run NovemberOrdinary`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two

@@ -1043,6 +1043,106 @@ gzip -dc "$scratch/io.gz" > "$scratch/io.json"
 gzip -dc internal/qbmaint/testdata/launch_io.json.gz | cmp - "$scratch/io.json"
 ```
 
+### Ordinary port costs and startup across rates
+
+This experiment holds the November 6 Base world, 23:59:59 command,
+60-byte ASCII mount and DOSBox build fixed. It varies the cycle rate.
+`EstimateNovemberBase(rate, ports)` takes only that 137,000-byte input
+block and 10,000–15,000 cycles/ms. It checks the block digest and returns
+estimated **positions** for the first application TIMER and 1,000 pairs of
+DATE and TIMER calls. It does not select a playable profile or accept saves.
+
+#### Calibration
+
+The grid uses 21 rates at intervals of 250. Six come from the loader
+study and 15 from new paired DOS executions. Each grid entry stores
+three separate quantities measured in budget cycles.
+
+* Position of the first large read (call 23).
+* Cost from the loader seek (25) to the first application TIMER (122).
+* Cost from there to the first port DATE (884).
+
+Interpolate each quantity separately between neighboring rates. Apply
+the loader boundary **after** interpolating the first read, preserving
+the two slice advances and 23-cycle seek offset. At 11,000 the first
+read is at 99,068, just past nine slices. At 11,250 it is at 99,292,
+still in slice eight counting from zero. A straight line between the
+two startup positions would spread that step over the whole interval.
+The separate 14,750 mount-length experiment still applies only at that rate.
+
+Each ordinary record has six calls. DATE to TIMER costs approximately
+`3349 + round(99000/rate)`. TIMER to the write seek uses a least-squares
+fit after removing the long allocator penalty. The rounded model adds
+71 cycles if the second stock exceeds the first and 62 if the third
+exceeds both. The additional second-place candidate (second stock
+largest) has a fitted coefficient below one cycle and is omitted.
+Other terms cover the first port, a change after 512 records, cycle rate,
+the zero TIMER tick (19 ticks from launch) and later ticks. These
+are correlations on one fixed layout. They do not establish costs
+for modified stocks or isolate interrupt service time.
+
+The write and read transfers shorten near a slice boundary. From the
+write seek, advance 17 to the write and then the smaller of 2,443 or
+the remaining slice plus 1,894 to the read seek. Advance 163 to the
+read, then the smaller of 667 or the remaining slice plus 106 to the
+next DATE. These values approximate the observed plateaus and clipped
+tails. The heap model still charges 34,550 at each long walk. No
+per-port schedule is supplied to the predictor.
+
+#### Independent checks
+
+The prediction digest was frozen before collecting the 20 midpoint
+rates (10,125 through 14,875 in steps of 250). All twenty first reads
+fell in slice eight. A subsequent six-run stress set tests both sides
+of the jump near 11,000. No fit uses either set.
+
+| Held-out set | Exact loader seek | Exact startup | Worst startup error | Wrong TIMER ticks (previous) | Wrong dates (previous) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 20 midpoints | 20 | 12 | 72 cycles | 71 (160) | 4 (10) |
+| 6 near the jump | 5 | 5 | 11,010 cycles | 49 (79) | 2 (4) |
+
+Counts compare 1,000 ports per run against DOS. The previous estimator
+is `EstimatePortClocks`. At 11,010 cycles/ms DOS reaches the first read
+at 99,158, above the 99,090 boundary. Interpolation gives 99,077, so
+the predicted startup is a full millisecond early. At 11,025 the read
+is back below the boundary. The model cannot resolve every such jump.
+
+For the midpoint runs, supplying the observed start of each stage
+separately isolates local errors. Over 19,980 intervals, the mean absolute
+TIMER-to-seek error falls from 102.27 to 56.77 cycles and seek-to-next-DATE
+from 32.08 to 5.17 against fixed training medians of 9,646 and 3,288
+cycles respectively. DATE-to-TIMER averages 4.53 cycles of absolute
+error over 20,000 calls. The end-to-end predictions above never reset
+to measured positions.
+
+Separately, using measured positions, Go reproduces all 47,000 timestamp
+pairs and 47 complete post-tax port block hashes. This checks the port
+phase. It does not qualify a six-file predictive replay. Next, isolate
+the shell discontinuity around 11,010, measure interrupt costs and test
+changed stock layouts before extending admission.
+
+#### Reproduction
+
+The collector runs a clean and an observed DOS invocation for each
+new rate. It requires identical six-file outputs and four logs within
+each pair. Packing checks every DOS function against the prior 6,880-call
+sequence before retaining absolute positions, file hashes and port scan
+summaries. The last port ends at TIMER. Full measured I/O intervals
+therefore cover 999 records per run. Use new paths on the pinned
+arm64 host for acquisition. The fit and Go tests use retained data.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_ordinary_costs.py "$scratch/train" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_ordinary_costs.py "$scratch/check" --validation --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_ordinary_costs.py "$scratch/edge" --edge --frida-module "$FRIDA_MODULE"
+python3 scripts/pack_ordinary_costs.py "$scratch/train" "$scratch/check" "$scratch/edge" "$scratch/costs.gz"
+gzip -dc "$scratch/costs.gz" > "$scratch/costs.json"
+gzip -dc internal/qbmaint/testdata/ordinary_costs.json.gz | cmp - "$scratch/costs.json"
+python3 scripts/fit_ordinary_costs.py
+go test -count=1 ./internal/qbmaint -run NovemberOrdinary
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.
