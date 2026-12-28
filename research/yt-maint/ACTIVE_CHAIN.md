@@ -1328,7 +1328,7 @@ port 926 (14,125 cycles/ms) and mixed port 783 (12,125 cycles/ms).
 Their DOS DATE calls preceded midnight by 3,309 and 2,142 cycles.
 Averaging corrected both dates but increased mean drift and TIMER
 errors. An estimate cannot qualify an exact replay. Arbitrary stock
-levels, threshold-adjacent production, new launch configurations and
+levels, new launch configurations and
 the remaining drift around midnight still require independent controls.
 
 #### Evidence and reproduction
@@ -1350,6 +1350,78 @@ gzip -dc "$scratch/ports.gz" > "$scratch/ports.json"
 gzip -dc internal/qbmaint/testdata/partial_ports.json.gz | cmp - "$scratch/ports.json"
 python3 scripts/fit_partial_ports.py
 go test -count=1 ./internal/qbmaint -run 'Partial|FullDrift|November'
+```
+
+### Promotion edges and repeated transfer clipping
+
+The November 6 launch and five-million Base are unchanged. Nine clean DOS
+runs with paired IRQ observations vary only the 3,000 inventory SINGLEs.
+For each commodity take ten times its rate minus the SINGLE production
+product at the opening minute (raw `5c ff 33 8b`, reused from the earlier
+grid). Round that stock to SINGLE and also try its immediate predecessor
+and successor. These are neighbors of the **opening** threshold. Rounding
+can move the center off equality and later TIMER calls change production.
+
+At port 2, commodity 3, the wider sum minus ten times the rate is exactly
+−1/32, zero and +1/32. At all three speeds DOS retains 40891.06640625
+for the first two and stores 40891.0703125 for the third. Go already
+uses strict greater-than on the wide sum. The counts below are Go branch
+counts, including promotions that round back to the original rate.
+DOS verifies the complete stored post-tax block, not internal branches.
+
+| Cycles/ms | Lower | Nearest | Higher |
+|---:|---:|---:|---:|
+| 10000 | 2910 | 2978 | 3000 |
+| 11010 | 2889 | 2975 | 2997 |
+| 14750 | 2833 | 2956 | 3000 |
+
+Five further paired empty scans cover 14600 through 15000 in steps of 100.
+`ReplayNovemberPartialPorts` reproduces all 14 blocks (137,000 bytes each)
+from the authenticated before image and 2,004 measured clock positions.
+The estimator still rejects the three new layouts.
+
+#### Handler debit and remaining budget
+
+Three additional clean/observed pairs sample entry and return of
+`DOS_21Handler` on the pinned arm64 host. They reproduce all 6,880 entry
+positions and six output hashes per run against the IRQ controls, reusing
+the earlier 14750 empty run. Each observer must also match its clean
+partner's files and logs. Between the first and last port TIMER, each
+of 999 writes and 999 reads returns 137 bytes. The handler subtracts
+four cycles per byte from CPU_Cycles (image offset 0xdb690 plus 5932
+or 6116 decimal). The measured read debit also includes the smaller
+of 14 and entry CPU_Cycles. CPU_IODelayRemoved increases by that same
+total debit. PIC and CPU_CycleLeft remain unchanged through the call.
+
+`MeasureNovemberClipping` counts a transfer when its debit exceeds entry
+CPU_Cycles plus CPU_CycleLeft. The handler can leave a negative CPU_Cycles
+even when the combined budget covers the call. Counts and longest runs
+are per direction across successive ports.
+
+| Cycles/ms | Writes | Longest | Reads | Longest |
+|---:|---:|---:|---:|---:|
+| 14600 | 67 | 5 | 71 | 7 |
+| 14750 | 210 | 206 | 675 | 214 |
+| 14900 | 6 | 2 | 845 | 225 |
+
+The debit is measured even when it exceeds the budget. It cannot simply
+replace the elapsed interval between DOS calls. Predicting how the host
+splits the budget, resumes the guest and services interrupts remains open.
+The existing timing fits and their held-out errors stand. No arbitrary
+stock admission, six-file Go replay or playable save change follows.
+
+On the pinned host with the earlier Frida module, use fresh output paths.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_port_threshold.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_threshold.py "$scratch/threshold.gz" --pack "$scratch/raw"
+python3 scripts/recover_port_transfer.py "$scratch/transfer.gz" --frida-module "$FRIDA_MODULE"
+for name in threshold transfer; do
+  gzip -dc "$scratch/$name.gz" > "$scratch/$name.json"
+  gzip -dc "internal/qbmaint/testdata/$name.json.gz" | cmp - "$scratch/$name.json"
+done
+go test -count=1 ./internal/qbmaint -run 'NovemberThreshold|NovemberClipping'
 ```
 
 ### Day 311 and paired outbreaks

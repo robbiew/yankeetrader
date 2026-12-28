@@ -605,10 +605,14 @@ three rates.
 Four stock-only edits and eight additional full-stock controls reproduce
 28 post-tax blocks with measured clocks. Combining forecasts reduces
 full-stock drift. On partial stock, averaging fixes both single-path
-date misses but increases TIMER errors. Next, investigate repeated
-slice clipping and test stocks just below, at and above the promotion
-threshold. Check independent launch layouts before admitting replay
-without measured positions.
+date misses but increases TIMER errors.
+
+**[Promotion edges and repeated transfer clipping](yt-maint/ACTIVE_CHAIN.md#promotion-edges-and-repeated-transfer-clipping).**
+Nine stock-edge and five empty controls match Go with measured clocks.
+Three handler traces separate millisecond exhaustion from the per-call
+cycle debit. Next, track guest resumption and budget replenishment after
+overruns, then test predictions on independent launch layouts and stocks
+before admitting replay without measured positions.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged

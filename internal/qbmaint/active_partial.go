@@ -14,7 +14,10 @@ func ReplayNovemberPartialPorts(before []byte, rate int, positions []int64) ([]b
 	case "27e52f6e690d95288efdcef1a9666c11fca477749b4f00d8d2ad8927e194e3ef", // empty
 		"b377b715c33c9180a58bea52af3fdc881a03549d39e67048b0cf1b05b443a3fc", // half
 		"fedcefb7c43c9a5f199a97714f0f2c81adf47059ed53f0f726bb8adde53bcd77", // eight days
-		"30ec59819ee09c80e0e8fb7200f7e2b18c326f40480066da89ecb9ebc5a4194a": // mixed
+		"30ec59819ee09c80e0e8fb7200f7e2b18c326f40480066da89ecb9ebc5a4194a", // mixed
+		"3f9f5f208d07bd022ea49bce9038bc1bcf0dca2ef3ef9684ee382d3732bd2165", // below opening threshold
+		"babd7addd834a0032ef0854ae55b2836ccea290c9b840cd06e7a198c6c0de9b5", // nearest
+		"16c8689590058e0ef91e37aed2c21ccb804b43e3f4f8e54c2b50f7f5e3c1ed5e": // above
 	default:
 		return nil, EvolvedPortStats{}, fmt.Errorf("unqualified partial inventory")
 	}
