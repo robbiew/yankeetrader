@@ -946,6 +946,103 @@ gzip -dc "$scratch/nov.gz" > "$scratch/observed.json"
 gzip -dc internal/qbmaint/testdata/november_cycles.json.gz | cmp - "$scratch/observed.json"
 ```
 
+### Loader alignment and string allocation
+
+This November 6 study reuses the five-million Base, the 23:59:59
+launch, and the pinned arm64 DOSBox Staging 0.83.1 command sequence
+above. It varies the length of the ASCII directory in the quoted mount
+command. Length excludes the quotes. The command runs before TIME.
+
+#### First application TIMER
+
+At 14,750 cycles/ms, the position at DOS call 6 (zero-based) rises by
+92 cycles per added path byte. Another roughly 92 accrue by call 8.
+From a 36-byte baseline, estimate the first large loader read as
+`116552 + 184 × (bytes − 36)`. This slightly approximates the position
+within a millisecond. Its placement relative to the boundary is decisive.
+
+| Mount bytes | First read | Second read | Seek | First application TIMER |
+| --- | ---: | ---: | ---: | ---: |
+| 36 | 116552 | 118031 | 132773 | 186433 |
+| 43 | 117840 | 118031 | 132773 | 186433 |
+| 44 | 118024 | 132781 | 147523 | 201183 |
+| 60 | 120966 | 132781 | 147523 | 201183 |
+
+Calls 23 and 24 are DOS reads requesting 65,024 and 6,224 bytes.
+The second starts 31 cycles after the next whole millisecond. The seek
+at call 25 starts 23 cycles into the following millisecond. From there
+to application TIMER (call 122) costs 53,660 cycles at this rate.
+`EstimateNovemberStartup` uses that alignment without a trace. All 25
+lengths from 36 to 60 agree. The transition between 43 and 44 was
+predicted before measuring either length. The shorter group matches
+the archived 36-byte run and the longer group matches the 60-byte run,
+including the full six-file output and every clock position through port
+1,000. This is specific to the tested command sequence and host.
+
+Across all six sampled rates the loader alignment holds, but the cost
+after the seek varies from 53,077 to 53,660 cycles. The estimator only
+targets 14,750. The measured clock reconstruction still requires positions.
+
+#### Why four steps are long
+
+The pinned BRUN30.EXE allocator reads its string cursor at DS:0eca.
+The fast path at image offset 9ede tests the low bit of the block tag.
+The scan at 9f39 joins adjacent free blocks. An odd tag gives the
+extent minus one. An even tag points at a descriptor with a string
+length. Its block spans the length plus the two-byte header, rounded
+up to even. The back edge at 9f55 runs eight guest instructions per
+additional free block from 9f47. These are load-image offsets with the
+512-byte MZ header excluded.
+
+The first two DATE calls and intervening heap headers show the
+allocation pattern. Starting at 9780, three pairs of 4 and 6 bytes
+precede TIMER. Twelve 6-byte allocations precede the write seek.
+The next DATE buffer takes 12 bytes. This normally advances 114 bytes.
+At the end of a usable span the allocator skips live strings, wrapping
+from fc56 to 9360. Reusing the final span at 976e entails joining
+thousands of old temporary blocks. The bounded Go model tracks cursor
+positions and splits in this span. It does not model arbitrary BASIC heaps.
+
+| Incoming TIMER interval | DOS calls surrounding the long walk | Adjacent free blocks | Loop instructions |
+| --- | --- | ---: | ---: |
+| 235 | DATE to TIMER at 235 | 4,306 | 34,440 |
+| 470 | TIMER to write seek at 469 | 4,306 | 34,440 |
+| 704 | TIMER to write seek at 703 | 4,306 | 34,440 |
+| 938 | TIMER to write seek at 937 | 4,305 | 34,432 |
+
+In all ten full scans, the model matches each DATE, TIMER and seek
+cursor. Each predicted long interval contains the fragmented run
+beforehand and a single remaining free block afterward. No other
+inter-call interval during the scan exceeds 25,000 cycles. The instruction
+count is inferred from the allocator loop and observed headers. It excludes
+ordinary processing, branching into the allocator and interrupt overhead.
+`EstimatePortClocks` derives the positions from this model and keeps the
+existing 34,550-cycle fitted penalty. The prior held-out errors still apply.
+
+#### Evidence and reproduction
+
+Each case pairs an unmodified DOS run with a Frida observation.
+The collector checks all six output files, four logs and the prior
+2,004 application clock positions against their controls. The archive
+retains the full call sequence through port 1,000 for ten runs and
+the first 123 calls for the other twenty. Matching block header lists
+are stored once. Calls contain DOS function, PIC, remaining cycles,
+cycle left and rate, followed where relevant by read length or cursor
+and heap end. Only block headers and descriptor sizes are collected.
+
+Run the Go tests anywhere. To reacquire on the original host use the
+same installed Frida module as above and new output paths.
+
+```sh
+go test -count=1 ./internal/qbmaint -run 'NovemberLaunchIO|PredictPortCost'
+scratch=$(mktemp -d)
+python3 scripts/recover_launch_io.py "$scratch/full" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_launch_sweep.py "$scratch/sweep" --frida-module "$FRIDA_MODULE"
+python3 scripts/pack_launch_io.py "$scratch/full" "$scratch/sweep" "$scratch/io.gz"
+gzip -dc "$scratch/io.gz" > "$scratch/io.json"
+gzip -dc internal/qbmaint/testdata/launch_io.json.gz | cmp - "$scratch/io.json"
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.

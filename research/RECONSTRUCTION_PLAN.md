@@ -582,10 +582,15 @@ but only four date boundaries are exact.
 **[November cycle reconstruction](yt-maint/ACTIVE_CHAIN.md#november-cycle-reconstruction).**
 Paired LLDB and Frida measurements recover the startup phase and all
 1,000 per-port date and timer positions on seven launches. A different
-mount path displaced midnight by one port at 14,750 cycles. Next, isolate
-the pre-launch work and the four recurring long advances. Predict costs
-without an observed schedule and check unseen layouts before adding
-exact profiles.
+mount path displaced midnight by one port at 14,750 cycles.
+
+**[Loader alignment and string allocation](yt-maint/ACTIVE_CHAIN.md#loader-alignment-and-string-allocation).**
+Thirty paired DOS controls cover the loader boundary at 43 to 44 bytes
+and ten full scans verify all four BASIC free-block walks. Startup prediction
+covers the tested 14,750-cycle command and 36–60 byte mount paths.
+Next, separate ordinary record costs by stock, class and interrupt timing,
+generalize startup across rates and test unseen layouts before admitting
+exact replay without a measured schedule.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged

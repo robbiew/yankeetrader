@@ -20,6 +20,7 @@ func EstimatePortClocks(cycles int) (PortClockEstimate, error) {
 	out := PortClockEstimate{Timers: []PortTransition{{1, productionMinute(tickSeconds(start), true)}}}
 	// Work in ten-thousandths of a cycle to preserve the fitted fractions.
 	const unit int64 = 10000
+	const walkPenalty = 34550 * unit // calibrated total overhead per long free run
 	// Median 3,361 in the source traces, rounded to tens.
 	const dateLead = 3360 * unit
 	period := 549254*int64(cycles) - 1100*unit
@@ -36,13 +37,14 @@ func EstimatePortClocks(cycles int) (PortClockEstimate, error) {
 				elapsed -= 190 * unit
 			}
 		}
-		// Four long advances repeated in all three archived host traces.
-		switch i {
-		case 235, 470, 704, 938:
-			elapsed += 34550 * unit
-		}
-		if out.FirstNextDay == 0 && elapsed-dateLead >= (biosDayTicks-start)*period {
+		// Charge walks in call order. A DATE-to-TIMER walk cannot
+		// advance that port's earlier calendar read.
+		step := novemberHeap[i-1]
+		if elapsed-dateLead >= (biosDayTicks-start)*period && out.FirstNextDay == 0 {
 			out.FirstNextDay = i
+		}
+		if step.beforeTimer > 0 {
+			elapsed += walkPenalty
 		}
 		k := int64(len(out.Timers))
 		if elapsed >= k*period {
@@ -51,6 +53,9 @@ func EstimatePortClocks(cycles int) (PortClockEstimate, error) {
 				wrapped = true
 			}
 			out.Timers = append(out.Timers, PortTransition{i, productionMinute(tickSeconds(tick), true)})
+		}
+		if step.beforeSeek > 0 || step.beforeDate > 0 {
+			elapsed += walkPenalty
 		}
 	}
 	return out, nil
