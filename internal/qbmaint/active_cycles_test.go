@@ -99,22 +99,7 @@ func TestNovemberScan(t *testing.T) {
 					t.Fatal("cost", i+1)
 				}
 			}
-			m := &midnightTiming{timerWrap: tc.wrap, dateChange: tc.change}
-			block, _, err := portEconomy(before, s.Ports, portProfile{survivor: true, hiring: true, titled: true, midnight: m})
-			if err != nil {
-				t.Fatal(err)
-			}
-			// The retained file is post-hiring. Apply its tax to the sole funded
-			// port using the before balance, without reading the DOS output.
-			balance, ok := integer([4]byte(before[treasuryOffset:]))
-			if !ok || hiringTax(balance) != 9 {
-				t.Fatal("unexpected Base treasury")
-			}
-			net := encode(balance - hiringTax(balance))
-			copy(block[treasuryOffset-PortStart:], net[:])
-			if fmt.Sprintf("%x", sha256.Sum256(block)) != row.Scan.Ports {
-				t.Fatal("post-tax port block")
-			}
+			checkNovemberBlock(t, before, s.Ports, tc.wrap, tc.change, row.Scan.Ports)
 			for _, bad := range []int64{0, positions[4], 1 << 62} {
 				positions[5] = bad
 				if out, e := ReconstructNovemberScan(tc.rate, positions); e == nil || out.Ports.Days != nil {
@@ -142,5 +127,25 @@ func TestNovemberScanRejectsInvalidInputs(t *testing.T) {
 		if _, err := ReconstructNovemberScan(tc.rate, tc.input); err == nil {
 			t.Fatal(tc.rate, len(tc.input))
 		}
+	}
+}
+
+func checkNovemberBlock(t *testing.T, before []byte, ports EvolvedPortSchedule, wrap, change int, hash string) {
+	t.Helper()
+	m := &midnightTiming{timerWrap: wrap, dateChange: change}
+	block, _, err := portEconomy(before, ports, portProfile{survivor: true, hiring: true, titled: true, midnight: m})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The retained file is post-hiring. Apply its tax to the sole funded
+	// port using the before balance, without reading the DOS output.
+	balance, ok := integer([4]byte(before[treasuryOffset:]))
+	if !ok || hiringTax(balance) != 9 {
+		t.Fatal("unexpected Base treasury")
+	}
+	net := encode(balance - hiringTax(balance))
+	copy(block[treasuryOffset-PortStart:], net[:])
+	if fmt.Sprintf("%x", sha256.Sum256(block)) != hash {
+		t.Fatal("post-tax port block")
 	}
 }

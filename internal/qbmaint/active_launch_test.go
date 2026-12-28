@@ -21,7 +21,8 @@ type launchArchive struct {
 	Headers map[int][]int
 }
 
-func TestNovemberLaunchIO(t *testing.T) {
+func launchControls(t *testing.T) launchArchive {
+	t.Helper()
 	raw, err := os.ReadFile("testdata/launch_io.json.gz")
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != "f144ae11adfb32e5c3613735aea2e8ae2ca9ecdc5d3a4907299b9361d7b62ca7" {
 		t.Fatal("launch archive", err)
@@ -38,6 +39,11 @@ func TestNovemberLaunchIO(t *testing.T) {
 	if len(a.Rows) != 30 || len(a.Headers) != 37 {
 		t.Fatal("incomplete acquisition")
 	}
+	return a
+}
+
+func TestNovemberLaunchIO(t *testing.T) {
+	a := launchControls(t)
 	for _, n := range []int{35, 61} {
 		if _, err := EstimateNovemberStartup(n); err == nil {
 			t.Fatal(n)
