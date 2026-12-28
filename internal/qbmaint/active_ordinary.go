@@ -15,7 +15,7 @@ type NovemberEstimate struct {
 // Interpolate the work before the first large read, after the loader seek
 // and before the first port separately. Only the loader rounds to slices.
 // These knots are the 250-cycle calibration runs, never the midpoint tests.
-func novemberRate(rate int64) (seek, startup, firstDate int64) {
+func novemberGrid(rate int64) (seek, startup, firstDate int64) {
 	grid := [...]struct{ read, tail, setup int64 }{
 		{89112, 53077, 206002},  // 10000
 		{89518, 53151, 204996},  // 10250
@@ -46,6 +46,30 @@ func novemberRate(rate int64) (seek, startup, firstDate int64) {
 	seek = loaderStartup(lerp(a.read, b.read), rate, 0)
 	startup = seek + lerp(a.tail, b.tail)
 	return seek, startup, startup + lerp(a.setup, b.setup)
+}
+
+// The small read at call 18 clips at the ninth slice. Its return
+// overhead is eight cycles, then another 60 to the large loader read.
+// Use the observed plateau and the two downward steps around the edge.
+// Beyond the second step this is an upper bound for choosing the slice,
+// not a prediction of the exact instruction position within it.
+func novemberRate(rate int64) (seek, startup, firstDate int64) {
+	seek, startup, firstDate = novemberGrid(rate)
+	if rate < 10990 || rate > 11025 {
+		return
+	}
+	offset := int64(10907)
+	if rate == 11013 {
+		offset = 10867
+	} else if rate >= 11014 {
+		offset = 10831
+	}
+	smallRead := 8*rate + offset
+	largeRead := min(smallRead+114, 9*rate+8) + 60
+	setup := firstDate - startup
+	seek = loaderStartup(largeRead, rate, 0)
+	startup = seek + 53222
+	return seek, startup, startup + setup
 }
 
 // Fitted TIMER to write-seek cost on the 309 Base stocks. The first
@@ -86,16 +110,26 @@ func novemberIO(seek, rate int64) int64 {
 }
 
 // EstimateNovemberBase predicts the November 6 23:59:59 scan without
-// observed call positions. Only the retained Base port block qualifies.
+// observed call positions. Accept the original Base block or one of
+// the two full-stock commodity permutations checked against DOS.
 // No record is modified. See ACTIVE_CHAIN.md for held-out errors.
 func EstimateNovemberBase(rate int, ports []byte) (NovemberEstimate, error) {
-	var out NovemberEstimate
-	if rate < 10000 || rate > 15000 || len(ports) != RecordSize*PortCount ||
-		fmt.Sprintf("%x", sha256.Sum256(ports)) != "3cf6e02342b1ac58786581fbcd3cdc4a9d37484b0cf83cae72c8762264b2fbbe" {
-		return out, fmt.Errorf("expected November Base ports and 10000..15000 cycles")
+	if rate < 10000 || rate > 15000 || len(ports) != RecordSize*PortCount {
+		return NovemberEstimate{}, fmt.Errorf("expected November Base ports and 10000..15000 cycles")
 	}
-	n := int64(rate)
-	_, startup, date := novemberRate(n)
+	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
+	case "3cf6e02342b1ac58786581fbcd3cdc4a9d37484b0cf83cae72c8762264b2fbbe", // original
+		"368d3c58944a9fbab5a5789fefd534d47bcace28a781e90e699f300a62e7e3ca", // rotate
+		"25fdef901d444e4d15003cf676449bc0a0f1e314d356468f2c3a5cf20829274a": // reverse
+	default:
+		return NovemberEstimate{}, fmt.Errorf("unknown November port layout")
+	}
+	_, startup, date := novemberRate(int64(rate))
+	return estimatePortPositions(int64(rate), startup, date, ports), nil
+}
+
+func estimatePortPositions(n, startup, date int64, ports []byte) NovemberEstimate {
+	var out NovemberEstimate
 	out.Startup = startup
 	walk := func(blocks int) int64 {
 		if blocks > 0 {
@@ -114,5 +148,5 @@ func EstimateNovemberBase(rate int, ports []byte) (NovemberEstimate, error) {
 		seek := timer + stockCost(ports[i*RecordSize:], i, tick, n) + walk(step.beforeSeek)
 		date = novemberIO(seek, n) + walk(step.beforeDate)
 	}
-	return out, nil
+	return out
 }
