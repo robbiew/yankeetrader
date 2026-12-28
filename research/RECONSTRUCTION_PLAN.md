@@ -572,8 +572,13 @@ schedules and do not add to the distinct replay count.
 match startup and production timestamps at 30 additional launch times.
 Six slow scans place midnight within two ports. Across 141 observed timer
 changes the largest miss was four ports, with one extra predicted tick
-at 10,500 cycles. Recover the per-record cost and separate date reads
-before using such estimates to select a replay schedule.
+at 10,500 cycles.
+[Per-port cost estimates](yt-maint/ACTIVE_CHAIN.md#per-port-cost-estimates)
+reuse three earlier cycle traces and ten November 6 scans. Across 12
+held-out runs the model reduces total absolute error from 243 to 103
+ports over 294 timer transitions. The midnight timer is within one port,
+but only four date boundaries are exact. Measure November 6 launch phase
+and per-read costs directly before admitting any new exact profiles.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged

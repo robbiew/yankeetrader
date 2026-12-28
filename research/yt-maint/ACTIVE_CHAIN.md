@@ -794,6 +794,82 @@ done
 go test -count=1 ./internal/qbmaint -run Predict
 ```
 
+### Per-port cost estimates
+
+`EstimatePortClocks(cycles)` estimates the separate date change and
+timer transitions for the same day-310 Base, 23:59:59 launch and
+10,000–15,000 cycle range. Use the returned one-based `FirstNextDay`
+for the first November 7 date read. `Timers` begins at port 1 and
+includes the first port of each subsequent TIMER/60 value. The previous
+`EstimatePortTransitions` remains available as a baseline.
+
+**Measured structure.** The three retained [rollover observations](clock-matrix-controls/rollover)
+come from a different starting world on November 2. For each of the
+1,000 pairs of DOS functions 2A and 2C, compute the entry position as
+`pic × 10000 − cycle_left − cycles`. All three traces give a median
+DATE-to-TIMER interval of 3,361 cycles. TIMER-to-TIMER advances into
+ports 235, 470, 704 and 938 take 49,587, 49,745, 49,257 and 49,354 cycles
+respectively. These are the only advances over 25,000. The traces
+establish the positions of the long steps in that control. Their cause
+and exact costs on the November 6 world remain open.
+
+**Calibration.** Use the eight scans in `prediction_scan.json` and the
+14,000 and 14,750 scans in `rollover.json.gz`. Do not count a date-only
+change as a timer transition. Assume an extra 34,550 cycles at each long
+step and a 3,360-cycle date lead. Fit the timer tick to the midpoint
+between adjacent reads by least squares. The fitted first read costs
+256,686 plus 10.912 times the cycle setting. Each advance costs 16,272,
+less 32 after 512 advances and less 190 after timer wrap. Compare these
+positions to multiples of `54.9254 × cycles − 1100`. The slope changes,
+tick adjustment and startup offset are empirical. They do not describe
+universal instruction counts. The model uses its own predicted wrap.
+
+**Independent checks.** Freeze all predicted timer positions and first
+next-day ports before collecting clean controls. The twelve rates include
+seven selected to exercise predicted splits, so the split frequency is
+not representative. Each fixture entry stores the port block hash and
+raw date and timer runs from two agreeing, unmodified DOS invocations.
+The Go test checks the frozen predictions, compares the two estimators
+on the same controls and rejects each rate through exact midnight replay.
+
+Both estimators produced all 294 transitions without extra ticks. The
+cost model reduced total absolute position error from 243 to 103 ports
+(0.83 to 0.35 per transition), with a worst miss of two. It placed the
+midnight timer exactly six times and the date exactly four times.
+It detected two of four splits and predicted five that did not happen.
+A detected split can still be displaced by a port.
+
+| Cycles | Estimated timer / date | DOS timer / date |
+| --- | --- | --- |
+| 10,100 | 621 / 622 | 622 / 622 |
+| 10,250 | 631 / 631 | 631 / 632 |
+| 10,950 | 675 / 676 | 674 / 675 |
+| 11,000 | 679 / 679 | 678 / 678 |
+| 11,925 | 735 / 736 | 735 / 735 |
+| 12,000 | 740 / 740 | 740 / 740 |
+| 12,775 | 789 / 790 | 790 / 790 |
+| 13,000 | 804 / 804 | 804 / 805 |
+| 13,625 | 843 / 844 | 842 / 842 |
+| 13,750 | 851 / 852 | 850 / 851 |
+| 14,475 | 897 / 898 | 897 / 897 |
+| 14,800 | 918 / 918 | 918 / 918 |
+
+The new scans observe stored output only. Two attempts to attach the
+host observer timed out before readiness. Direct November 6 per-record
+cycle measurements and the launch phase remain unresolved. No model
+output qualifies additional exact replay rates or playable maintenance.
+
+To check the calibration without an emulator, omit the output argument.
+With the pinned host, pass a new file to repeat the held-out observations.
+
+```sh
+python3 scripts/recover_port_costs.py
+scratch=$(mktemp -d)
+python3 scripts/recover_port_costs.py "$scratch/scan.json"
+cmp "$scratch/scan.json" internal/qbmaint/testdata/prediction_cost.json
+go test -count=1 ./internal/qbmaint -run PredictPortCost
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.

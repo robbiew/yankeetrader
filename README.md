@@ -3234,6 +3234,13 @@ through 23:59:59 at two million cycles. `EstimatePortTransitions` placed
 midnight within two ports at six held-out rates. Other transitions missed
 by up to four ports and one predicted tick never occurred. Both estimates
 stay outside playable maintenance and leave saves unchanged.
+
+[Per-port cost estimates](research/yt-maint/ACTIVE_CHAIN.md#per-port-cost-estimates)
+add `EstimatePortClocks(cycles)` for the November 6 23:59:59 Base scan at
+10,000–15,000 cycles. Across 12 new DOS controls the mean timer error
+fell from 0.83 to 0.35 ports. The date boundary matched four times.
+The model missed two splits and predicted five extra splits. Exact
+replay, gameplay and save formats remain unchanged.
 Run `go test -count=1 ./internal/qbmaint -run Predict`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
