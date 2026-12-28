@@ -37,8 +37,8 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor, hiring b
 }
 
 type portProfile struct {
-	survivor, hiring, award, titled bool
-	midnight                        *midnightTiming
+	survivor, hiring, award, titled, partial bool
+	midnight                                 *midnightTiming
 }
 
 func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]byte, EvolvedPortStats, error) {
@@ -117,7 +117,7 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 				if get(101) != 0 || stock != 0 || rate != math.Trunc(rate) || rate > 32766 {
 					return fail("clean capped initial port required")
 				}
-			} else if math.Abs(stock-10*rate) > math.Max(1, stock)*math.Ldexp(1, -22) {
+			} else if !profile.partial && math.Abs(stock-10*rate) > math.Max(1, stock)*math.Ldexp(1, -22) {
 				return fail("only retained full-stock evolved inputs")
 			}
 			stocks[j] = new(big.Rat).SetFloat64(stock)

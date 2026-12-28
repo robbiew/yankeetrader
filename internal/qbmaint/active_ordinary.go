@@ -117,11 +117,7 @@ func EstimateNovemberBase(rate int, ports []byte) (NovemberEstimate, error) {
 	if rate < 10000 || rate > 15000 || len(ports) != RecordSize*PortCount {
 		return NovemberEstimate{}, fmt.Errorf("expected November Base ports and 10000..15000 cycles")
 	}
-	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
-	case "3cf6e02342b1ac58786581fbcd3cdc4a9d37484b0cf83cae72c8762264b2fbbe", // original
-		"368d3c58944a9fbab5a5789fefd534d47bcace28a781e90e699f300a62e7e3ca", // rotate
-		"25fdef901d444e4d15003cf676449bc0a0f1e314d356468f2c3a5cf20829274a": // reverse
-	default:
+	if !fullNovemberLayout(ports) {
 		return NovemberEstimate{}, fmt.Errorf("unknown November port layout")
 	}
 	_, startup, date := novemberRate(int64(rate))
@@ -149,4 +145,14 @@ func estimatePortPositions(n, startup, date int64, ports []byte) NovemberEstimat
 		date = novemberIO(seek, n) + walk(step.beforeDate)
 	}
 	return out
+}
+
+func fullNovemberLayout(ports []byte) bool {
+	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
+	case "3cf6e02342b1ac58786581fbcd3cdc4a9d37484b0cf83cae72c8762264b2fbbe", // original
+		"368d3c58944a9fbab5a5789fefd534d47bcace28a781e90e699f300a62e7e3ca", // rotate
+		"25fdef901d444e4d15003cf676449bc0a0f1e314d356468f2c3a5cf20829274a": // reverse
+		return true
+	}
+	return false
 }

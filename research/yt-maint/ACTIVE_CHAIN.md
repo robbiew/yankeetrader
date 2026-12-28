@@ -1224,8 +1224,7 @@ For the 5,994 complete TIMER-to-write-seek intervals, subtract observed
 IRQ service and the previous long-walk penalty. Holding the measured
 tick fixed, mean absolute cost error was 57.70 cycles using the changed
 stocks versus 86.32 cycles using the original stocks. The fit was not
-retrained on these permutations. Arbitrary inventories, partial stocks,
-unseen command sequences and exact predictive replay remain open.
+retrained on these permutations. The following study extends this to four partial inventories.
 
 #### Verification
 
@@ -1245,6 +1244,112 @@ python3 scripts/pack_port_irq.py "$scratch/native" "$scratch/infill" "$scratch/i
 gzip -dc "$scratch/irq.gz" > "$scratch/irq.json"
 gzip -dc internal/qbmaint/testdata/port_irq.json.gz | cmp - "$scratch/irq.json"
 go test -count=1 ./internal/qbmaint -run 'November|PredictPortCost'
+```
+
+### Partial port inventory and scan drift
+
+`ReplayNovemberPartialPorts` accepts a complete retained YTDATA input,
+the DOSBox rate and 2,004 caller-authenticated clock positions for that
+run. It reconstructs the post-tax 137,000-byte port block. All other
+maintenance phases, the playable path and saves are unchanged.
+
+#### Stock-only changes
+
+Start from the November 6 five-million Base. For the 1,000 non-Earth
+ports change only the three MBF SINGLE stocks at offsets 49, 53 and 57.
+Keep rates, class, coefficients and prior timestamps as found. The
+four profiles are keyed by input digest.
+
+| Layout | Starting inventory per commodity |
+| --- | --- |
+| empty | Zero |
+| half | Half of the stored full amount |
+| eight | Eight times the corresponding daily rate |
+| mixed | Cycle empty, half, eight and original using (zero-based port + commodity) modulo four |
+
+Reuse the evolved-port writer. Multiply the daily rate by elapsed days
+in SINGLE, add the result to stock in the wider accumulator and raise
+the rate only if the sum exceeds ten times the old rate. Recompute the
+class and coefficient signs from the new stocks. Deduct the existing
+nine-credit hiring tax at port two. Only the digest-checked research
+entry accepts these partial layouts.
+
+With measured positions, Go reproduced every post-tax block across
+20 partial and eight additional full-stock scans. The empty, half and
+eight-day runs kept all production rates and classes. Each mixed run
+raised 750 commodity rates and changed 392 port classes, except at
+11,010 cycles/ms where 393 changed. These are the tested five rates
+on the fixed November launch.
+
+#### Predicting scan positions
+
+`EstimateNovemberInventory` takes the 60-byte launch's rate and one of
+seven known input port blocks. The original three full-stock profiles
+remain available separately through `EstimateNovemberBase`. The new
+fit uses the earlier nine full-layout scans and twelve partial scans
+at 10,000, 11,010 and 14,750 cycles/ms. Each supplies 999 complete
+TIMER-to-write-seek intervals. Remove the allocator penalty before
+fitting. The observations include ordinary interrupt costs.
+
+The fit uses a two-day approximation to anticipate comparison branches.
+An empty slot saves about 76 cycles. A full slot adds about 306 cycles
+when production raises its rate. The eight-day group has a small
+three-cycle term. These are empirical costs. Exact replay still uses
+the measured elapsed time and the strict promotion rule.
+
+A small cost error can move a transfer across a millisecond boundary.
+The following transfers may then start repeatedly at the same phase.
+At 14,750 cycles/ms the empty scan ended before midnight, while the
+other three crossed it. The estimator averages 16 simulated scans
+with eight pairs of opposite cost adjustments. The local deterministic
+sequence uses a spread of 85 cycles on partial stocks and 125 on full
+stocks, approximating the observed residual standard deviations of
+roughly 50 and 72 cycles with uniform samples. It never advances game
+RNG state. For full stocks, average these positions with the original
+estimate. Rounding to BIOS ticks happens after averaging.
+
+The earlier 20 full-stock midpoints informed the choice to combine
+models. On those 20,000 records the combined fit reduced TIMER errors
+from 71 to 67 and date errors from four to three. The new controls
+below were collected after freezing each set of predictions. Each
+row covers 8,000 records. Drift is mean absolute error in the
+predicted position of the TIMER call, in DOSBox budget cycles.
+
+| Independent scans | Model | Drift | Wrong TIMER ticks | Wrong dates |
+| --- | --- | ---: | ---: | ---: |
+| Four partial layouts at 12,125 and 14,125 | Single path with inventory costs | 1,387 | 13 | 2 |
+| Same | Averaged paths | 1,676 | 18 | 0 |
+| Original full layout at 10,225 through 14,600 in steps of 625 | Previous estimator | 3,768 | 35 | 2 |
+| Same | Combined estimate | 3,064 | 28 | 2 |
+
+The partial comparison isolates averaging by using the same cost fit
+with zero spread. The single path crossed midnight too early at half-full
+port 926 (14,125 cycles/ms) and mixed port 783 (12,125 cycles/ms).
+Their DOS DATE calls preceded midnight by 3,309 and 2,142 cycles.
+Averaging corrected both dates but increased mean drift and TIMER
+errors. An estimate cannot qualify an exact replay. Arbitrary stock
+levels, threshold-adjacent production, new launch configurations and
+the remaining drift around midnight still require independent controls.
+
+#### Evidence and reproduction
+
+The collector requires matching six-file outputs and four logs between
+each clean and observed DOS pair. Tests reconstruct stock edits in Go,
+check input digests, IRQ markers and post-tax hashes, and reject changed
+inputs or malformed clocks. The acquisition also leaves raw post-tax
+blocks in scratch for comparison. The archive stores their hashes.
+Run the first commands on the pinned host with the same observer as above.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_partial_ports.py "$scratch/train" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_partial_ports.py "$scratch/check" --check --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_partial_ports.py "$scratch/full" --full --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_partial_ports.py "$scratch/ports.gz" --pack "$scratch/train" "$scratch/check" "$scratch/full"
+gzip -dc "$scratch/ports.gz" > "$scratch/ports.json"
+gzip -dc internal/qbmaint/testdata/partial_ports.json.gz | cmp - "$scratch/ports.json"
+python3 scripts/fit_partial_ports.py
+go test -count=1 ./internal/qbmaint -run 'Partial|FullDrift|November'
 ```
 
 ### Day 311 and paired outbreaks

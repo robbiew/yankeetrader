@@ -9,13 +9,16 @@ from recover_port_irq import BOUNDARY, INFILL, ORDER, RATES
 
 
 def pack(native, infill):
+    cases = [(n, 'base') for n in (*BOUNDARY, *INFILL)] + [(n, name) for n in RATES for name in ORDER]
+    return pack_cases((rate, name, infill if rate in INFILL else native) for rate, name in cases)
+
+
+def pack_cases(cases):
     old = json.loads(gzip.decompress((FIXTURES / 'launch_io.json.gz').read_bytes()))
     functions = [e[0] for e in old['rows']['10000-60']]
     result = {}
-    cases = [(n, 'base') for n in (*BOUNDARY, *INFILL)] + [(n, name) for n in RATES for name in ORDER]
-    for rate, name in cases:
+    for rate, name, path in cases:
         key = f'{rate}-{name}'
-        path = infill if rate in INFILL else native
         row = json.loads(gzip.decompress((path / (key+'.json.gz')).read_bytes()))
         calls, positions, markers = [], [], []
         for fn, pic, budget, left, speed in row.pop('events'):

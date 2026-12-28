@@ -41,15 +41,19 @@ def layout(name):
     return files
 
 
-def collect(host, module, rate, name):
-    before = layout(name)
+def collect(host, module, rate, name, *, before=None, retain_ports=False):
+    if before is None:
+        before = layout(name)
     clean, logs, _ = capture(host, module, rate, 60, 'clean', before=before)
     after, output, events = capture(host, module, rate, 60, 'frida',
                                     observer='observe_port_irq.js', before=before)
     if clean != after or logs != output or any(e[4] != rate for e in events):
         raise ValueError((rate, name, 'paired control mismatch'))
-    return dict(events=events, before=SHA(before['YTDATA.DAT']),
+    result = dict(events=events, before=SHA(before['YTDATA.DAT']),
                 files={k: SHA(v) for k, v in clean.items()}, scan=scan(clean))
+    if retain_ports:
+        result['block'] = clean['YTDATA.DAT'][3051*137:4051*137].hex()
+    return result
 
 
 def main():
