@@ -3243,6 +3243,14 @@ The model missed two splits and predicted five extra splits. Exact
 replay, gameplay and save formats remain unchanged.
 Run `go test -count=1 ./internal/qbmaint -run Predict`.
 
+[November cycle reconstruction](research/yt-maint/ACTIVE_CHAIN.md#november-cycle-reconstruction)
+uses measured startup and per-port positions to reproduce seven DOS
+port blocks. At 14,750 cycles the mount path length shifted midnight
+by one port. LLDB and Frida agree on all 14,028 clock reads. The
+observer now reports its failure phase and cleans up early load errors.
+The research API still needs a measured trace for each launch.
+Run `go test -count=1 ./internal/qbmaint -run NovemberScan`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two

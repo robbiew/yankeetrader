@@ -12,6 +12,8 @@ import (
 
 const treasuryOffset = 3052*RecordSize + 89
 
+func hiringTax(balance int) int { return balance / 10 }
+
 func validHiringBalance(day int, b float64) bool {
 	return day == 309 && (b == 100 || b == 1000) || day == 310 && (b == 90 || b == 900) || day == 311 && b == 81 || day == 312 && b == 73
 }
@@ -70,7 +72,7 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult) (gatewayLe
 	raw := func(r, o int, b [4]byte) { copy(w[(r-1)*RecordSize+o:], b[:]) }
 	put := func(r, o, n int) { raw(r, o, encode(n)) }
 	balance := get(3053, 89)
-	h.tax = balance / 10
+	h.tax = hiringTax(balance)
 	put(3053, 89, balance-h.tax)
 	rng := qbrng.New(in.State)
 	index := 0

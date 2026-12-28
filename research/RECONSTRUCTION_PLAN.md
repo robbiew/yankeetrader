@@ -577,8 +577,15 @@ at 10,500 cycles.
 reuse three earlier cycle traces and ten November 6 scans. Across 12
 held-out runs the model reduces total absolute error from 243 to 103
 ports over 294 timer transitions. The midnight timer is within one port,
-but only four date boundaries are exact. Measure November 6 launch phase
-and per-read costs directly before admitting any new exact profiles.
+but only four date boundaries are exact.
+
+**[November cycle reconstruction](yt-maint/ACTIVE_CHAIN.md#november-cycle-reconstruction).**
+Paired LLDB and Frida measurements recover the startup phase and all
+1,000 per-port date and timer positions on seven launches. A different
+mount path displaced midnight by one port at 14,750 cycles. Next, isolate
+the pre-launch work and the four recurring long advances. Predict costs
+without an observed schedule and check unseen layouts before adding
+exact profiles.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged
