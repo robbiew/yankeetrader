@@ -19,7 +19,8 @@ type cycleControl struct {
 	}
 }
 
-func TestNovemberScan(t *testing.T) {
+func novemberControls(t *testing.T) map[string]cycleControl {
+	t.Helper()
 	raw, err := os.ReadFile("testdata/november_cycles.json.gz")
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != "56903e729b88d04dff78023673b27c3abb3b332eab5d3caa3e6f8b7bca78bd38" {
 		t.Fatal("cycle archive", err)
@@ -33,6 +34,11 @@ func TestNovemberScan(t *testing.T) {
 	if err = json.NewDecoder(z).Decode(&cases); err != nil || len(cases) != 7 {
 		t.Fatal("controls", err)
 	}
+	return cases
+}
+
+func TestNovemberScan(t *testing.T) {
+	cases := novemberControls(t)
 	old := readObservations(t, "rollover", "54652533592512e7fa381fe3df3f9c3298d1b8ef8de35403853686cb875af264")
 	before := old["14000"].Before["YTDATA.DAT"]
 	for _, tc := range []struct{ rate, length, start, first, wrap, change int }{

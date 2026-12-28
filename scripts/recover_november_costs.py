@@ -16,7 +16,7 @@ CASES = [(n, 60) for n in (10000, 14000, 14750, 15000, 10250, 13750)] + [(14750,
 SCRIPTS = ROOT / 'scripts'
 
 
-def capture(host, module, rate, length, mode):
+def capture(host, module, rate, length, mode, *, observer="observe_november_cost.js"):
     # The mount command executes before TIME, and can change the PIT phase.
     with tempfile.TemporaryDirectory(dir='/private/tmp', prefix='t'*(length-21)) as folder:
         if len(folder) != length:
@@ -47,7 +47,7 @@ def capture(host, module, rate, length, mode):
             (path / 'launch.json').write_text(json.dumps(argv))
             if mode == 'frida':
                 subprocess.run(['node', str(SCRIPTS / 'capture_maintenance_clock_neutral.mjs'),
-                                str(module), folder, str(SCRIPTS / 'observe_november_cost.js'), 'observed'],
+                                str(module), folder, str(SCRIPTS / observer), 'observed'],
                                check=True, timeout=40, stdout=subprocess.DEVNULL)
                 trace = json.loads((path / 'host-time.json').read_bytes())
                 if trace['errors'] or trace['dropped'] or not trace['observe']:

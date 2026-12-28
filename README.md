@@ -3251,6 +3251,15 @@ observer now reports its failure phase and cleans up early load errors.
 The research API still needs a measured trace for each launch.
 Run `go test -count=1 ./internal/qbmaint -run NovemberScan`.
 
+[Loader alignment and string allocation](research/yt-maint/ACTIVE_CHAIN.md#loader-alignment-and-string-allocation)
+explain the startup shift and the four slow port steps. At 14,750 cycles/ms,
+`EstimateNovemberStartup` predicts the first application TIMER for all 25
+tested ASCII mount lengths from 36 to 60 bytes. The second loader read
+moves one millisecond later at 44 bytes. The port estimator now derives
+the four long intervals from the BASIC string allocator. Ordinary costs
+remain approximate. This research leaves gameplay and saves unchanged.
+Run `go test -count=1 ./internal/qbmaint -run 'NovemberLaunchIO|PredictPortCost'`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two
