@@ -29,6 +29,10 @@ export async function getLocalDevice(){return {
    if(phase==='create')return stall();
    return {message:{connect(fn){message=fn;}},async load(){
     if(phase==='load')return stall();
+    if(phase==='reject'){
+     message({type:'error',description:'unsupported host binary'});
+     return stall();
+    }
     if(phase!=='ready')message({type:'send',payload:{kind:'ready'}});
    }};
   }};
@@ -42,7 +46,7 @@ export async function getLocalDevice(){return {
 @unittest.skipUnless(shutil.which('node'), 'Node required for controller cleanup regression')
 class CaptureDeadlineTests(unittest.TestCase):
     def test_initialization_and_execution_stalls_kill_owned_target(self):
-        for phase in ('attach', 'create', 'load', 'ready', 'resume', 'execution'):
+        for phase in ('attach', 'create', 'load', 'ready', 'resume', 'execution', 'reject'):
             with self.subTest(phase=phase), tempfile.TemporaryDirectory() as temp:
                 root=Path(temp); module=root/'frida/build/src/frida.mjs'; module.parent.mkdir(parents=True)
                 (root/'frida/package.json').write_text(json.dumps({'name':'frida','version':'17.23.2'}))
@@ -65,7 +69,9 @@ class CaptureDeadlineTests(unittest.TestCase):
                 self.assertLess(elapsed,4,report)
                 self.assertFalse(report['success']);self.assertTrue(report['forced'])
                 self.assertTrue(report['process_exited']);self.assertNotIn('cleanup_error',report)
-                self.assertIn('including initialization',report['error'])
+                self.assertEqual(report['failure_phase'], 'load' if phase=='reject' else phase)
+                expected='unsupported host binary' if phase=='reject' else 'including initialization'
+                self.assertIn(expected,report['error'])
                 with self.assertRaises(ProcessLookupError):os.kill(int(pidfile.read_text()),0)
 
 

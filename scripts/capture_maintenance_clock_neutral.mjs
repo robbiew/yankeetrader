@@ -28,24 +28,33 @@ async function terminateOwned(){
  throw new Error('owned process did not exit after SIGKILL');
 }
 const outcome={mode,frida:fridaIdentity,node_version:process.version,started:new Date().toISOString()};
+let phase='import';
 try {
  const frida=await bounded(import(pathToFileURL(modulePath).href));
+ phase='device';
  device=await bounded(frida.getLocalDevice());
  device.output.connect((id,fd,data)=>{if(id===pid&&data)logs.push({fd,data:Buffer.from(data)});});
+ phase='spawn';
  pid=await bounded(device.spawn(argv[0],{argv,env:{SDL_VIDEODRIVER:'dummy',SDL_AUDIODRIVER:'dummy'},stdio:'pipe'}).then(value=>{pid=value;if(expired){try{process.kill(pid,'SIGKILL');}catch(e){if(e.code!=='ESRCH')throw e;}}return value;}));
+ phase='attach';
  const session=await bounded(device.attach(pid));
  const detached=new Promise(resolve=>session.detached.connect(r=>{reason=r;resolve();}));
  const config={observe:mode==='observed',output:path.join(directory,'host-time.json')};
  const source='const CONFIG='+JSON.stringify(config)+';\n'+fs.readFileSync(observerPath,'utf8');
  fs.writeFileSync(path.join(directory,'loaded-observer.js'),source);
+ phase='create';
  const script=await bounded(session.createScript(source));
  const readyPromise=new Promise((resolve,reject)=>script.message.connect(message=>{
   messages.push(message);
   if(message.type==='error')reject(new Error(message.description));
   if(message.type==='send'&&message.payload.kind==='ready'){ready=true;resolve();}
  }));
- await bounded(script.load());await bounded(readyPromise);
+ // Listen for a rejected readiness promise before load can emit errors.
+ phase='load';
+ await bounded(Promise.all([readyPromise,Promise.resolve().then(()=>script.load()).then(()=>{phase='ready';})]));
+ phase='resume';
  await bounded(device.resume(pid));
+ phase='execution';
  await bounded(detached);
  outcome.detached_reason=reason;
  outcome.pid=pid;outcome.forced=false;
@@ -58,7 +67,7 @@ try {
  if(flushed.length!==1||flushed[0].payload.bytes!==flushed[0].payload.expected_bytes)throw new Error('incomplete trace flush');
  outcome.success=true;
 }catch(e){
- outcome.success=false;outcome.error=String(e);
+ outcome.failure_phase=phase;outcome.success=false;outcome.error=String(e);
  try{await terminateOwned();}catch(cleanup){outcome.cleanup_error=String(cleanup);}
  outcome.forced=forced;process.exitCode=1;
 }finally{

@@ -854,9 +854,7 @@ A detected split can still be displaced by a port.
 | 14,475 | 897 / 898 | 897 / 897 |
 | 14,800 | 918 / 918 | 918 / 918 |
 
-The new scans observe stored output only. Two attempts to attach the
-host observer timed out before readiness. Direct November 6 per-record
-cycle measurements and the launch phase remain unresolved. No model
+These twelve scans observed stored output only. No model
 output qualifies additional exact replay rates or playable maintenance.
 
 To check the calibration without an emulator, omit the output argument.
@@ -868,6 +866,84 @@ scratch=$(mktemp -d)
 python3 scripts/recover_port_costs.py "$scratch/scan.json"
 cmp "$scratch/scan.json" internal/qbmaint/testdata/prediction_cost.json
 go test -count=1 ./internal/qbmaint -run PredictPortCost
+```
+
+### November cycle reconstruction
+
+`ReconstructNovemberScan` takes the fixed cycle setting and 2,004 measured
+positions for the five-million Mercenary Base on November 6 at 23:59:59.
+The first four calls are TIMER, DATE, TIMER, DATE. Then each port reads
+DATE followed by TIMER. Positions count emulated budget units from PIC
+origin. Setting the DOS wall clock leaves a fractional tick in progress.
+Starting a fresh tick at TIME would lose that phase.
+
+| Cycles | Mount path bytes | Startup TIMER position | First port TIMER position | Midnight TIMER / DATE port |
+| --- | --- | --- | --- | --- |
+| 10,000 | 60 | 153100 | 363275 | 615 / 615 |
+| 10,250 | 60 | 155674 | 364843 | 631 / 632 |
+| 13,750 | 60 | 191109 | 402570 | 850 / 851 |
+| 14,000 | 60 | 193609 | 405542 | 866 / 866 |
+| 14,750 | 60 | 201183 | 413880 | 915 / 916 |
+| 15,000 | 60 | 203683 | 417821 | 930 / 930 |
+| 14,750 | 36 | 186433 | 399130 | 916 / 917 |
+
+With 14,750 cycles, shortening the ASCII mount path from 60 bytes to
+36 shifted both positions by exactly one millisecond of budget. This
+changed production in YTDATA.DAT. The previously qualified midnight
+schedule assumes the original launch layout. A matching rate and wall
+clock alone cannot identify the schedule.
+
+Each retained row contains the DOS function, PIC tick, CPU_Cycles,
+CPU_CycleLeft, CPU_CycleMax and BIOS tick at entry. Compute the position
+as `(PIC_Ticks + 1) × rate − CPU_Cycles − CPU_CycleLeft`. The extra
+millisecond includes the current budget. Convert to elapsed ticks with
+`floor(position × 1193182 / (65536 × 1000 × rate))`. Add the launch
+tick 1,573,021 and wrap at 1,573,040. The captured BIOS values check
+this computation independently. The Go calculation consumes neither
+those values nor the saved timestamps.
+
+All seven runs show long TIMER advances into ports 235, 470, 704 and
+938 (50,571–51,071 units). Median DATE-to-TIMER costs span 3,354–3,358,
+with individual gaps as large as 37,969. A fixed lead misses that spread.
+The tests check 14,028 BIOS reads, 7,000 stored date/timer pairs and
+seven complete port block hashes after applying the existing nine-credit
+tax on port 2. They also reuse the two relevant 0085 startup operands and
+six-file archives. The new observations measure the scan only. Predicting
+the launch phase and variable costs for unseen layouts without traces
+remains open. Exact replay admission and playable saves are unchanged.
+
+#### Observer and reproduction
+
+The original two Frida timeouts occurred before readiness. Their specific
+cause remains unknown. A later retry reached script loading and exposed
+a separate incompatibility. The historical observer checks DOSBox 0.83.0,
+while this host runs 0.83.1. The new observer checks the installed arm64
+UUID and handler signature. The controller now records failure phase
+and handles an early script rejection during load so owned-process
+cleanup still runs. Historical sources and observations stay frozen.
+
+The pinned executable hash is in `recover_active_chain.py`. On this build
+Frida observes DOS_21Handler entry at module offset db690. LLDB uses the
+four clock branches of that handler, resolved from the jump table at
+3e8ab8. Both read the BIOS tick at guest 046c. The acquisition compares
+the first four application clocks and all port events exactly, excluding
+shell clock setup and later maintenance calls. It requires all six files
+and four logs to agree across two clean executions and both observers.
+Only the paired rows, six file hashes, port hash and compact raw clock
+runs are retained.
+
+Run the portable tests with Go and Node. For acquisition on the original
+macOS host, set FRIDA_MODULE to the installed Frida 17.23.2
+`build/src/frida.js` and use the installed LLDB. Each run gets a fresh
+drive under /private/tmp.
+
+```sh
+go test -count=1 ./internal/qbmaint -run NovemberScan
+python3 scripts/test_capture_maintenance_clock_deadline.py
+scratch=$(mktemp -d)
+python3 scripts/recover_november_costs.py "$scratch/nov.gz" --frida-module "$FRIDA_MODULE"
+gzip -dc "$scratch/nov.gz" > "$scratch/observed.json"
+gzip -dc internal/qbmaint/testdata/november_cycles.json.gz | cmp - "$scratch/observed.json"
 ```
 
 ### Day 311 and paired outbreaks
