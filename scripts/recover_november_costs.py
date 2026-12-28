@@ -16,13 +16,13 @@ CASES = [(n, 60) for n in (10000, 14000, 14750, 15000, 10250, 13750)] + [(14750,
 SCRIPTS = ROOT / 'scripts'
 
 
-def capture(host, module, rate, length, mode, *, observer="observe_november_cost.js"):
+def capture(host, module, rate, length, mode, *, observer="observe_november_cost.js", before=None):
     # The mount command executes before TIME, and can change the PIT phase.
     with tempfile.TemporaryDirectory(dir='/private/tmp', prefix='t'*(length-21)) as folder:
         if len(folder) != length:
             raise RuntimeError('unexpected DOS mount path length')
         path = Path(folder)
-        for name, data in world().items():
+        for name, data in (world() if before is None else before).items():
             (path / name).write_bytes(data)
         for name in ('YTMAINT.EXE', 'BRUN30.EXE'):
             data = (ROOT / 'archive/dos-original' / name).read_bytes()

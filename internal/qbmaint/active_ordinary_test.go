@@ -113,7 +113,7 @@ func TestNovemberOrdinaryDOS(t *testing.T) {
 	if edge != want {
 		t.Fatalf("edge timing metrics %v, want %v", edge, want)
 	}
-	_, startup, _ := novemberRate(11010)
+	_, startup, _ := novemberGrid(11010)
 	if controls[11010].Positions[122]-startup != 11010 {
 		t.Fatal("changed edge miss")
 	}
@@ -139,17 +139,17 @@ func compareNovemberRates(t *testing.T, controls map[int]ordinaryTrace, rates []
 				t.Fatal("call order", n, j)
 			}
 		}
-		got, err := EstimateNovemberBase(n, ports)
-		if err != nil {
-			t.Fatal(err)
-		}
+		// Preserve the original interpolation benchmark, including its
+		// documented miss. The refined model is checked independently.
+		_, start, date := novemberGrid(rate)
+		got := estimatePortPositions(rate, start, date, ports)
 		delta := abs(got.Startup - p[122])
 		validation := n%250 != 0
 		if !validation && (delta != 0 || got.Date[0] != p[884]) {
 			t.Fatal("calibration", n)
 		}
 		if validation {
-			if seek, _, _ := novemberRate(rate); seek == p[25] {
+			if seek, _, _ := novemberGrid(rate); seek == p[25] {
 				phase++
 			}
 			if delta == 0 {

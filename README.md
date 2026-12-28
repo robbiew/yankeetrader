@@ -3269,6 +3269,15 @@ Measured positions reproduce all 47 DOS port blocks. Estimates remain
 research-only and leave playable maintenance and save compatibility unchanged.
 Run `go test -count=1 ./internal/qbmaint -run NovemberOrdinary`.
 
+[Loader edge, timer interrupts and changed stocks](research/yt-maint/ACTIVE_CHAIN.md#loader-edge-timer-interrupts-and-changed-stocks)
+documents the fix for the 11,010 startup miss. The first application TIMER
+now matches DOS at every integer rate from 10,990 through 11,025 for this
+launch. Go separates 1,041 measured timer interrupts from port work.
+With measured clocks, all 39 new post-tax port blocks match DOS. On two
+reordered full-stock layouts at three rates, prediction missed 27 of 6,000
+TIMER ticks and two dates. Playable maintenance and saves are unchanged.
+Run `go test -count=1 ./internal/qbmaint -run 'NovemberLoaderEdge|NovemberIRQ'`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two

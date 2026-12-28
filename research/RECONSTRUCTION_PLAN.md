@@ -593,9 +593,15 @@ covers the tested 14,750-cycle command and 36–60 byte mount paths.
 The 60-byte Base estimator models stock comparisons, midnight and
 slice-limited I/O. It uses 21 calibration rates and was tested at 20
 midpoints and six nearby rates. Measured positions reproduce 47 full
-port blocks. Five of six edge startups match exactly. Resolve the
-one-slice miss at 11,010, isolate interrupt overhead and validate
-changed stock layouts before admitting replay without measured positions.
+port blocks. Five of six original edge startups match exactly.
+
+**[Loader edge and IRQ accounting](yt-maint/ACTIVE_CHAIN.md#loader-edge-timer-interrupts-and-changed-stocks).**
+The local read and seek rule resolves the 11,010 miss across 36 consecutive
+rates. The new traces isolate 1,041 timer interrupts and verify 39 port
+blocks with measured clocks, including two full-stock permutations at
+three rates. Next, test partial inventories, investigate remaining scan
+drift and check independent launch layouts before admitting replay
+without measured positions.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged

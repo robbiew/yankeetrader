@@ -1117,9 +1117,8 @@ to measured positions.
 
 Separately, using measured positions, Go reproduces all 47,000 timestamp
 pairs and 47 complete post-tax port block hashes. This checks the port
-phase. It does not qualify a six-file predictive replay. Next, isolate
-the shell discontinuity around 11,010, measure interrupt costs and test
-changed stock layouts before extending admission.
+phase. It does not qualify a six-file predictive replay. The following study revisits
+the local startup miss and tests changed cargo layouts.
 
 #### Reproduction
 
@@ -1141,6 +1140,111 @@ gzip -dc "$scratch/costs.gz" > "$scratch/costs.json"
 gzip -dc internal/qbmaint/testdata/ordinary_costs.json.gz | cmp - "$scratch/costs.json"
 python3 scripts/fit_ordinary_costs.py
 go test -count=1 ./internal/qbmaint -run NovemberOrdinary
+```
+
+### Loader edge, timer interrupts and changed stocks
+
+The earlier interpolation missed 11,010 cycles/ms because the small
+loader read just before the two large reads can consume the rest of
+a DOSBox slice. This is visible before any timer interrupt in the scan.
+Keep the original grid and its measured errors as a regression baseline.
+The refined `EstimateNovemberBase` changes the launch calculation only
+from 10,990 to 11,025 inclusive on the same 60-byte mount.
+
+#### Local startup rule
+
+Let `n` be cycles/ms and `p[j]` the absolute budget position of DOS call
+`j` counting from zero. Call 18 is a read. The cost to seek 19 is
+114 cycles when enough budget remains. Otherwise the seek starts eight
+cycles into the next slice. Calls 19 through 23 add another 60 cycles.
+The local relation is `p[23] = min(p[18]+114, 9*n+8)+60`. The table gives
+positions relative to the ninth boundary, then the absolute first
+application TIMER.
+
+| n | Read 18 | Seek 19 | Large read 23 | TIMER 122 |
+| ---: | ---: | ---: | ---: | ---: |
+| 11,010 | −103 | +8 | +68 | 174,355 |
+| 11,012 | −105 | +8 | +68 | 174,377 |
+| 11,013 | −146 | −32 | +28 | 174,388 |
+| 11,014 | −183 | −69 | −9 | 163,385 |
+
+For choosing the slice, the local model uses the observed call 18
+offset from `8*n`. The 10,907 plateau suffices while the small read
+clips. The offset steps down to 10,867 and then 10,831. Later offsets
+are at most 10,831 in this window. The large reads place seek 25
+at `(floor(p[23]/n)+2)*n+23`. The observed tail to TIMER costs 53,222.
+These are local observations. The rule does not explain every earlier
+shell instruction or predict the exact call 18 position across hosts.
+
+The first application TIMER matches at every integer rate from 10,990
+to 11,025. The local fit uses 16 new boundary controls and six existing
+launches, with a second 11,010 run to check the observer. Fourteen
+additional rates inside the clipped region check the rule independently.
+Both sides of the jump are calibrated. The 11,006 observer process failed
+once during parallel collection. A fresh isolated pair succeeded. No data
+from the failed attempt are used.
+
+#### IRQ0 accounting
+
+The observer uses the same pinned executable and DOS handler as the
+loader study. At arm64 image offsets 0xc6a90 and 0xc7838 it records
+entry to CPU_Interrupt and CPU_IRET. The marker stream keeps the
+next DOS call index, event and absolute budget position. Event 264
+is vector 8, 284 is the nested vector 1Ch, and −1 marks each return.
+The observer leaves guest code and data unchanged.
+
+`IsolateNovemberIRQs` pairs the outer events. Its service interval
+includes the nested interrupt once and ends at entry to the outer
+IRET. It excludes work after that point. Delay is the gap from the
+nominal PIT edge rounded down to the observed interrupt entry. It can
+include ordinary guest work. Only service is subtracted from the
+containing DOS interval. The fitted scan already includes interrupt
+time on average, so adding a second fixed charge would count it twice.
+
+Across the 39 new traces all 1,041 interrupts occurred during the port
+scan. The first therefore cannot cause the startup jump. Service cost
+totaled 24,003 cycles. Durations of 21 through 26 cycles occurred 4,
+89, 857, 31, 54 and 6 times respectively. The longest entry delay
+was 547 cycles. These are DOSBox budget measurements and do not
+measure host CPU time or explain all sources of scheduling delay.
+
+#### Full-stock permutations
+
+At 10,000, 11,010 and 14,750 cycles/ms, rotate cargo columns to
+2/3/1 or reverse them to 3/2/1 in all 1,000 ports. Move the four-byte
+stocks, rates and signed coefficients together and remap the port class.
+The independent Go construction must reproduce the input digest.
+The estimator admits only these two additional block hashes. No changes
+to modern saves, playable maintenance or exact replay admission follow.
+
+With measured clocks, Go reproduced all 39 post-tax port blocks and
+39,000 stored timestamp pairs. With predicted clocks, the six changed
+layouts missed 27 TIMER ticks and two dates across 6,000 records.
+For the 5,994 complete TIMER-to-write-seek intervals, subtract observed
+IRQ service and the previous long-walk penalty. Holding the measured
+tick fixed, mean absolute cost error was 57.70 cycles using the changed
+stocks versus 86.32 cycles using the original stocks. The fit was not
+retrained on these permutations. Arbitrary inventories, partial stocks,
+unseen command sequences and exact predictive replay remain open.
+
+#### Verification
+
+Each new control pairs a clean run with the interrupt observer. The
+collector compares six files and four logs, and packing matches all
+6,880 DOS functions against the earlier launch trace. Go checks the
+overlapping original layouts against the stored positions and file hashes.
+The archive retains positions, nested markers, input and output hashes
+and port summaries. Run the acquisition on the pinned host with fresh
+output directories. The Go tests need only the retained evidence.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_port_irq.py "$scratch/native" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_irq.py "$scratch/infill" --infill --frida-module "$FRIDA_MODULE"
+python3 scripts/pack_port_irq.py "$scratch/native" "$scratch/infill" "$scratch/irq.gz"
+gzip -dc "$scratch/irq.gz" > "$scratch/irq.json"
+gzip -dc internal/qbmaint/testdata/port_irq.json.gz | cmp - "$scratch/irq.json"
+go test -count=1 ./internal/qbmaint -run 'November|PredictPortCost'
 ```
 
 ### Day 311 and paired outbreaks
