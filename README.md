@@ -3287,6 +3287,14 @@ but increased TIMER mismatches from 13 to 18. Estimates remain research-only.
 Playable maintenance and saves are unchanged.
 Run `go test -count=1 ./internal/qbmaint -run 'Partial|FullDrift|November'`.
 
+[Promotion edges and repeated transfer clipping](research/yt-maint/ACTIVE_CHAIN.md#promotion-edges-and-repeated-transfer-clipping)
+covers nine scans near the opening promotion threshold across three
+speeds (three layouts per speed) and five empty scans. All 14 post-tax
+blocks match DOS with measured clocks. The pinned host charges 548 cycles
+per 137-byte write and 548–562 per read across 5,994 observed transfers.
+Predicting guest resumption after budget overruns remains open. These
+controls leave playable maintenance, saves and timing forecasts unchanged.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two
