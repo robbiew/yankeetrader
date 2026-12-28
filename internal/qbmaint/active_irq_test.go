@@ -19,8 +19,13 @@ type irqRun struct {
 
 func irqControls(t *testing.T) map[string]irqRun {
 	t.Helper()
-	b, err := os.ReadFile("testdata/port_irq.json.gz")
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != "1426a8d5b60f031c419e8d3dba83adbca1bf29a514ff1db310d46303aeba23b6" {
+	return loadIRQArchive(t, "port_irq", "1426a8d5b60f031c419e8d3dba83adbca1bf29a514ff1db310d46303aeba23b6", 39)
+}
+
+func loadIRQArchive(t *testing.T, name, digest string, count int) map[string]irqRun {
+	t.Helper()
+	b, err := os.ReadFile("testdata/" + name + ".json.gz")
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != digest {
 		t.Fatal("IRQ archive", err)
 	}
 	z, err := gzip.NewReader(bytes.NewReader(b))
@@ -29,7 +34,7 @@ func irqControls(t *testing.T) map[string]irqRun {
 	}
 	defer z.Close()
 	var runs map[string]irqRun
-	if err = json.NewDecoder(z).Decode(&runs); err != nil || len(runs) != 39 {
+	if err = json.NewDecoder(z).Decode(&runs); err != nil || len(runs) != count {
 		t.Fatal("IRQ controls", err)
 	}
 	return runs
@@ -99,6 +104,12 @@ func checkIRQBlock(t *testing.T, n int, run irqRun, before []byte) (timerErrors,
 	if err != nil || estimate.Startup != p[122] {
 		t.Fatal("startup", n, err)
 	}
+	return checkFullTrace(t, n, run, before, estimate)
+}
+
+func checkFullTrace(t *testing.T, n int, run irqRun, before []byte, estimate NovemberEstimate) (timerErrors, dateErrors int) {
+	t.Helper()
+	p := run.Positions
 	tick := func(at int64) int64 { return at * 1193182 / (65536000 * int64(n)) }
 	clocks := []int64{p[122], p[131], p[657], p[658]}
 	wrap, change := 0, 0

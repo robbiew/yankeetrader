@@ -599,8 +599,15 @@ port blocks. Five of six original edge startups match exactly.
 The local read and seek rule resolves the 11,010 miss across 36 consecutive
 rates. The new traces isolate 1,041 timer interrupts and verify 39 port
 blocks with measured clocks, including two full-stock permutations at
-three rates. Next, test partial inventories, investigate remaining scan
-drift and check independent launch layouts before admitting replay
+three rates.
+
+**[Partial inventory and scan drift](yt-maint/ACTIVE_CHAIN.md#partial-port-inventory-and-scan-drift).**
+Four stock-only edits and eight additional full-stock controls reproduce
+28 post-tax blocks with measured clocks. Combining forecasts reduces
+full-stock drift. On partial stock, averaging fixes both single-path
+date misses but increases TIMER errors. Next, investigate repeated
+slice clipping and test stocks just below, at and above the promotion
+threshold. Check independent launch layouts before admitting replay
 without measured positions.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check

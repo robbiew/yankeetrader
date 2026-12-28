@@ -3278,6 +3278,15 @@ reordered full-stock layouts at three rates, prediction missed 27 of 6,000
 TIMER ticks and two dates. Playable maintenance and saves are unchanged.
 Run `go test -count=1 ./internal/qbmaint -run 'NovemberLoaderEdge|NovemberIRQ'`.
 
+[Partial port inventory and scan drift](research/yt-maint/ACTIVE_CHAIN.md#partial-port-inventory-and-scan-drift)
+covers empty, half-full, eight-day and mixed inventories. With measured
+clocks, Go reproduced all 28 new DOS port blocks. On 8,000 independent
+full-stock records the combined estimator reduced TIMER mismatches from
+35 to 28. On 8,000 partial records, averaging eliminated two date errors
+but increased TIMER mismatches from 13 to 18. Estimates remain research-only.
+Playable maintenance and saves are unchanged.
+Run `go test -count=1 ./internal/qbmaint -run 'Partial|FullDrift|November'`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two
