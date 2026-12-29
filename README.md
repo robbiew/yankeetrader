@@ -3298,7 +3298,8 @@ dispatch millisecond and combined budget for all 23,976 transfers. All
 12 port blocks match with measured clocks, including quarter stock.
 On ten changed launches the prior full-scan fit misses 96 TIMER ticks
 and four dates in 10,000 records. Playable maintenance, saves and public
-forecast inputs are unchanged.
+forecast inputs are unchanged. Both capture and packing reject incomplete
+queue traces. Run `python3 scripts/test_recover_port_resume.py` to check this.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

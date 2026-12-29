@@ -10,6 +10,49 @@ from recover_november_costs import capture, HOST, SHA, SCRIPTS
 from recover_partial_ports import layout
 
 
+def validate_trace(events, rate):
+    """Require the complete handler, optional tick and dispatch for each transfer."""
+    if not isinstance(events, list) or len(events) != 6880:
+        raise ValueError('incomplete DOS trace')
+    previous = 0
+    for i, row in enumerate(events):
+        if (not isinstance(row, list) or len(row) < 5 or
+                any(type(x) is not int for x in row) or row[4] != rate):
+            raise ValueError(('entry', i))
+        ah, pic, cycles, left = row[:4]
+        position = (pic+1)*rate-cycles-left
+        if not (0 <= cycles <= rate and 0 <= left <= rate-cycles and
+                previous < position < 2000*rate):
+            raise ValueError(('position', i))
+        previous = position
+        if i < 884:
+            continue
+        if ah != (42, 44, 66, 64, 66, 63)[(i-884) % 6]:
+            raise ValueError(('call order', i))
+        if ah not in (63, 64):
+            continue
+        debit = 548 + (min(rate//1024, cycles) if ah == 63 else 0)
+        entry = [pic, cycles-debit, left]
+        if row[5:10] != [137, *entry, debit]:
+            raise ValueError(('handler', i))
+        budget = cycles+left-debit
+        at = 10
+        if budget <= 0:
+            exhausted = [pic, 0, budget]
+            while row[at:at+7] == [*entry, 0, *exhausted]:
+                at += 7
+                entry = exhausted
+            pic += 1
+            budget = rate
+            entry = [pic, 0, budget]
+            if at == 10 or row[at:at+6] != [*exhausted, *entry]:
+                raise ValueError(('tick', i))
+            at += 6
+        if (len(row) != at+7 or row[at:at+5] != [*entry, 1, pic] or
+                row[-2] <= 0 or row[-1] < 0 or sum(row[-2:]) != budget):
+            raise ValueError(('dispatch', i))
+
+
 def measure(host, module, rate, length, name):
     before = inventory(name)
     files, logs, _ = capture(host, module, rate, length, 'clean', before=before)
@@ -19,7 +62,8 @@ def measure(host, module, rate, length, name):
                              + (SCRIPTS / 'observe_port_resume.js').read_bytes())
         after, output, events = capture(host, module, rate, length, 'frida',
                                         before=before, observer=observer)
-    if files != after or logs != output or len(events) != 6880 or any(e[4] != rate for e in events):
+    validate_trace(events, rate)
+    if files != after or logs != output:
         raise ValueError((rate, length, name))
     return dict(events=events, files={k: SHA(v) for k, v in files.items()},
                 before=SHA(before['YTDATA.DAT']))
@@ -60,6 +104,7 @@ def main():
         for n, length, name in CASES:
             key = f'{n}-{length}-{name}'
             row = json.loads((args.pack / (key+'.json')).read_bytes())
+            validate_trace(row.get('events'), n)
             # Independent clean launch to authenticate the retained block.
             before = inventory(name)
             files, _, _ = capture(host, None, n, length, 'clean', before=before)
