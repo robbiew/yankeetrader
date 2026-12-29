@@ -2,6 +2,8 @@
 import gzip
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -9,6 +11,18 @@ from recover_port_callbacks import FIXTURES, HELD_DIGEST, OBSERVED, pack
 
 
 class CallbackControls(unittest.TestCase):
+    def test_pack_requires_whole_set(self):
+        script = Path(__file__).with_name('recover_port_callbacks.py')
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / 'out.gz'
+            result = subprocess.run([sys.executable, str(script), str(target),
+                                     '--case', '14750-60-empty', '--pack', folder],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn('--case', result.stderr)
+            self.assertIn('--pack', result.stderr)
+            self.assertFalse(target.exists())
+
     def test_frozen_cases(self):
         for name, digest, key in [('callbacks', OBSERVED, '14750-60-empty'),
                                   ('callbacks_held', HELD_DIGEST, '14625-55-quarter')]:

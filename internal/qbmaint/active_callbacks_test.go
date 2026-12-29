@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io"
 	"maps"
 	"math"
 	"os"
@@ -31,30 +32,83 @@ type callbackRun struct {
 
 func callbackControls(t *testing.T) map[string]callbackRun {
 	t.Helper()
-	return loadCallbacks(t, "callbacks", 11, "5726eabb8f3bb661be1fb213d9b569b611f85577d40f0bb186469b80ecf0f65f")
+	return loadCallbacks(t, "callbacks", 11, "6a83f096b210550a1c3d70576535699ac507fe79de1954e2a06162d7cfeeb2bb")
 }
 
 func loadCallbacks(t *testing.T, name string, count int, hash string) map[string]callbackRun {
 	t.Helper()
 	b, err := os.ReadFile("testdata/" + name + ".json.gz")
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != hash {
-		t.Fatal("callback archive", err)
-	}
-	z, err := gzip.NewReader(bytes.NewReader(b))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer z.Close()
-	var runs map[string]callbackRun
-	if err = json.NewDecoder(z).Decode(&runs); err != nil || len(runs) != count {
-		t.Fatal(err, len(runs))
+	runs, err := decodeCallbacks(b, hash)
+	if err != nil || len(runs) != count {
+		t.Fatal(name, err, len(runs))
 	}
 	return runs
 }
 
+func decodeCallbacks(b []byte, hash string) (map[string]callbackRun, error) {
+	z, err := gzip.NewReader(bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	defer z.Close()
+	raw, err := io.ReadAll(z)
+	if err != nil {
+		return nil, err
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != hash {
+		return nil, fmt.Errorf("changed callback observations")
+	}
+	var runs map[string]callbackRun
+	if err = json.Unmarshal(raw, &runs); err != nil {
+		return nil, err
+	}
+	return runs, nil
+}
+
+func TestNovemberCallbackCompression(t *testing.T) {
+	raw := []byte(`{"example":{}}`)
+	digest := fmt.Sprintf("%x", sha256.Sum256(raw))
+	for _, level := range []int{gzip.NoCompression, gzip.BestCompression} {
+		var b bytes.Buffer
+		w, err := gzip.NewWriterLevel(&b, level)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = w.Write(raw); err != nil {
+			t.Fatal(err)
+		}
+		if err = w.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if rows, err := decodeCallbacks(b.Bytes(), digest); err != nil || len(rows) != 1 {
+			t.Fatal(level, err)
+		}
+		if _, err := decodeCallbacks(b.Bytes(), "wrong"); err == nil {
+			t.Fatal("bad digest")
+		}
+		if _, err := decodeCallbacks(b.Bytes()[:b.Len()-1], digest); err == nil {
+			t.Fatal("missing trailer")
+		}
+	}
+}
+
+func TestNovemberMountIOAnchor(t *testing.T) {
+	for _, target := range []int{52, 54} {
+		if _, err := EstimateNovemberMountIO(15000, 52, target, 115089, 115090, 119634, 188683); err == nil {
+			t.Fatal("invalid exit accepted", target)
+		}
+	}
+	if got, err := EstimateNovemberMountIO(15000, 52, 52, 104178, 115090, 119634, 188683); err != nil || got != 188683 {
+		t.Fatal(got, err)
+	}
+}
+
 func TestNovemberCallbackDOS(t *testing.T) {
 	runs, queues, prior := callbackControls(t), queueControls(t), resumeControls(t)
-	held := loadCallbacks(t, "callbacks_held", 2, "492a3da8a4c855f2d70a9aa8a1041a965f901859668b5c29c17fde3dea567aac")
+	held := loadCallbacks(t, "callbacks_held", 2, "1881989d3764dc8270be793e445cd53d768cfdf84c1a7353296a53867935283c")
 	for key, row := range held {
 		runs[key] = row
 		queues[key] = queueRun{Heads: row.Heads}

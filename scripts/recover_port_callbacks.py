@@ -80,9 +80,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('--frida-module', type=Path)
-    parser.add_argument('--case', choices=CALLBACKS+HELD+MOUNTS)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--case', choices=CALLBACKS+HELD+MOUNTS)
     parser.add_argument('--held', action='store_true', help='use the independent deadline checks')
-    parser.add_argument('--pack', type=Path)
+    selection.add_argument('--pack', type=Path)
     args = parser.parse_args()
     resume, queue = [json.loads(gzip.decompress((FIXTURES / (k+'.json.gz')).read_bytes()))
                      for k in ('resume', 'queue')]

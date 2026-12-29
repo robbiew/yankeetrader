@@ -3312,6 +3312,9 @@ launch including DOS call 8, the revised estimator matches all 30 changed
 launches and the earlier 25-length series. Go reconstructs all 11,988 next
 deadlines from measured entry state, including 9,974 changed queue heads.
 Predicting that state from launch remains open. Gameplay and saves are unchanged.
+The estimator validates the reference interval even for equal lengths.
+Go verifies the same decompressed JSON as the Python packer. Use `--case`
+for collection only and `--pack` for a complete set.
 Run `go test ./internal/qbmaint -run 'NovemberCallback|NovemberCursor|NovemberMount'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)

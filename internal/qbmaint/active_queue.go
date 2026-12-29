@@ -30,9 +30,6 @@ func estimateMount(rate, length, target int, exit, execPos, read, timer int64) (
 		execPos <= 0 || read <= execPos || timer <= read || timer >= int64(rate)*55 {
 		return 0, fmt.Errorf("invalid November mount control")
 	}
-	if length == target {
-		return timer, nil
-	}
 	n := int64(rate)
 	// Two shell intervals each add about 12 cycles plus eight
 	// IO_WriteB delay units per additional byte on the pinned build.
@@ -45,6 +42,9 @@ func estimateMount(rate, length, target int, exit, execPos, read, timer int64) (
 			return 0, fmt.Errorf("invalid shell interval")
 		}
 		shift = novemberDateCall(n, exit+shift) - novemberDateCall(n, exit)
+	}
+	if length == target {
+		return timer, nil
 	}
 	at := execPos + shift
 	if at <= 0 {
