@@ -1405,8 +1405,8 @@ are per direction across successive ports.
 | 14900 | 6 | 2 | 845 | 225 |
 
 The debit is measured even when it exceeds the budget. It cannot simply
-replace the elapsed interval between DOS calls. Predicting how the host
-splits the budget, resumes the guest and services interrupts remains open.
+replace the elapsed interval between DOS calls. The following section checks how the host resumes the guest.
+Predicting the counter split and interrupt timing remains open.
 The existing timing fits and their held-out errors stand. No arbitrary
 stock admission, six-file Go replay or playable save change follows.
 
@@ -1422,6 +1422,94 @@ for name in threshold transfer; do
   gzip -dc "internal/qbmaint/testdata/$name.json.gz" | cmp - "$scratch/$name.json"
 done
 go test -count=1 ./internal/qbmaint -run 'NovemberThreshold|NovemberClipping'
+```
+
+### Port transfer resumption
+
+The November 6 observer now follows each of 999 writes and 999 reads
+between the first and last port TIMER through the first successful
+`PIC_RunQueue`. Each row extends the existing ten handler fields with
+queue entry (PIC millisecond, CPU_Cycles, CPU_CycleLeft), return flag
+and exit triple. A tick is recorded as entry and exit triples between
+the final unsuccessful poll and the successful poll. The observation
+ends at dispatch, before the next guest instruction.
+
+On the pinned arm64 DOSBox Staging build, the read surcharge previously
+measured as at most 14 cycles depends on speed. At 11750 the fixed cap
+failed. A tentative divisor of 1000 then failed on 973 of 999 reads at
+10000. The host's `IO_ReadB` (image offset 0x26c728, +312 through +384)
+shifts the positive cycle rate right by ten, taking the smaller of that
+and CPU_Cycles. The observed 137-byte handler debit is therefore 548 for
+writes and 548 plus `min(CPU_Cycles, rate / 1024)` for reads with integer
+division. Independent controls at 12999 and 13000 both cap at 12.
+At the same 54-byte mount length and quarter stock, 13311 caps at 12
+and 13312 at 13.
+
+`NovemberResume` takes the rate, PIC millisecond, both measured entry
+counters and transfer direction. It predicts the dispatch millisecond
+and total remaining budget without using handler results or subsequent
+calls. The host paths are `PIC_RunQueue` at 0x26b4e0 and `TIMER_AddTick`
+at 0x26b6bc.
+
+* A positive balance after subtracting the debit from both counters'
+  sum resumes in the same millisecond with that balance.
+* Otherwise the queue puts the signed balance in CPU_CycleLeft, clears
+  CPU_Cycles and returns false. Repeated polls preserve the balance.
+  One tick increments PIC and replaces the balance with a full millisecond.
+  The next dispatch splits that full budget. No debt carries over.
+
+The test checks the debit, every poll, the tick and the first successful
+dispatch. The two 60-byte empty runs also match every DOS position and
+all six hashes against earlier independent IRQ captures. The other ten
+runs change the length of the host path passed to MOUNT. Quarter stock
+divides each Base inventory by four, leaving rates unchanged.
+
+Across 23,976 transfers, 20,662 resumed immediately and 3,314 required
+a tick. The latter had one to three unsuccessful polls. Exact exhaustion
+is covered by disassembly and synthetic boundary tests only. No transfer
+here landed exactly at zero. Each observed run matched a clean partner's
+six files and four logs. Packing reruns each clean launch and checks all
+six hashes before retaining its post-tax port digest. With 2,004 measured
+clock positions, Go matches all twelve 137,000-byte blocks. These checks
+qualify the port phase only.
+
+#### Full scan forecast limits
+
+The following comparison applies the existing 60-byte partial inventory
+fit unchanged, including to quarter stock via a test-only call. The first
+four schedules were frozen before acquisition. The rest are retrospective
+checks. Each row compares 1,000 TIMER ticks and 1,000 DATE days.
+
+| Cycles/ms | Mount bytes | Stock | TIMER misses | DATE misses |
+|---:|---:|---|---:|---:|
+| 14950 | 64 | empty | 0 | 0 |
+| 14625 | 55 | quarter | 11 | 1 |
+| 11750 | 40 | quarter | 3 | 0 |
+| 14875 | 48 | mixed | 15 | 1 |
+| 10000 | 37 | half | 4 | 0 |
+| 12999 | 65 | quarter | 9 | 0 |
+| 13000 | 58 | quarter | 9 | 0 |
+| 15000 | 52 | empty | 17 | 0 |
+| 13311 | 54 | quarter | 14 | 1 |
+| 13312 | 54 | quarter | 14 | 1 |
+
+The local dispatch prediction still needs the measured entry counters.
+Predicting the split from the next scheduled event and identifying
+launch-dependent startup phase remain open. Neither this diagnostic nor
+the stock qualification changes the public forecast inputs or playable
+maintenance.
+
+On the pinned host with the earlier Frida module, run the collector in
+a fresh directory. To retry a missing case use its zero-based `--case`
+index. The number of unsuccessful queue polls can vary with host timing.
+Keep the raw observations and compare dispatch invariants and outputs
+across runs. The portable test pins the original archive.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_port_resume.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_resume.py "$scratch/resume.gz" --pack "$scratch/raw"
+go test -count=1 ./internal/qbmaint -run 'Resume|Clipping|Partial'
 ```
 
 ### Day 311 and paired outbreaks

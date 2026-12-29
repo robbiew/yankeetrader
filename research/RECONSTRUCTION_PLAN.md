@@ -610,9 +610,14 @@ date misses but increases TIMER errors.
 **[Promotion edges and repeated transfer clipping](yt-maint/ACTIVE_CHAIN.md#promotion-edges-and-repeated-transfer-clipping).**
 Nine stock-edge and five empty controls match Go with measured clocks.
 Three handler traces separate millisecond exhaustion from the per-call
-cycle debit. Next, track guest resumption and budget replenishment after
-overruns, then test predictions on independent launch layouts and stocks
-before admitting replay without measured positions.
+cycle debit.
+
+**[Port transfer resumption](yt-maint/ACTIVE_CHAIN.md#port-transfer-resumption).**
+Verified 23,976 queue dispatches from handler entries, including 3,314
+budget resets. Ten changed launches expose 96 TIMER and four DATE misses
+in the existing fit. Next, recover how scheduled events divide the cycle
+budget and isolate startup phase by varying only the mount length.
+Exact replay still requires measured positions.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged

@@ -11,7 +11,8 @@ import (
 // No predicted schedule or admission to a playable profile is implied.
 func ReplayNovemberPartialPorts(before []byte, rate int, positions []int64) ([]byte, EvolvedPortStats, error) {
 	switch fmt.Sprintf("%x", sha256.Sum256(before)) {
-	case "27e52f6e690d95288efdcef1a9666c11fca477749b4f00d8d2ad8927e194e3ef", // empty
+	case "6ece4b9aa1ddc5bc4ca96bb9a7ae12d5eae5420bc5962600337e88bd14112a1e", // quarter
+		"27e52f6e690d95288efdcef1a9666c11fca477749b4f00d8d2ad8927e194e3ef", // empty
 		"b377b715c33c9180a58bea52af3fdc881a03549d39e67048b0cf1b05b443a3fc", // half
 		"fedcefb7c43c9a5f199a97714f0f2c81adf47059ed53f0f726bb8adde53bcd77", // eight days
 		"30ec59819ee09c80e0e8fb7200f7e2b18c326f40480066da89ecb9ebc5a4194a", // mixed
