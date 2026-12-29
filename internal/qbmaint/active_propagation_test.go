@@ -76,6 +76,8 @@ func TestNovemberBootDOS(t *testing.T) {
 	}
 }
 
+// Negative control for replayNovemberGuest. Starting the scan without
+// processing pre-scan debits reproduces the original 28 differences.
 func TestNovemberPropagationDOS(t *testing.T) {
 	runs := callbackControls(t)
 	maps.Copy(runs, loadCallbacks(t, "callbacks_held", 2, "1881989d3764dc8270be793e445cd53d768cfdf84c1a7353296a53867935283c"))

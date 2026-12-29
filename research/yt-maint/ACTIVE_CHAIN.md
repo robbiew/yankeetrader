@@ -1784,6 +1784,70 @@ python3 scripts/test_recover_port_callbacks.py
 go test -count=1 ./internal/qbmaint -run 'NovemberBoot|NovemberPropagation'
 ```
 
+### Guest costs and deferred draws
+
+The eight full-queue November controls above now have independent guest
+work observations. From the estimated startup TIMER, the Go research
+replay derives all 6,756 call positions through the last port read per
+run (54,048 total). All 15,984 transfers match the archived handler
+positions, ordered event times and handlers, scanlines, resumed ticks
+and both cycle counters. The calculation consumes no absolute call
+positions, measured queue seeds or target output bytes.
+
+#### Why the 28 timestamps differed
+
+The earlier unseeded calculation advanced the display through the last
+cycle of every millisecond before the first scan write. A DOS transfer
+can instead consume the rest of a tick while a draw is still pending.
+For that draw DOSBox subtracts one millisecond before adding the line
+period. Reversing those operations changes binary64 rounding. The
+difference persists through subsequent draws until another frame resets
+the sequence. In the 14750/60 control, for example, read 770 enters
+with 115 cycles left in the millisecond and requests 137 bytes. The
+transfer alone costs 548 cycles before the read delay. The pending draw
+must wait until the next tick.
+
+The model begins with the first complete text frame due one frame
+period after tick five. This timing is inferred from the controls.
+Scheduling active draws one frame earlier would leave just 12 cycles
+instead of the observed 14-cycle read charge at call 130 on 14750/60.
+Each transfer charges four cycles per byte. A read first charges at
+most floor(rate/1024), limited by the budget to the next callback.
+The combined debit clips at tick end. Outside-core I/O after the
+transfer is separate. For instance, call 850 also has four cursor writes.
+The old transfer-only test retains all 28 differences as a negative
+control. The guest replay checks every event with exact equality.
+
+#### Evidence and limits
+
+The observer accumulates the change in nonnegative combined CPU budget
+on each outermost normal-core invocation and counts byte I/O outside
+that core separately. Nested clock execution stays in the core total.
+The four fields per interval are DOS function, requested transfer bytes,
+core cost and outside-core byte I/O. Go checks read charges against the
+scheduler. During the scan, the only per-interval timing inputs needed
+to advance positions are core costs. The replay checks observed I/O
+against its calculated charges. These costs include execution overhead
+and depend on the specific guest path and scheduling. Predicting them
+on unseen worlds remains open.
+
+Each clean/observed DOS pair must match logs and all six files. Packing
+also compares all 6,880 DOS handler entries with the independent resume
+archive before discarding positions. The committed fixture contains
+only work rows and file hashes. Failed controller attempts were excluded.
+A retry with a longer watchdog at 10000/37 was reproduced byte for byte
+with the ordinary controller. No change to the controller is required.
+On the pinned host, use a new directory and repeat missing cases with
+`--case` if needed.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_guest_cost.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_guest_cost.py "$scratch/guest.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_callbacks.py
+go test -count=1 ./internal/qbmaint -run 'NovemberGuest|NovemberPropagation'
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.

@@ -631,8 +631,15 @@ Rate and path length alone reproduce 117 tested launch combinations.
 Given handler positions, one initial snapshot per run reproduces all 15,976
 subsequent queue and scanline observations. The unseeded model matches
 23,976 resumed budgets and splits but differs on 28 draw timestamps.
-Next, trace pre-scan dispatch rounding, derive the first transfer position
-and intervening guest costs, and test independent rate/path boundaries.
+The following replay resolves those differences.
+
+**[Guest costs and deferred draws](yt-maint/ACTIVE_CHAIN.md#guest-costs-and-deferred-draws).**
+Replaying pre-scan tick exhaustion resolves all 28 draw timestamps.
+From estimated startup and independent guest costs, all 54,048 call
+positions and 15,984 scan queues match across eight controls. Next,
+derive core costs from execution paths and interrupt service, starting
+with the repeated seek/write/read intervals. Validate on unseen rates
+and inventories before extending beyond the observed guest workloads.
 Keep exact replay gated on observations.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check

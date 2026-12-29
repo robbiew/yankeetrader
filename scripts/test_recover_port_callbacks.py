@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from recover_guest_cost import DIGEST as GUEST_DIGEST
 from recover_port_callbacks import FIXTURES, HELD_DIGEST, OBSERVED, pack
 from recover_port_propagation import DIGEST
 
@@ -27,14 +28,18 @@ class CallbackControls(unittest.TestCase):
     def test_frozen_cases(self):
         for name, digest, key in [('callbacks', OBSERVED, '14750-60-empty'),
                                   ('callbacks_held', HELD_DIGEST, '14625-55-quarter'),
-                                  ('propagation', DIGEST, '11750-40-quarter')]:
+                                  ('propagation', DIGEST, '11750-40-quarter'),
+                                  ('guest_cost', GUEST_DIGEST, '14750-60-empty')]:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
                 raw = gzip.decompress((FIXTURES / (name+'.json.gz')).read_bytes())
                 rows = json.loads(raw)
                 path = Path(folder) / 'packed.gz'
                 pack(rows, path, digest)
                 self.assertEqual(gzip.decompress(path.read_bytes()), raw)
-                rows[key]['entries'][0]['done'] += 1
+                if name == 'guest_cost':
+                    rows[key]['work'][0][2] += 1
+                else:
+                    rows[key]['entries'][0]['done'] += 1
                 bad = path.with_suffix('.changed')
                 with self.assertRaises(ValueError):
                     pack(rows, bad, digest)
