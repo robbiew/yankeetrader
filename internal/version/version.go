@@ -12,7 +12,7 @@ const (
 
 // Version is the current project's semantic version. Release builds may
 // override it with -ldflags -X github.com/robbiew/yankeetrader/internal/version.Version=...
-var Version = "0.1.0"
+var Version = "0.2.0"
 
 // String returns the concise application name and version for UI and CLI use.
 func String() string {
