@@ -40,10 +40,9 @@ func MeasureNovemberClipping(rate int, positions []int64, events [][]int64) (Nov
 		if step != 3 && step != 5 {
 			continue
 		}
-		debit := int64(4 * RecordSize)
+		debit := novemberTransferDebit(int64(rate), e[2], step == 5)
 		total, longest, index := &out.Writes, &out.LongestWrites, 0
 		if step == 5 {
-			debit += min(14, e[2])
 			total, longest, index = &out.Reads, &out.LongestReads, 1
 		}
 		if len(e) != 10 || e[5] != RecordSize || e[6] != e[1] || e[7] != e[2]-debit || e[8] != e[3] || e[9] != debit {

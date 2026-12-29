@@ -3292,8 +3292,13 @@ covers nine scans near the opening promotion threshold across three
 speeds (three layouts per speed) and five empty scans. All 14 post-tax
 blocks match DOS with measured clocks. The pinned host charges 548 cycles
 per 137-byte write and 548–562 per read across 5,994 observed transfers.
-Predicting guest resumption after budget overruns remains open. These
-controls leave playable maintenance, saves and timing forecasts unchanged.
+[Port transfer resumption](research/yt-maint/ACTIVE_CHAIN.md#port-transfer-resumption)
+extends this to 12 scans. From measured handler entries, Go predicts the
+dispatch millisecond and combined budget for all 23,976 transfers. All
+12 port blocks match with measured clocks, including quarter stock.
+On ten changed launches the prior full-scan fit misses 96 TIMER ticks
+and four dates in 10,000 records. Playable maintenance, saves and public
+forecast inputs are unchanged.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
