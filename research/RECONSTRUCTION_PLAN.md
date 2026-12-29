@@ -615,9 +615,14 @@ cycle debit.
 **[Port transfer resumption](yt-maint/ACTIVE_CHAIN.md#port-transfer-resumption).**
 Verified 23,976 queue dispatches from handler entries, including 3,314
 budget resets. Ten changed launches expose 96 TIMER and four DATE misses
-in the existing fit. Next, recover how scheduled events divide the cycle
-budget and isolate startup phase by varying only the mount length.
-Exact replay still requires measured positions.
+in the existing fit.
+
+**[Scheduled events and mount length](yt-maint/ACTIVE_CHAIN.md#scheduled-events-and-mount-length).**
+Both counters match for 7,992 dispatches given measured future deadlines.
+The mount estimate matches 29 of 30 changed launches. Next, isolate the
+four-cycle shift between calls 8 and 9 at 15,000 cycles/ms and recover
+replacement queue deadlines after due callbacks. Exact replay still
+requires measured positions.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged

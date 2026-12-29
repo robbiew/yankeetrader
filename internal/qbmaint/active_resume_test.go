@@ -98,7 +98,14 @@ func checkDispatch(t *testing.T, e []int64) {
 	}
 }
 
-func TestNovemberResumeDOS(t *testing.T) {
+type resumeRun struct {
+	Events        [][]int64
+	Files         map[string]string
+	Before, Ports string
+}
+
+func resumeControls(t *testing.T) map[string]resumeRun {
+	t.Helper()
 	b, err := os.ReadFile("testdata/resume.json.gz")
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != "e9b554fc972a21c34ed625dd8a7d1ae736bcb2739c80a24b25646a38f454c568" {
 		t.Fatal("resume archive", err)
@@ -108,14 +115,15 @@ func TestNovemberResumeDOS(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer z.Close()
-	var runs map[string]struct {
-		Events        [][]int64
-		Files         map[string]string
-		Before, Ports string
-	}
+	var runs map[string]resumeRun
 	if err = json.NewDecoder(z).Decode(&runs); err != nil || len(runs) != 12 {
 		t.Fatal(err)
 	}
+	return runs
+}
+
+func TestNovemberResumeDOS(t *testing.T) {
+	runs := resumeControls(t)
 	prior := thresholdRuns(t)
 	prior["14750-empty"] = loadIRQArchive(t, "partial_ports", "1d60b234e4845c6345e7a0a984dab09f6142b92b45b14f70035f2f8b0baf8473", 28)["14750-empty"]
 	expected := map[string]drift{

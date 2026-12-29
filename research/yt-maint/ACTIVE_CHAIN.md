@@ -1494,8 +1494,7 @@ checks. Each row compares 1,000 TIMER ticks and 1,000 DATE days.
 | 13312 | 54 | quarter | 14 | 1 |
 
 The local dispatch prediction still needs the measured entry counters.
-Predicting the split from the next scheduled event and identifying
-launch-dependent startup phase remain open. Neither this diagnostic nor
+The next study measures the split and varies launch path length. Neither this diagnostic nor
 the stock qualification changes the public forecast inputs or playable
 maintenance.
 
@@ -1510,6 +1509,111 @@ scratch=$(mktemp -d)
 python3 scripts/recover_port_resume.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
 python3 scripts/recover_port_resume.py "$scratch/resume.gz" --pack "$scratch/raw"
 go test -count=1 ./internal/qbmaint -run 'Resume|Clipping|Partial'
+```
+
+### Scheduled events and mount length
+
+These measurements reuse the 12 November 6 resume controls and the earlier
+25-length loader study. Each of 34 new observed launches matched its clean
+partner's six files and four logs on the pinned arm64 host. Four runs
+sample the queue and 30 change the ASCII MOUNT directory length. The latter
+use the same generated directory pattern, cycle rate, world, clock commands
+and transfer observer. The reference runs also traced queue resumption.
+The random temporary suffix
+varies as in the original collector.
+
+#### Dividing the remaining budget
+
+`NovemberResume` supplies the combined budget from handler entry.
+`NovemberQueueSplit` needs the first future event time, relative to the
+current PIC millisecond. The queue observer preserves the little-endian
+binary64 head times at entry and successful return of `PIC_RunQueue`.
+It checks the handler, tick and successful dispatch against the earlier
+resume observations before retaining just the two extra fields per pair
+of queue snapshots. Repeated unsuccessful polls may vary in count.
+
+At image offset 0x26b4e0 the pinned host reads the queue head through
+0x2009308. It services callbacks while the head time multiplied by the
+rate is at or before the used cycles in the millisecond. At +256 the
+host computes the remaining distance with a fused multiply-subtract.
+Truncate toward zero, allow at least one cycle and cap at the resumed
+budget. The difference stays in CPU_CycleLeft. A deadline at or beyond
+the next millisecond gives the guest the entire remaining budget.
+
+| Cycles/ms | Stock | Already due | Still future |
+|---:|---|---:|---:|
+| 10000 | Half | 1721 | 277 |
+| 13311 | Quarter | 1780 | 218 |
+| 13312 | Quarter | 1780 | 218 |
+| 14750 | Empty | 1258 | 740 |
+
+Both counters match the independent earlier observations on all 7,992
+transfers. For 1,453 the entry deadline survives unchanged. For 6,539
+the observer supplies the replacement deadline at return. Reconstructing
+the event stream and callback scheduling from launch alone remains open.
+
+#### Mount-only startup controls
+
+`EstimateNovemberMountStartup` uses an earlier launch at the same rate.
+Its inputs are the two path lengths and the reference positions of EXEC
+(call 13), first large read (23) and application TIMER (122), zero-based.
+It does not consume target positions. This is an empirical alignment
+estimate for the pinned command sequence. No playable clock uses it.
+
+* Estimate the EXEC shift as twice the length change times
+  `12 + 8 × floor(rate / 1365)`. The per-byte multiplier fits the
+  two shell intervals. The divisor follows the pinned `IO_WriteB`
+  arithmetic at 0x26c184 +324 through +352. The fit alone does not
+  establish the number of actual I/O calls.
+* From measured EXEC to call 14 the 30 controls match 17 cycles plus
+  the smaller of the remaining millisecond and `111 × floor(rate / 1024)`.
+  At 14600 the original 60-byte run took 617 cycles. Paths of 54 and 55
+  bytes took 1571 and 1537 respectively. Applying the original 184-cycle
+  slope directly to call 23 misses this change in clipping.
+* Add an estimated `2945 + 2 × floor(rate / 1024)` to call 14. Short
+  reads can clip. Only the large read's millisecond selects the startup
+  shift. Apply that shift to the reference TIMER.
+
+| Cycles/ms | Reference bytes | New lengths | First length in later startup group among tested lengths |
+|---:|---:|---|---:|
+| 10000 | 37 | 58, 59, 66, 67 | 67 |
+| 11750 | 40 | 36, 65 | same group |
+| 12999 | 65 | 36 | same group |
+| 13000 | 58 | 36 | same group |
+| 13311 | 54 | 36–39 | 37 |
+| 13312 | 54 | 36–38 | 37 |
+| 14600 | 60 | 38, 39, 43, 44, 54, 55 | 39 |
+| 14625 | 55 | 39, 40 | 40 |
+| 14875 | 48 | 49, 50 | 50 |
+| 14950 | 64 | 52, 53 | 53 |
+| 15000 | 52 | 53–55 | 55 |
+
+The final fit reproduces 29 of 30 startup positions and all 25 prior
+14750 Base lengths. Several rates informed the fit. The four new
+11750, 12999 and 13000 cases were measured after choosing the slope
+formula. For the 22 new runs retaining the original startup, every
+position from call 25 onward and all six files also match the reference.
+
+At 15000, changing 52 to 54 bytes adds 368 cycles by call 8 but only
+364 by call 9. The loader read is at 119998 instead of the estimated
+120002. TIMER is at 188683, a full millisecond earlier than estimated.
+Using target EXEC in a separate diagnostic selects the right loader
+millisecond for all 30. Investigate the call 8 to 9 discrepancy before
+using launch-only predictions for precise timing.
+
+#### Reproduction
+
+Run on the pinned host with the same Frida module as above. Use
+`--rate` and `--length` to retry an absent control. Packing checks
+the canonical observations against the frozen digest before writing.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_port_queue.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_queue.py "$scratch/raw" --frida-module "$FRIDA_MODULE" --split
+python3 scripts/recover_port_queue.py "$scratch/queue.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_queue.py
+go test -count=1 ./internal/qbmaint -run 'NovemberQueue|NovemberMount|Resume'
 ```
 
 ### Day 311 and paired outbreaks
