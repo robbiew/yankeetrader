@@ -3303,11 +3303,16 @@ queue traces. Run `python3 scripts/test_recover_port_resume.py` to check this.
 
 [Scheduled events and mount length](research/yt-maint/ACTIVE_CHAIN.md#scheduled-events-and-mount-length)
 covers 7,992 DOSBox queue dispatches. Go matches both cycle counters with
-the first future event time supplied. The mount-length estimate matches
-29 of 30 new startup positions and 25 archived ones. At 15,000 cycles/ms,
-a four-cycle discrepancy moves one prediction a millisecond late.
-These research tools leave gameplay and saves unchanged.
-Run `go test ./internal/qbmaint -run 'NovemberQueue|NovemberMount'`.
+the first future event time supplied. The original mount estimator
+missed one of 30 startup positions by a millisecond.
+
+[Cursor writes and callback deadlines](research/yt-maint/ACTIVE_CHAIN.md#cursor-writes-and-callback-deadlines)
+accounts for the four-cycle difference with VGA writes. Given a reference
+launch including DOS call 8, the revised estimator matches all 30 changed
+launches and the earlier 25-length series. Go reconstructs all 11,988 next
+deadlines from measured entry state, including 9,974 changed queue heads.
+Predicting that state from launch remains open. Gameplay and saves are unchanged.
+Run `go test ./internal/qbmaint -run 'NovemberCallback|NovemberCursor|NovemberMount'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

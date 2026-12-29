@@ -113,6 +113,10 @@ func TestNovemberMountPrior(t *testing.T) {
 	ref := old.Rows["14750-60"]
 	for l := 36; l <= 60; l++ {
 		got, err := EstimateNovemberMountStartup(14750, 60, l, ref[13].position(), ref[23].position(), ref[122].position())
+		corrected, e := EstimateNovemberMountIO(14750, 60, l, ref[8].position(), ref[13].position(), ref[23].position(), ref[122].position())
+		if e != nil || corrected != got {
+			t.Fatal(l, corrected, e)
+		}
 		if err != nil || got != old.Rows[fmt.Sprintf("14750-%d", l)][122].position() {
 			t.Fatal(l, got, err)
 		}
@@ -152,7 +156,11 @@ func TestNovemberMountDOS(t *testing.T) {
 				t.Fatal(k)
 			}
 			got, err := EstimateNovemberMountStartup(n, length, target, ref[13], ref[23], ref[122])
-			// Keep the observed miss. The two-byte increase adds
+			corrected, e := EstimateNovemberMountIO(n, length, target, ref[8], ref[13], ref[23], ref[122])
+			if e != nil || corrected != p[122] || novemberDateCall(int64(n), p[8]) != p[9] {
+				t.Error(k, corrected, p[122], e)
+			}
+			// Keep the observed miss for the older estimator. The two-byte increase adds
 			// 368 cycles by call 8, but only 364 by the next DATE.
 			want := p[122]
 			if k == "15000-54-empty" {

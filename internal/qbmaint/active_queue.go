@@ -8,9 +8,23 @@ import (
 // EstimateNovemberMountStartup estimates the first application TIMER position
 // for the same launch at a new ASCII mount length. The caller supplies
 // the original EXEC (call 13), loader read (23) and TIMER (122) positions.
+// Prefer EstimateNovemberMountIO when call 8 is available.
 // This fit only estimates slice changes. Small errors near a boundary
 // can shift the answer by a millisecond. Never use it for exact replay.
 func EstimateNovemberMountStartup(rate, length, target int, execPos, read, timer int64) (int64, error) {
+	return estimateMount(rate, length, target, 0, execPos, read, timer)
+}
+
+// EstimateNovemberMountIO additionally uses the reference position of
+// DOS call 8 (shell termination). No target observation is required.
+func EstimateNovemberMountIO(rate, length, target int, exit, execPos, read, timer int64) (int64, error) {
+	if exit <= 0 || exit >= execPos {
+		return 0, fmt.Errorf("invalid shell exit position")
+	}
+	return estimateMount(rate, length, target, exit, execPos, read, timer)
+}
+
+func estimateMount(rate, length, target int, exit, execPos, read, timer int64) (int64, error) {
 	if rate < 10000 || rate > 15000 ||
 		length < 36 || length > 67 || target < 36 || target > 67 ||
 		execPos <= 0 || read <= execPos || timer <= read || timer >= int64(rate)*55 {
@@ -25,7 +39,14 @@ func EstimateNovemberMountStartup(rate, length, target int, execPos, read, timer
 	slope := 2 * (12 + 8*(n/1365))
 	// The EXEC debit may already have clipped in the reference run.
 	// Recompute it at the target position before aligning the loader reads.
-	at := execPos + slope*int64(target-length)
+	shift := slope * int64(target-length)
+	if exit > 0 {
+		if exit+shift <= 0 || novemberDateCall(n, exit) >= execPos {
+			return 0, fmt.Errorf("invalid shell interval")
+		}
+		shift = novemberDateCall(n, exit+shift) - novemberDateCall(n, exit)
+	}
+	at := execPos + shift
 	if at <= 0 {
 		return 0, fmt.Errorf("invalid shifted EXEC")
 	}
@@ -61,4 +82,24 @@ func NovemberQueueSplit(rate, budget int64, deadline float64) (int64, int64, err
 	distance := math.FMA(deadline, float64(rate), -float64(rate-budget))
 	cycles := max(int64(1), int64(distance))
 	return cycles, budget - cycles, nil
+}
+
+// Each group updates the VGA cursor with four consecutive writes
+// to 3d4/3d5. Exhaustion clips the entire group. Guest execution
+// replenishes the budget between groups, never between its writes.
+func novemberDateCall(rate, exit int64) int64 {
+	at := exit
+	for group := 0; group < 54; group++ {
+		at += cursorGap(group)
+		remaining := (rate - at%rate) % rate
+		at += min(remaining, 4*(rate/1365))
+	}
+	return at + 5
+}
+
+func cursorGap(group int) int64 {
+	if group%2 == 1 && group != 13 && group != 53 {
+		return 8
+	}
+	return 4
 }
