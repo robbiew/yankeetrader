@@ -164,16 +164,18 @@ def main():
         world=json.loads((data/'world.json').read_text());p=world['Players']['1']
         assert (p['Alias'],p['Credits'],p['Turns'])==('Pilot',1005,500),p
         raw=bytearray((ROOT/'archive/analysis/art-menus/screen-recovery/run-main/SCREENS.BIN').read_bytes()[16:4016])
-        branding={6:'Yankee Trader: Resurrection',7:'Original game by Alan Davenport',10:'https://github.com/robbiew/yankeetrader',12:'Version 0.1.0',14:'Based on Yankee Trader Version 3.6',16:'[ Press any Key ]'}
+        source=(ROOT/'internal/version/version.go').read_text()
+        version=re.search(r'^var Version = "([^"]+)"$',source,re.M)[1]
+        subtitle=f'Resurrection - {version}'
+        branding={6:'Yankee Trader: Resurrection',7:'Original game by Alan Davenport',10:'https://github.com/robbiew/yankeetrader',12:f'Version {version}',14:'Based on Yankee Trader Version 3.6',16:'[ Press any Key ]'}
         for row,label in branding.items():
             line=label.center(80)
             attr=raw[((row-1)*80+39)*2+1]
             for x,ch in enumerate(line):raw[((row-1)*80+x)*2:((row-1)*80+x)*2+2]=bytes([ord(ch),attr])
         opening='\n'.join(''.join(c[0] for c in row) for row in frames['opening'])
-        assert 'Resurrection - 0.1.0' in opening and 'https://github.com/robbiew/yankeetrader' in opening,opening
+        assert subtitle in opening and 'https://github.com/robbiew/yankeetrader' in opening,opening
         assert 'Original game by Alan Davenport' in opening and 'Based on Yankee Trader Version 3.6' in opening,opening
         assert '717' not in opening and '9600 HST' not in opening,opening
-        subtitle='Resurrection - 0.1.0'
         opening_row=''.join(c[0] for c in frames['opening'][6])
         assert opening_row.index(subtitle)==(80-len(subtitle))//2,opening_row
         for y,row in enumerate(frames['title']):

@@ -358,7 +358,8 @@ The startup screens identify this project as Yankee Trader: Resurrection
 0.2.0, say “Original game by Alan Davenport” and “Based on Yankee Trader
 Version 3.6,” and link to the
 [GitHub repository](https://github.com/robbiew/yankeetrader). No registration
-code is required. Original DOS artwork remains preserved in the archive.
+code is required. The startup smoke test checks both screens against the
+version declared in `internal/version/version.go`. Original DOS artwork remains preserved in the archive.
 
 See [startup evidence and limits](research/yt-startup/RECOVERY.md) and the
 [title](evidence/startup/title.png), [ship information](evidence/startup/info.png),
