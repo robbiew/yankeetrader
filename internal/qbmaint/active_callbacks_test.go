@@ -15,6 +15,7 @@ import (
 )
 
 type callbackRun struct {
+	Work      [][]int64
 	Heads     [][]string
 	Files     map[string]string
 	Positions []int64

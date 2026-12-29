@@ -3324,9 +3324,18 @@ alone on 117 tested combinations. Given transfer positions, the Go model
 matches both cycle counters and the PIC tick on 23,976 DOS dispatches.
 One initial snapshot per scan gives bit-exact follow-up queues and scanlines
 on eight runs. Without snapshots, 28 draw timestamps differ slightly.
-Predicting transfer positions and qualifying arbitrary launches remain open.
+The guest-cost replay below resolves these differences.
 Research only. Gameplay and save formats are unchanged.
 Run `go test ./internal/qbmaint -run 'NovemberBoot|NovemberPropagation'`.
+
+[Guest costs and deferred draws](research/yt-maint/ACTIVE_CHAIN.md#guest-costs-and-deferred-draws)
+reconstructs 54,048 DOS call positions from startup and measured guest
+work across eight launches. Deferring draws when pre-scan transfers
+exhaust a tick resolves all 28 rounding differences. All 15,984 scan
+transfers match the DOS positions, queues, scanlines and resumed budgets
+without measured positions or queue seeds. Predicting guest work for
+unseen inputs remains open. Gameplay and saves are unchanged.
+Run `go test ./internal/qbmaint -run 'NovemberGuest|NovemberPropagation'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
