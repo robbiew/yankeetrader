@@ -1705,6 +1705,85 @@ python3 scripts/test_recover_port_callbacks.py
 go test -count=1 ./internal/qbmaint -run 'NovemberCallback|NovemberCursor|NovemberMount'
 ```
 
+### November startup and scan propagation
+
+This study uses the pinned November 6 launch above. Each of nine new
+observations pairs a clean DOS run with an observed one and requires
+identical logs, six output files and 6,880 observed DOS calls. The first
+attempt at 14,444 failed in the observation controller. Only the successful
+paired retry is retained. No historical observation was replaced.
+
+#### Startup from rate and path length
+
+`EstimateNovemberBoot` accepts 10,000–15,000 cycles/ms and 36–67 ASCII
+mount bytes. This is an estimate for one shell, binary and display mode.
+The bounds describe inputs, not exhaustive coverage. No reference position
+or target file is read. Ten checkpoints including EXEC, loader reads,
+seek and first TIMER agree across 117 distinct rate/length pairs in the
+launch, ordinary, queue, callback, resume and new controls.
+
+* The boot observer records byte I/O through call 23 at 15000/52,
+  14750/60 and 13311/54. After zero-budget initialization, the first
+  cursor group starts at one tick plus two cycles. Eleven blocks of
+  148 groups end with a four-cycle gap, followed by two more groups.
+  Two shell strings each add two groups per mount byte. Each four-write
+  group costs up to four times floor(rate/1365), clipped at tick end.
+* The two short reads request 26 and 24 bytes. Charge the read delay
+  and four cycles per byte against the remaining slice. This accounts
+  for clipping near 11010/60. The two long reads align the following
+  seek to the second new tick plus 23 cycles.
+* Separate tail controls at 14237/45 and 11010/60 cover I/O between
+  calls 25 and 122. The cost to call 120 is an empirical aggregate
+  of 50,927 cycles plus 72 read delays and one write delay. The final
+  eight cursor updates, status read, 35 palette writes and speaker and
+  timer accesses are grouped by guest execution gaps. Clipping here
+  explains the 10 and 44 cycles lost at 13125/60 and 13250/60.
+* Two additional boot launches at 13177/43 and 14444/61 checked the
+  model after derivation. Different shell output, interrupts or clipping
+  within aggregated intervals could change the result.
+
+#### Propagating the queue
+
+The research model consumes 999 alternating write/read pairs of absolute
+handler positions per scan. It uses the position modulo the rate to
+reconstruct available cycles, debits each transfer and defers overdue
+events across exhausted ticks. Each tick subtracts one from relative
+event times. The vertical timer starts a frame with 400 draws, two
+retrace events and a display interrupt. The PIT period is 65536000/1193182
+ms. Repeated binary64 additions preserve the ordering and rounding of
+the retained callbacks.
+
+Across the prior six queue runs plus 11750/40 quarter and 14875/48 mixed,
+one measured queue and completed-line count at the first positive dispatch
+of each scan suffice for all 15,976 following snapshots, including all
+handler offsets and binary64 times. The model also matches the first
+future deadline calculated from each observed queue. Arguments and IRQ
+service are outside this model.
+
+Starting instead with a vertical event at 5 ms and one PIT period gives
+all 15,984 scanline counts. In 28 snapshots only the draw timestamp
+differs, by less than 1e-14 ms. The tests retain these differences.
+Both cycle counters and PIC tick still match on all 23,976 transfers
+in the twelve resume controls. The model does not predict intervening
+guest work or establish independent full-scan timing from startup.
+
+#### Reproducing the controls
+
+The archive stores the first 123 positions and I/O samples for the seven
+startup runs, and the queue and display samples for two runs matched to
+the earlier resume archive. Each case includes six output hashes. Use a
+fresh scratch directory and the pinned module above. A failed acquisition
+can be repeated with `--case` for the missing key. Packing requires the
+entire set and checks the canonical decompressed digest.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_port_propagation.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_propagation.py "$scratch/propagation.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_callbacks.py
+go test -count=1 ./internal/qbmaint -run 'NovemberBoot|NovemberPropagation'
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.
