@@ -3342,6 +3342,7 @@ model the two seeks, write and read through the following DATE call.
 From each observed write seek, Go matches 323,676 following DOS call
 positions and 423 interrupt entries across 81 controls. Eight integrated
 runs still match with 3,995 measured core costs removed per run.
+The replay rejects unexpected I/O starting at the first write seek (DOS call 886).
 Setup, DATE and TIMER work still need observations. These research
 changes leave gameplay and saves unchanged.
 Run `go test ./internal/qbmaint -run 'NovemberTransfer|NovemberGuest'`.

@@ -72,7 +72,12 @@ func TestNovemberGuestDOS(t *testing.T) {
 				t.Fatal(key, j, d.deadline, want, err)
 			}
 		}
-		for _, i := range []int{0, firstWriteCall - firstTimerCall, firstWriteCall + 2 - firstTimerCall} {
+		for _, i := range []int{
+			0,
+			firstWriteCall - 1 - firstTimerCall, // unexpected I/O on the first write seek
+			firstWriteCall - firstTimerCall,
+			firstWriteCall + 2 - firstTimerCall,
+		} {
 			bad := slices.Clone(work)
 			switch i {
 			case 0:

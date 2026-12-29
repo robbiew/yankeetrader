@@ -83,7 +83,7 @@ func replayNovemberGuest(n int64, length int, work []guestWork) (guestReplay, er
 				return guestReplay{}, fmt.Errorf("read delay mismatch at %d", i)
 			}
 		}
-		if i >= firstWriteCall && extra != 0 {
+		if i >= firstWriteCall-1 && extra != 0 {
 			return guestReplay{}, fmt.Errorf("unexpected scan I/O at %d", i)
 		}
 		// A transfer exhausting the slice defers draws. Subtract one from
