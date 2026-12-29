@@ -18,7 +18,7 @@ type novemberPIC struct {
 
 const framePeriodBits = 0x402c893fb5d1ab60
 
-func (p *novemberPIC) advance(n, used int64) {
+func (p *novemberPIC) advance(n, used int64) (pit bool) {
 	line := math.Float64frombits(0x3fa0452179570b9e)
 	frame := math.Float64frombits(framePeriodBits)
 	for p.nodes[0].Time*float64(n) <= float64(used) {
@@ -39,10 +39,12 @@ func (p *novemberPIC) advance(n, used int64) {
 			add(0x2463a4, 414*line)
 			add(0x246d6c, float64(400*line)+0.005)
 		case pitTimer:
+			pit = true
 			add(pitTimer, 65536000.0/1193182)
 		}
 		slices.SortStableFunc(p.nodes, func(a, b NovemberEvent) int { return cmp.Compare(a.Time, b.Time) })
 	}
+	return pit
 }
 
 func (p *novemberPIC) roll() {

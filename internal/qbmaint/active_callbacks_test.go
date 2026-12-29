@@ -15,6 +15,11 @@ import (
 )
 
 type callbackRun struct {
+	Paths []struct {
+		Cost       int64
+		IRQ, Spans []int64
+	}
+
 	Work      [][]int64
 	Heads     [][]string
 	Files     map[string]string

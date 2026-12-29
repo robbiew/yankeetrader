@@ -636,10 +636,15 @@ The following replay resolves those differences.
 **[Guest costs and deferred draws](yt-maint/ACTIVE_CHAIN.md#guest-costs-and-deferred-draws).**
 Replaying pre-scan tick exhaustion resolves all 28 draw timestamps.
 From estimated startup and independent guest costs, all 54,048 call
-positions and 15,984 scan queues match across eight controls. Next,
-derive core costs from execution paths and interrupt service, starting
-with the repeated seek/write/read intervals. Validate on unseen rates
-and inventories before extending beyond the observed guest workloads.
+positions and 15,984 scan queues match across eight controls. The next study reduces the cost inputs.
+
+**[Transfer instruction paths and IRQ0](yt-maint/ACTIVE_CHAIN.md#transfer-instruction-paths-and-irq0).**
+The four intervals from write seek to DATE reproduce 323,676 positions
+and 423 IRQ entries from individual seek anchors. Eight integrated runs
+drop 3,995 observed core costs each. Next, derive DATE-to-TIMER costs,
+then TIMER-to-seek processing and pre-scan setup. Recover the branch
+conditions behind the observed write ranges and three read exceptions
+before generalizing beyond this scan.
 Keep exact replay gated on observations.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check

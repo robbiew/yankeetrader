@@ -1848,6 +1848,83 @@ python3 scripts/test_recover_port_callbacks.py
 go test -count=1 ./internal/qbmaint -run 'NovemberGuest|NovemberPropagation'
 ```
 
+### Transfer instruction paths and IRQ0
+
+The Go research replay now calculates four intervals starting at the
+write seek for each port. The next four boundaries are the write,
+read seek, read and DATE. In tests that start with a measured seek,
+no intermediate position or interrupt marker is supplied. In the eight
+guest replays above, the write seek itself comes from earlier work.
+
+#### Separating instruction work and scheduling
+
+The normal-core observer records entry and exit CPU counters. A negative
+exit includes an unsuccessful final cycle check. Subtract that one cycle
+when measuring foreground work, preserving any additional work completed
+past the grant. The model reinstates the check on exhaustion and clips
+the consumed budget at tick end. DOS transfer charges are separate.
+
+| Interval after DOS handler | Normalized work before IRQ0 |
+| --- | --- |
+| Write seek | 17 |
+| Write | 1,888–1,911 across 18 observed ordinal ranges |
+| Read seek | 163 |
+| Read through next DATE | 106 except 102, 208 and 951 at ports 232, 466 and 695 |
+
+The write table in `active_transfer_paths.go` records the cost and first
+string-operation offset for each range. On each write the pinned normal
+core enters DoString with operation 21 and CX 25 three times. Relative
+to the first operation the others start 474 and 945 cycles later.
+Each charges 24 additional iterations and can overrun the CPU grant.
+An overrun at a tick boundary consumes guest work beyond the tick even
+though the next tick receives its full budget. These are measured path
+classes for this scan. The BASIC branch conditions selecting them and
+the unusual read tails remain to be derived independently.
+
+IRQ0 service starts on dispatch of a due PIT event and includes INT 1Ch.
+The fitted normalized cost is 15 plus a byte-write delay. The model
+clips the delay after eleven cycles when the grant reaches that point.
+At 10000/37, port 403, the 16-cycle grant leaves five cycles for the
+delay. At 11011/60 Base, call 1408, the first normal-core invocation
+takes the seek's 15-cycle grant to -1. The next runs from seven to six
+before vector 8. This explains a one-cycle shift of IRQ entry without
+an additional foreground charge. The rule for that seek boundary and
+the delay model are inferred from these observations. The measured
+entry-to-IRET durations in the older IRQ study use different endpoints.
+
+#### Coverage and remaining inputs
+
+* All 81 IRQ, partial and threshold controls reproduce 323,676 following
+  call positions and 423 IRQ entries in the modeled intervals. Each group
+  of four starts from its own observed seek.
+* Five paired clean and observed runs provide 19,980 normalized costs
+  and 25 IRQ entries. Three repeat earlier controls with string hooks
+  (14750/60 empty, 10000/37 half and 11011/60 Base). Two additional
+  launches at 12177/51 empty and 14555/58 mixed use only the core and
+  interrupt hooks. Counts overlap the older studies. All five compare
+  logs and six output files. The archive stores output hashes, call
+  positions, normalized costs, nested IRQ positions and string offsets.
+  Failed observer attempts were excluded.
+* The eight integrated runs check the original core observations and
+  separately zero the 3,995 modeled charges per run. Their inputs end
+  at the final read entry, before its DATE tail. All 54,048 positions
+  and 15,984 scan queues still match. The remaining 2,760 intervals per
+  run include setup and the DATE and TIMER paths. The model still checks
+  I/O observations and requires the same DOS call sequence.
+
+This is bounded research. It does not predict all guest work from a
+save or establish arbitrary IRQ behavior. Repeat on the pinned host
+with the existing module, using a fresh directory. Use `--case` to
+retry individual missing runs before packing the complete set.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_transfer_paths.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_transfer_paths.py "$scratch/paths.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_callbacks.py
+go test -count=1 ./internal/qbmaint -run 'NovemberTransfer|NovemberGuest'
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.

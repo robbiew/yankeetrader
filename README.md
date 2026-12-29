@@ -3337,6 +3337,15 @@ without measured positions or queue seeds. Predicting guest work for
 unseen inputs remains open. Gameplay and saves are unchanged.
 Run `go test ./internal/qbmaint -run 'NovemberGuest|NovemberPropagation'`.
 
+[Transfer instruction paths and IRQ0](research/yt-maint/ACTIVE_CHAIN.md#transfer-instruction-paths-and-irq0)
+model the two seeks, write and read through the following DATE call.
+From each observed write seek, Go matches 323,676 following DOS call
+positions and 423 interrupt entries across 81 controls. Eight integrated
+runs still match with 3,995 measured core costs removed per run.
+Setup, DATE and TIMER work still need observations. These research
+changes leave gameplay and saves unchanged.
+Run `go test ./internal/qbmaint -run 'NovemberTransfer|NovemberGuest'`.
+
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
 Nine additional controls vary a second crowded planet. Eight produce two
