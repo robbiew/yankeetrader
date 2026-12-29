@@ -1598,8 +1598,7 @@ At 15000, changing 52 to 54 bytes adds 368 cycles by call 8 but only
 364 by call 9. The loader read is at 119998 instead of the estimated
 120002. TIMER is at 188683, a full millisecond earlier than estimated.
 Using target EXEC in a separate diagnostic selects the right loader
-millisecond for all 30. Investigate the call 8 to 9 discrepancy before
-using launch-only predictions for precise timing.
+millisecond for all 30. The next study isolates the difference between calls 8 and 9.
 
 #### Reproduction
 
@@ -1614,6 +1613,96 @@ python3 scripts/recover_port_queue.py "$scratch/raw" --frida-module "$FRIDA_MODU
 python3 scripts/recover_port_queue.py "$scratch/queue.gz" --pack "$scratch/raw"
 python3 scripts/test_recover_port_queue.py
 go test -count=1 ./internal/qbmaint -run 'NovemberQueue|NovemberMount|Resume'
+```
+
+### Cursor writes and callback deadlines
+
+#### Where four cycles went
+
+At 15,000 cycles/ms, the 52-byte and 54-byte empty-stock controls
+separate by 368 cycles at shell termination (DOS call 8, AH=4c)
+and only 364 at DATE setup (call 9, AH=2b). The additional observer
+records every `IO_WriteB` between the calls, including PIC and both
+cycle counters on entry and return. The seven paired runs give 1,512
+writes. Each run has 54 groups of four writes alternating VGA controller
+ports 0x3d4 and 0x3d5. A group starts after four guest cycles, or eight
+for odd zero-based groups except 13 and 53. Five cycles follow the last
+group. Each write costs up to floor(rate / 1365) cycles. At exhaustion
+the remaining writes in that group have no budget until guest execution
+resumes. The interval model assumes the observed millisecond boundaries.
+
+| Path bytes | Call 8 | Clipped write (one-based) | Actual charge | Call 9 | First loader read |
+|---:|---:|---:|---:|---:|---:|
+| 52 | 104178 | 72 | 8 | 106657 | 119634 |
+| 54 | 104546 | 40 | 4 | 107021 | 119998 |
+
+Both clipped writes target 0x3d5. All other writes in those two runs
+cost ten cycles. The longer path thus reaches the loader two cycles before
+120000. The first application TIMER stays at 188683 in both runs.
+
+`EstimateNovemberMountIO` takes the reference call 8 position in addition
+to the original mount estimator's inputs. It applies the shell length
+shift at call 8, replays the reference and projected write intervals,
+then propagates the difference through EXEC and loader alignment. The
+older API retains the previous fit for callers lacking call 8. Tests
+preserve its miss and require the corrected path to match all 30 changed
+launches and the 25 earlier Base lengths. The added 51- and 56-byte
+controls at 15000 also match. The 14875 mixed control covers consecutive
+writes with zero budget. This is a same-rate estimate using a measured
+reference launch. General predictions from rate and length alone are open.
+
+#### First future event from the entry queue
+
+For each successful post-transfer dispatch, `observe_port_callbacks.js`
+reads the ordered PIC list at entry (handler offset, argument and raw
+binary64 time), completed lines at vga+0xc0, line count at +0xb0 and
+line and frame periods at +0x160 and +0x140. The pinned text mode draws
+400 lines. Its line period in little-endian bytes is `9e0b57792145a03f`.
+The first four runs reuse the earlier independent queue-return traces.
+The last two were collected after fixing the rule, with separate entry
+and return observers. All 15 pairs across startup and callback collection
+matched clean DOS files and logs.
+
+`NovemberDeadline` uses the budget from `NovemberResume`. A callback is
+due when its time times the cycle rate is at or before the used cycles.
+Compare the first surviving event with replacement line deadlines.
+A due draw (0x2465f4) advances the completed count. The final draw
+enqueues no successor. A due vertical timer (0x245e04) starts the next
+frame with the first draw one interval later. Add the interval to the
+scheduled time once per step, preserving binary64 rounding during catch-up.
+The remaining observed handlers introduce no earlier candidate in this
+profile. Tests compare the predicted deadline bits and both resulting
+cycle counters to separate observations.
+
+| Cycles/ms | Path bytes | Stock | Dispatches | Changed heads |
+|---:|---:|---|---:|---:|
+| 10000 | 37 | Half | 1998 | 1721 |
+| 13311 | 54 | Quarter | 1998 | 1780 |
+| 13312 | 54 | Quarter | 1998 | 1780 |
+| 14750 | 60 | Empty | 1998 | 1258 |
+| 14625 | 55 | Quarter, held out | 1998 | 1739 |
+| 15000 | 52 | Empty, held out | 1998 | 1696 |
+
+All 11,988 deadlines match, including 9,974 replacements. This removes
+the need to supply the return deadline. The calculation still needs the
+entry queue, scanline count and handler counters. It does not reconstruct
+the whole queue after dispatch or predict the next transfer's entry state.
+
+#### Reproduction
+
+Use the pinned host and Frida module described above. Each archive pins
+the canonical records independently of gzip. The startup archive retains
+the writes and DOS positions and omits variable host poll counts. Use
+`--case` to repeat an individual launch in a fresh directory.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_port_callbacks.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_callbacks.py "$scratch/held" --held --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_callbacks.py "$scratch/callbacks.gz" --pack "$scratch/raw"
+python3 scripts/recover_port_callbacks.py "$scratch/held.gz" --held --pack "$scratch/held"
+python3 scripts/test_recover_port_callbacks.py
+go test -count=1 ./internal/qbmaint -run 'NovemberCallback|NovemberCursor|NovemberMount'
 ```
 
 ### Day 311 and paired outbreaks

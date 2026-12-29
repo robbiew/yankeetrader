@@ -619,10 +619,14 @@ in the existing fit.
 
 **[Scheduled events and mount length](yt-maint/ACTIVE_CHAIN.md#scheduled-events-and-mount-length).**
 Both counters match for 7,992 dispatches given measured future deadlines.
-The mount estimate matches 29 of 30 changed launches. Next, isolate the
-four-cycle shift between calls 8 and 9 at 15,000 cycles/ms and recover
-replacement queue deadlines after due callbacks. Exact replay still
-requires measured positions.
+The original mount estimate matches 29 of 30 changed launches.
+
+**[Cursor writes and callback deadlines](yt-maint/ACTIVE_CHAIN.md#cursor-writes-and-callback-deadlines).**
+The VGA write model resolves the four-cycle miss given a reference shell
+exit position. Entry queue replay matches all 11,988 next deadlines and
+both cycle counters, including 3,996 held-out dispatches. Next, propagate
+queue state and scanline progress between transfers and test startup
+without measured reference positions. Exact replay still needs observations.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged
