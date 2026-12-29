@@ -3311,11 +3311,21 @@ accounts for the four-cycle difference with VGA writes. Given a reference
 launch including DOS call 8, the revised estimator matches all 30 changed
 launches and the earlier 25-length series. Go reconstructs all 11,988 next
 deadlines from measured entry state, including 9,974 changed queue heads.
-Predicting that state from launch remains open. Gameplay and saves are unchanged.
+The following study carries that state between transfers.
 The estimator validates the reference interval even for equal lengths.
 Go verifies the same decompressed JSON as the Python packer. Use `--case`
 for collection only and `--pack` for a complete set.
 Run `go test ./internal/qbmaint -run 'NovemberCallback|NovemberCursor|NovemberMount'`.
+
+[November startup and scan propagation](research/yt-maint/ACTIVE_CHAIN.md#november-startup-and-scan-propagation)
+predicts the first application TIMER from cycle rate and ASCII mount length
+alone on 117 tested combinations. Given transfer positions, the Go model
+matches both cycle counters and the PIC tick on 23,976 DOS dispatches.
+One initial snapshot per scan gives bit-exact follow-up queues and scanlines
+on eight runs. Without snapshots, 28 draw timestamps differ slightly.
+Predicting transfer positions and qualifying arbitrary launches remain open.
+Research only. Gameplay and save formats are unchanged.
+Run `go test ./internal/qbmaint -run 'NovemberBoot|NovemberPropagation'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

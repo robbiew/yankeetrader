@@ -624,9 +624,16 @@ The original mount estimate matches 29 of 30 changed launches.
 **[Cursor writes and callback deadlines](yt-maint/ACTIVE_CHAIN.md#cursor-writes-and-callback-deadlines).**
 The VGA write model resolves the four-cycle miss given a reference shell
 exit position. Entry queue replay matches all 11,988 next deadlines and
-both cycle counters, including 3,996 held-out dispatches. Next, propagate
-queue state and scanline progress between transfers and test startup
-without measured reference positions. Exact replay still needs observations.
+both cycle counters, including 3,996 held-out dispatches. See the follow-up below.
+
+**[November startup and scan propagation](yt-maint/ACTIVE_CHAIN.md#november-startup-and-scan-propagation).**
+Rate and path length alone reproduce 117 tested launch combinations.
+Given handler positions, one initial snapshot per run reproduces all 15,976
+subsequent queue and scanline observations. The unseeded model matches
+23,976 resumed budgets and splits but differs on 28 draw timestamps.
+Next, trace pre-scan dispatch rounding, derive the first transfer position
+and intervening guest costs, and test independent rate/path boundaries.
+Keep exact replay gated on observations.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check
 exact cloak equality with independent native inputs. Check prolonged

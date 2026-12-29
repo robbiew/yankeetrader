@@ -1,4 +1,4 @@
-"""Portable repacking and corruption controls for both timing archives."""
+"""Portable repacking and corruption controls for timing archives."""
 import gzip
 import json
 from pathlib import Path
@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from recover_port_callbacks import FIXTURES, HELD_DIGEST, OBSERVED, pack
+from recover_port_propagation import DIGEST
 
 
 class CallbackControls(unittest.TestCase):
@@ -25,7 +26,8 @@ class CallbackControls(unittest.TestCase):
 
     def test_frozen_cases(self):
         for name, digest, key in [('callbacks', OBSERVED, '14750-60-empty'),
-                                  ('callbacks_held', HELD_DIGEST, '14625-55-quarter')]:
+                                  ('callbacks_held', HELD_DIGEST, '14625-55-quarter'),
+                                  ('propagation', DIGEST, '11750-40-quarter')]:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
                 raw = gzip.decompress((FIXTURES / (name+'.json.gz')).read_bytes())
                 rows = json.loads(raw)
