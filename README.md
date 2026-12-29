@@ -1,6 +1,6 @@
 # Yankee Trader: Resurrection
 
-Version **0.1.0**, with the original game by Alan Davenport, based on Yankee Trader Version 3.6. A reconstruction for local play and BBS doors, built with Go/GoDoors. The first playable milestone supports persistent players, sector navigation, cloak-aware adjacent-sector sensors, directed path finding and confirmed autopilot, cargo trading, Earth equipment purchases, automatic saves, and planet creation, production, transfers and banking, plus port buyouts, personal treasury collection, teams/shared planets, and daily port/planet production and turn maintenance. The original DOS distribution and research evidence are untouched. The app name, semantic version, original creator and version, and repository link come from [`internal/version`](internal/version/version.go); run `./bin/yt -version` to display the release identity.
+Version **0.2.0**, with the original game by Alan Davenport, based on Yankee Trader Version 3.6. A reconstruction for local play and BBS doors, built with Go/GoDoors. The first playable milestone supports persistent players, sector navigation, cloak-aware adjacent-sector sensors, directed path finding and confirmed autopilot, cargo trading, Earth equipment purchases, automatic saves, and planet creation, production, transfers and banking, plus port buyouts, personal treasury collection, teams/shared planets, and daily port/planet production and turn maintenance. The original DOS distribution and research evidence are untouched. The app name, semantic version, original creator and version, and repository link come from [`internal/version`](internal/version/version.go); run `./bin/yt -version` to display the release identity.
 
 CI runs DOS maintenance evidence and Go replay fixture checks in parallel
 with the Go tests, remaining evidence, terminal and packaging job. Each
@@ -52,11 +52,11 @@ Click any screenshot to view it at full size.
 Release packages provide Linux x86-64/ARM64 tarballs and a Windows x86-64 ZIP,
 including a standalone executable, [sysop cheat sheet](docs/SYSOP_CHEAT_SHEET.md),
 full save/restore guidance, credits, third-party notices and build provenance.
-The published [v0.1.1-sysop.1 tester build](https://github.com/robbiew/yankeetrader/releases/tag/v0.1.1-sysop.1)
-is Linux x86-64 only and includes playable `qb36-v1` plus the Door32 negative-handle
-fix. The Windows x86-64 and Linux ARM64 packages from v0.1.0 predate that profile;
-use a current source build for those platforms. Native Windows/live-BBS acceptance
-remains pending.
+The v0.2.0 packages include playable `qb36-v1`, the Unix Door32 negative-handle
+fix, DOORDROP.INI 1.0 support and optional daily cloak wear on all three targets.
+Before upgrading, stop every node and maintenance job, then back up the raw data
+directory and matching binary. [Review schema 35 compatibility and rollback](docs/SYSOP.md#upgrade-and-rollback).
+Live BBS acceptance remains host-specific.
 
 Tagged `vX.Y.Z` builds create a **draft** [GitHub Release](https://github.com/robbiew/yankeetrader/releases)
 with SHA-256 checksums; a maintainer reviews and publishes it. Archive verification
@@ -82,7 +82,7 @@ in-memory source bytes, preserving the original defects for comparison. Fresh
 [January 9/10/11 controls](research/yt-initializer-replay/JANUARY10.md) across
 2026–2028 verify the class-dependent January 10 zero residue; that date is now
 admitted without changing any previously supported source fingerprints.
-**Playable QB generation is available in this source build and the Linux x86-64
+**Playable QB generation is available in v0.2.0 and the Linux x86-64
 v0.1.1-sysop.1 tester build** (the v0.1.0 packages predate it). To initialize a separate
 world, use `-init -generation-profile qb36-v1 -qb-state 0xc805 -qb-date 2027-01-01`.
 The saved typed recipe records the profile, raw 24-bit post-RANDOMIZE state,
@@ -355,10 +355,11 @@ The original menus and manual include features still under reconstruction.
 Selecting an unavailable action says so; danger-scanner status reflects the installed hardware. Ship balances and inventory come from the current Go world,
 including its existing deliberate differences from DOS starting equipment.
 The startup screens identify this project as Yankee Trader: Resurrection
-0.1.0, say “Original game by Alan Davenport” and “Based on Yankee Trader
+0.2.0, say “Original game by Alan Davenport” and “Based on Yankee Trader
 Version 3.6,” and link to the
 [GitHub repository](https://github.com/robbiew/yankeetrader). No registration
-code is required. Original DOS artwork remains preserved in the archive.
+code is required. The startup smoke test checks both screens against the
+version declared in `internal/version/version.go`. Original DOS artwork remains preserved in the archive.
 
 See [startup evidence and limits](research/yt-startup/RECOVERY.md) and the
 [title](evidence/startup/title.png), [ship information](evidence/startup/info.png),
@@ -1145,7 +1146,7 @@ even a generous offer can be refused. Mercenaries remember your attacks until
 reconnect, and planet guards refuse to negotiate. Ordinary B still buys ports.
 
 Payment, recruitment, entry and mine aftermath save atomically. Unresolved groups
-continue blocking normal actions. The current save format is version 27. See the
+continue blocking normal actions. The current save format is version 35. See the
 [recovered rules](research/yt-mercenaries/HOSTILITY.md) and
 [implementation policies and validation](research/yt-mercenaries/IMPLEMENTATION.md).
 
