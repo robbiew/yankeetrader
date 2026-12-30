@@ -20,13 +20,21 @@ func ReconstructNovemberScan(rate int, positions []int64) (NovemberScan, error) 
 	if rate < 10000 || rate > 15000 || len(positions) != 4+2*PortCount {
 		return NovemberScan{}, fmt.Errorf("expected a complete November scan at 10000..15000 cycles")
 	}
+	return reconstructNovemberClocks(rate, positions)
+}
+
+// The private slow controls can run past two seconds. Keep the public
+// rate and position limits unchanged.
+func reconstructNovemberClocks(rate int, positions []int64) (NovemberScan, error) {
+	if rate < 8000 || rate > 15000 || len(positions) != 4+2*PortCount {
+		return NovemberScan{}, fmt.Errorf("invalid November clocks")
+	}
 	var out NovemberScan
 	start := setTicks(86399)
 	var previous, priorTimer int64
 	for i, pos := range positions {
-		// The measured scans start before the first tick and finish within
-		// two seconds. Bound the input before converting to the PIT domain.
-		if pos <= previous || pos >= 2000*int64(rate) {
+		// Bound the input before converting to the PIT domain.
+		if pos <= previous || pos >= novemberPositionLimit(int64(rate)) {
 			return NovemberScan{}, fmt.Errorf("invalid cycle position at read %d", i)
 		}
 		previous = pos

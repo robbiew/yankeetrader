@@ -65,14 +65,20 @@ func checkSetupRefunds(t *testing.T, key string, work, template [][]int64) {
 	}
 }
 
-func TestNovemberForecastScan(t *testing.T) {
-	controls := clockControls(t)
+func forecastInputs(t *testing.T, controls map[string]callbackRun) (clockProfile, []guestWork) {
+	t.Helper()
 	profile := clockInputs(t, controls, "14750-60-empty")
 	ref := loadCallbacks(t, "guest_cost", 8, "4a6c086ad5e28bab15856d36f6a43ade4e47e342a026f2d04782ff05fadac0fe")["14750-60-empty"]
 	calls := make([]guestWork, len(ref.Work))
 	for j, w := range ref.Work {
 		calls[j] = guestWork{Function: w[0], Bytes: w[1]}
 	}
+	return profile, calls
+}
+
+func TestNovemberForecastScan(t *testing.T) {
+	controls := clockControls(t)
+	profile, calls := forecastInputs(t, controls)
 	fresh := loadCallbacks(t, "timer_arithmetic", 21, "a7ff045cc4fff40463779a58eff5e02ba3e272ef4b04c634a4a6b647ce370765")
 	base, _ := ordinaryBase(t)
 	prior := map[string]ordinaryTrace{}
@@ -120,6 +126,7 @@ func TestNovemberForecastScan(t *testing.T) {
 				break
 			}
 		}
+		checkForecastPorts(t, k, b, n, out.positions, row.Scan.Ports, "")
 		if f, ok := fresh[k]; ok {
 			if len(f.Files) != 6 || !maps.Equal(f.Files, row.Files) || !slices.Equal(f.Positions, row.Positions) {
 				t.Fatal(k, "repeat differs")

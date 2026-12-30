@@ -59,7 +59,12 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	if de == pe {
 		fourth -= 6
 	}
-	return [5]int64{434, 615, third, fourth, fourth + 148 + roundingWork(2+value)}
+	// A smaller day fraction adds one normalization cycle at division
+	// and three alignment cycles per exponent step at addition.
+	_, dayExp := math.Frexp(days)
+	shift := int64(-15 - dayExp)
+	fourth += shift
+	return [5]int64{434, 615, third, fourth, fourth + 148 + 3*shift + roundingWork(2+value)}
 }
 
 // Fixed work between the first comparison and the commodity model.

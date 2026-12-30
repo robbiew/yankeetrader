@@ -131,11 +131,11 @@ func timerSteps(port int) [12]int64 {
 // Rebuild the comparison copies, eleven later refunds and write-seek
 // entry from pre-maintenance inventory and the two separate clock reads.
 func (scan *timerScan) novemberTimer(port int, record []byte, n, date, at int64) (timerWork, error) {
-	if port < 1 || port >= PortCount || n < 10000 || n > 15000 || date <= 0 || at <= date || at >= 2000*n {
+	if port < 1 || port >= PortCount || n < 8000 || n > 15000 || date <= 0 || at <= date || at >= novemberPositionLimit(n) {
 		return timerWork{}, fmt.Errorf("invalid November TIMER input")
 	}
 	offset := at * 1193182 / (65536000 * n)
-	if offset > 30 {
+	if offset > 37 || (n >= 10000 && offset > 30) {
 		return timerWork{}, fmt.Errorf("unmeasured November tick %d", offset)
 	}
 	var work [3]commodityWork

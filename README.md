@@ -3356,12 +3356,14 @@ Run `go test ./internal/qbmaint -run 'November(Date|Guest|SetupCursor|Transfer)'
 derives the first 999 TIMER-to-write-seek paths from inventory and
 separate DATE and TIMER reads. [Clock costs and threshold scans](research/yt-maint/ACTIVE_CHAIN.md#clock-costs-and-threshold-scans)
 replace the 31 per-tick charges with arithmetic and branch costs.
-The research forecast matches all 6,756 call positions through the
-last read in each of 125 distinct scans, including all nine inventories
-at or one SINGLE step either side of the opening rate threshold.
-It still depends on measured setup work, fitted instruction costs and
+[Final port and later clocks](research/yt-maint/ACTIVE_CHAIN.md#final-port-and-later-clocks)
+extend the forecast through port 1,000’s DATE and TIMER. All 6,758
+positions and the post-tax port block match DOS in each of 129 scans,
+including nine near-threshold controls. Four slower launches extend
+clock coverage through PIT advance 37.
+The forecast still depends on measured setup work, fitted instruction costs and
 scan-specific exceptions. Gameplay, public estimates and saves are unchanged.
-Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold)'`.
+Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

@@ -6,6 +6,9 @@ import "fmt"
 // (DOS call 122) from cycles/ms and ASCII mount path bytes alone. This
 // models the pinned November launch, not arbitrary DOS shell configurations.
 func EstimateNovemberBoot(rate, length int) (int64, error) {
+	if rate < 10000 {
+		return 0, fmt.Errorf("invalid November launch")
+	}
 	p, err := novemberBoot(int64(rate), length)
 	return p.timer, err
 }
@@ -16,7 +19,7 @@ type bootPositions struct {
 
 func novemberBoot(n int64, length int) (bootPositions, error) {
 	var p bootPositions
-	if n < 10000 || n > 15000 || length < 36 || length > 67 {
+	if n < 8000 || n > 15000 || length < 36 || length > 67 {
 		return p, fmt.Errorf("invalid November launch")
 	}
 	w, r := n/1365, n/1024
