@@ -48,7 +48,8 @@ func novemberWrite(port int) transferPath {
 	return transferPath{first: first, cost: first + copies + 612 + writeAlignment(12-next)}
 }
 
-func novemberPath(port, phase int) transferPath {
+func novemberPath(port, phase int) transferPath { return novemberHeap.transfer(port, phase) }
+func (h *heapScan) transfer(port, phase int) transferPath {
 	switch phase {
 	case 0:
 		return transferPath{cost: 17} // write seek
@@ -59,7 +60,7 @@ func novemberPath(port, phase int) transferPath {
 	case 2:
 		return transferPath{cost: 163} // read seek
 	case 3:
-		return transferPath{cost: 106 + novemberHeap[port-1].extra[18]}
+		return transferPath{cost: 106 + h[port-1].extra[18]}
 
 	}
 	panic("invalid November transfer path")

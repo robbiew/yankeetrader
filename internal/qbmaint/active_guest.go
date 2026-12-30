@@ -28,6 +28,9 @@ type guestReplay struct {
 // replayNovemberGuest reconstructs handler positions from independently
 // counted work. It cannot predict the work of an unseen guest program.
 func replayNovemberGuest(n int64, length int, work []guestWork, profile clockProfile) (guestReplay, error) {
+	if profile.addedMessages != 0 {
+		return guestReplay{}, fmt.Errorf("expanded input requires a separate observation")
+	}
 	out, err := predictNovemberGuest(n, length, work, profile)
 	if err != nil {
 		return guestReplay{}, err
@@ -61,13 +64,30 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	// Continue from the same scheduler state using the fixed record size
 	// and DATE shape. No measured final interval or handler position enters.
 	work = append(work[:len(work):len(work)], guestWork{Function: 63, Bytes: RecordSize}, guestWork{Function: 42})
-	out := guestReplay{costs: make([]guestWork, len(work)), positions: make([]int64, len(work)+1)}
 	transfers := make([]int64, 0, 1998)
 	var start novemberPIC
 	var scan timerScan
+	added := profile.addedMessages
+	if added != 0 {
+		if added < 0 || added > 6 || n != 14750 || length != 60 || fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != basePortHash {
+			return guestReplay{}, fmt.Errorf("unsupported message control")
+		}
+		heap := modelNovemberHeap(added)
+		scan.heap = &heap
+		// Repeat the second seek/read/seek/write quartet before closing the file.
+		const idx = 359 - firstTimerCall
+		expanded := make([]guestWork, 0, len(work)+4*added)
+		expanded = append(expanded, work[:idx]...)
+		for k := 0; k < added; k++ {
+			expanded = append(expanded, work[idx-4:idx]...)
+		}
+		work = append(expanded, work[idx:]...)
+	}
+	out := guestReplay{costs: make([]guestWork, len(work)), positions: make([]int64, len(work)+1)}
 	residual := len(profile.setup)
 	for j, w := range work {
-		i := firstTimerCall + j
+		actual := firstTimerCall + j
+		i := setupIndex(actual, added)
 		offset := i - (firstWriteCall - 1)
 		if at >= novemberPositionLimit(n) || w.Core < 0 || w.Core > 10*n ||
 			w.IO < 0 || w.IO > n || w.Bytes < 0 || w.Bytes > RecordSize || w.Function < 0 || w.Function > 255 ||
@@ -118,10 +138,13 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 					return guestReplay{}, fmt.Errorf("missing or mismatched setup path %d", i)
 				}
 				cost = path.cost()
-				residual--
+				if i == actual || i > 358 {
+					residual--
+				}
 			} else if w.Function != loop.Function || w.Bytes != loop.Bytes {
 				return guestReplay{}, fmt.Errorf("unexpected loop call %d", i)
 			}
+			cost += messageDelta(actual, added)
 			tail := cursorTail(i)
 			if cost <= tail || cost > 10*n {
 				return guestReplay{}, fmt.Errorf("invalid setup path %d", i)
@@ -133,7 +156,8 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 			refunds := setupRefunds(i)
 			at, _, _ = p.runBursts(n, used, transferPath{cost: cost + extra}, nil, nil, refunds)
 		case (i-firstDateCall)%6 == 0:
-			at = p.runDate(n, used, (i-firstDateCall)/6+1)
+			cost, sites := scan.layout().datePath((i-firstDateCall)/6 + 1)
+			at, _, _ = p.runBursts(n, used, transferPath{cost: cost}, sites[:], nil, nil)
 		case (i-firstDateCall)%6 == 1:
 			jport := (i - firstDateCall) / 6
 			rec := profile.ports[jport*RecordSize : (jport+1)*RecordSize]
@@ -155,7 +179,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 			}
 			at, _, _ = p.runBursts(n, used, transferPath{cost: timer.cost}, timer.copies, timer.widths, timer.refunds)
 		default:
-			at, _, _ = p.runPath(n, used, novemberPath(offset/6+1, offset%6))
+			at, _, _ = p.runPath(n, used, scan.layout().transfer(offset/6+1, offset%6))
 		}
 		out.costs[j] = guestWork{w.Function, w.Bytes, at - begin - extra, delay + extra}
 	}
@@ -203,8 +227,8 @@ func lateClockControl(rate int64, length int, ports []byte) bool {
 		return false
 	}
 	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
-	case "3cf6e02342b1ac58786581fbcd3cdc4a9d37484b0cf83cae72c8762264b2fbbe":
-		return rate == 6750 || rate == 7000 || rate == 7500 || rate == 8000 || rate == 9000
+	case basePortHash:
+		return rate == 6000 || rate == 6250 || rate == 6500 || rate == 6750 || rate == 7000 || rate == 7500 || rate == 8000 || rate == 9000
 	case "f1877d04ced45907c6c8113e7a8aa35e67e6e06621e58999d871eaa7928af9d5":
 		return rate == 6750 || rate == 8500
 	case "6a587d7fa894391003ef1d61819fb389e24a0e3572ea71b2494672b8a238234d":
@@ -214,6 +238,9 @@ func lateClockControl(rate int64, length int, ports []byte) bool {
 }
 
 func novemberPositionLimit(rate int64) int64 {
+	if rate < 6750 {
+		return 2800 * rate
+	}
 	if rate < 8000 {
 		return 2500 * rate
 	}

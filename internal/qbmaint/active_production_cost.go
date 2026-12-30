@@ -86,7 +86,17 @@ func productionWork(rate, elapsed, product, initial float64) commodityWork {
 
 // Charge the first successful promotion once per scan. Near the
 // threshold this can occur well after the second port.
-type timerScan struct{ promoted bool }
+type timerScan struct {
+	promoted bool
+	heap     *heapScan
+}
+
+func (scan *timerScan) layout() *heapScan {
+	if scan.heap != nil {
+		return scan.heap
+	}
+	return &novemberHeap
+}
 
 func (scan *timerScan) productionPrefix(port int, clock int64, work [3]commodityWork) timerWork {
 	first := clock
@@ -105,7 +115,7 @@ func (scan *timerScan) productionPrefix(port int, clock int64, work [3]commodity
 		tail += 57
 		early += 789
 	}
-	extra := novemberHeap[port-1].extra[6]
+	extra := scan.layout()[port-1].extra[6]
 	first += extra
 	tail += extra
 	last := first - tail - work[2].cost - work[2].promotion - work[2].compare

@@ -21,7 +21,7 @@ def clean_block(host, key):
                 ports=SHA(ports), last=ports[-137:].hex())
 
 
-def read_controls(folder, keys=KEYS):
+def read_controls(folder, keys=KEYS, *, orders=None):
     rows = {}
     for key in keys:
         rate = int(key.split('-')[0])
@@ -40,7 +40,8 @@ def read_controls(folder, keys=KEYS):
             debit = 548 + min(rate//1024, read[2])
             if read[5:] != [137, read[1], read[2]-debit, read[3], debit]:
                 raise ValueError(('last read', key))
-        work = compact(key, date, timer, timer)['work']
+        order = orders.get(key) if orders else None
+        work = compact(key, date, timer, timer, irq_order=order)['work']
         positions = [(e[1]+1)*rate-e[2]-e[3] for e in events]
         sites = []
         for i, _, _, irq, _, ops in timer['events'][0][5][765::2]:
@@ -55,7 +56,7 @@ def read_controls(folder, keys=KEYS):
     return rows
 
 
-def run(description, keys, digest, reader, extra=()):
+def run(description, keys, digest, reader, extra=(), *, per_case=None):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('output', type=Path)
     choice = parser.add_mutually_exclusive_group(required=True)
@@ -75,7 +76,8 @@ def run(description, keys, digest, reader, extra=()):
     for key in keys:
         if args.case and args.case != key:
             continue
-        for mode, suffix in [('date_ops', ''), ('timer_ops', '-timer'), *extra, ('clean', '-block')]:
+        specific = per_case.get(key, ()) if per_case else ()
+        for mode, suffix in [('date_ops', ''), ('timer_ops', '-timer'), *extra, *specific, ('clean', '-block')]:
             row = (clean_block(host, key) if mode == 'clean'
                    else acquire(host, args.frida_module.resolve(), key, mode))
             with (args.output / f'{key}{suffix}.json').open('x') as out:

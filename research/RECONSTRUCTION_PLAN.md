@@ -675,9 +675,17 @@ the loop counts in all four long walks.
 Two launches reproduce the remaining 64 setup charges from a
 shared execution profile. Loader dispatches, alignment loops and
 individual allocator transitions now have separate DOS checks.
-Next predict which startup paths execute as input files change.
-The 64 paths still need observed dispatch counts and string lengths.
-Test later ticks and other heap layouts before broadening the model.
+
+**[Changed startup files and slower clocks](yt-maint/ACTIVE_CHAIN.md#changed-startup-files-and-slower-clocks).**
+Six additional message counts select repeated calls and move the
+heap boundaries. Two text controls retain the original path. Separate
+Base runs at 6500, 6250 and 6000 cycles/ms reach advances 46, 48
+and 50. All 11 port blocks and predicted positions match DOS.
+Next vary message contents and record counts independently, recover
+the count-dependent startup charges from instruction traces, and
+check changed heaps at slower rates. Derive late clock corrections
+and the missing loader check at 6500 before extrapolating.
+The 64 original paths still use observed dispatch counts and string lengths.
 Keep exact replay gated on observations.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check

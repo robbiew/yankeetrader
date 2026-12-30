@@ -9,6 +9,8 @@ import unittest
 
 from recover_clock_paths import DIGEST as CLOCK_DIGEST
 from recover_late_clocks import DIGEST as LATE_DIGEST
+from recover_input_paths import DIGEST as INPUT_DIGEST
+from recover_slower_clocks import DIGEST as SLOWER_DIGEST
 from recover_extended_clocks import DIGEST as EXTENDED_DIGEST
 from recover_guest_paths import DIGEST as PATHS_DIGEST, normalize
 from recover_guest_cost import DIGEST as GUEST_DIGEST
@@ -50,6 +52,8 @@ class CallbackControls(unittest.TestCase):
                                   ('timer_arithmetic', TIMER_DIGEST, '12125-half'),
                                   ('guest_paths', PATHS_DIGEST, '14750-60-empty'),
                                   ('port_pc', PC_DIGEST, '14750-60-empty'),
+                                  ('input_paths', INPUT_DIGEST, 'r6'),
+                                  ('slower_clocks', SLOWER_DIGEST, '6500-60-base'),
                                   ('extended_clocks', EXTENDED_DIGEST, '7000-60-base'),
                                   ('late_clocks', LATE_DIGEST, '8000-60-base'),
                                   ('clock_paths', CLOCK_DIGEST, '14750-60-empty'),
@@ -71,6 +75,10 @@ class CallbackControls(unittest.TestCase):
                     rows[key]['footprints']['122']['visits'][0][1] += 1
                 elif name == 'port_pc':
                     rows[key]['work'][-1][-1] += 1
+                elif name == 'input_paths':
+                    rows[key]['sites'][0][0] += 18
+                elif name == 'slower_clocks':
+                    rows[key]['irq_checks'][0][1] += 1
                 elif name == 'extended_clocks':
                     rows[key]['missed'].pop()
                 elif name == 'late_clocks':

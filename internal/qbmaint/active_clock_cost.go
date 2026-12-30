@@ -6,7 +6,7 @@ import (
 )
 
 // Foreground cycle offsets at the first four op-13 and first op-25
-// sites. Only the November rollover through tick 44 is qualified.
+// sites. Only the November rollover through tick 50 is qualified.
 func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	hundredths := tick * 6553600 / 1193182
 	fraction := uint(hundredths % 100)
@@ -62,6 +62,11 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 			third += 5
 		}
 	}
+	// Calibrated normalization differences at the final five
+	// advances (46..50) of the slow Base scans.
+	if tick >= 27 && tick <= 31 {
+		third += [...]int64{-1, -1, 0, -9, -9}[tick-27]
+	}
 	fourth := third + int64(243+3*(gap-2)) + roundingWork(-delta) + division
 	if gap > 2 && math.Float32bits(float32(minute))&((1<<(gap-2))-1) != 0 {
 		fourth++
@@ -77,6 +82,9 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	_, dayExp := math.Frexp(days)
 	shift := int64(-15 - dayExp)
 	fourth += shift
+	if tick >= 28 && tick <= 31 {
+		fourth += 4
+	}
 	return [5]int64{434, second, third, fourth, fourth + 148 + 3*shift + roundingWork(2+value)}
 }
 

@@ -102,14 +102,14 @@ func timerArithmetic(record []byte, day int, minute [4]byte, work *[3]commodityW
 
 // One-based port. Index zero ends at the second refund.
 // The eighth interval is split around the stock comparisons below.
-func timerSteps(port int) [12]int64 {
+func (scan *timerScan) timerSteps(port int) [12]int64 {
 	tail := [...]int64{456, 372, 369, 365, 370, 374, 373, 370, 367, 364}
 	s := [12]int64{197, 195, 195, 165, 164, 164, 143, 0, 246, 164, 164, tail[bits.Len(uint(port))-1]}
 	switch port {
 	case 1:
 		s = [12]int64{308, 306, 306, 249, 248, 248, 200, 0, 438, 248, 248, 456}
 	}
-	for j, extra := range novemberHeap[port-1].extra[7:18] {
+	for j, extra := range scan.layout()[port-1].extra[7:18] {
 		s[j] += extra
 	}
 	return s
@@ -118,11 +118,11 @@ func timerSteps(port int) [12]int64 {
 // Rebuild the comparison copies, eleven later refunds and write-seek
 // entry from pre-maintenance inventory and the two separate clock reads.
 func (scan *timerScan) novemberTimer(port int, record []byte, n, date, at int64) (timerWork, error) {
-	if port < 1 || port >= PortCount || n < 6750 || n > 15000 || date <= 0 || at <= date || at >= novemberPositionLimit(n) {
+	if port < 1 || port >= PortCount || n < 6000 || n > 15000 || date <= 0 || at <= date || at >= novemberPositionLimit(n) {
 		return timerWork{}, fmt.Errorf("invalid November TIMER input")
 	}
 	offset := at * 1193182 / (65536000 * n)
-	if offset > 44 || (n >= 8000 && offset > 37) || (n >= 10000 && offset > 30) {
+	if offset > 50 || (n >= 6250 && offset > 48) || (n >= 6500 && offset > 46) || (n >= 6750 && offset > 44) || (n >= 8000 && offset > 37) || (n >= 10000 && offset > 30) {
 		return timerWork{}, fmt.Errorf("unmeasured November tick %d", offset)
 	}
 	var work [3]commodityWork
@@ -132,7 +132,7 @@ func (scan *timerScan) novemberTimer(port int, record []byte, n, date, at int64)
 	if err != nil {
 		return timerWork{}, err
 	}
-	steps := timerSteps(port)
+	steps := scan.timerSteps(port)
 	for j, v := range stock {
 		steps[j] += roundingWork(v)
 	}

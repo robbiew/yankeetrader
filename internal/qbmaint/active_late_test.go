@@ -133,7 +133,7 @@ func TestNovemberLateClockBounds(t *testing.T) {
 	_, ports := ordinaryBase(t)
 	profile, calls := forecastInputs(t, clockControls(t))
 	profile.ports = ports
-	for _, rate := range []int64{6749, 6800, 7200, 7999, 8100, 8500, 9500, 9999} {
+	for _, rate := range []int64{5999, 6100, 6400, 6749, 6800, 7200, 7999, 8100, 8500, 9500, 9999} {
 		if _, err := predictNovemberGuest(rate, 60, calls, profile); err == nil {
 			t.Fatal("unqualified base rate", rate)
 		}
@@ -177,4 +177,28 @@ func TestNovemberSetupShape(t *testing.T) {
 		t.Fatal("accepted changed seek")
 	}
 
+}
+
+func TestNovemberSlowerClocks(t *testing.T) {
+	runs := loadCallbacks(t, "slower_clocks", 3, "b1cc74987eda7cdd220ecaabcf06f7047c75d21398415e78606eec159bd6e772")
+	checkLateClocks(t, runs, 50)
+	for key, r := range runs {
+		var n int64
+		if _, err := fmt.Sscanf(key, "%d-60-base", &n); err != nil {
+			t.Fatal(err)
+		}
+		b, err := novemberBoot(n, 60)
+		if err != nil || b.seek != r.Positions[25] || b.video != r.Positions[120] || b.timer != r.Positions[122] {
+			t.Fatal(key, b, err)
+		}
+		misses := int64(0)
+		for _, i := range r.Missed {
+			if i < 120 {
+				misses++
+			}
+		}
+		if b.video-r.Positions[102] != loaderDisplay(n/1024, n/1365)+misses {
+			t.Fatal(key, r.Missed)
+		}
+	}
 }

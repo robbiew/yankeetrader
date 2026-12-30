@@ -34,20 +34,31 @@ type heapStep struct {
 
 var novemberSpans = [...][2]int{{0x9360, 0x95b6}, {0x95f6, 0x9620}, {0x9636, 0x9724}, {0x9766, 0x976a}, {0x976e, 0xfc56}}
 var novemberBlocks = [5]int{23, 7, 26, 1, 3}
-var novemberHeap = modelNovemberHeap()
+
+type heapScan [PortCount]heapStep
+
+var novemberHeap = modelNovemberHeap(0)
 
 // The persistent strings in the Base control leave five usable spans.
 // Temporary strings have been released when the cursor revisits them.
 // Only the last span has a multi-thousand-block free run.
-func modelNovemberHeap() [PortCount]heapStep {
+func modelNovemberHeap(extraMessages int) heapScan {
 	spans := novemberSpans
-	var scan [PortCount]heapStep
+	// Each additional message leaves three six-byte temporaries
+	// before the two final persistent strings. The arena end stays fixed.
+	shift := 18 * extraMessages
+	spans[2][1] += shift
+	spans[3][0] += shift
+	spans[3][1] += shift
+	spans[4][0] += shift
+	var scan heapScan
 	const last = len(spans) - 1
-	region, cursor := last, 0x9780
+	region, cursor := last, 0x9780+shift
 	// Counts from launch_io headers at the first TIMER, treating
 	// temporary strings as released. Only the initial three blocks in
 	// the last span precede this port's six DATE allocations.
 	blocks := novemberBlocks
+	blocks[2] += 3 * extraMessages
 	allocate := func(size int, cost, joins *int64) int {
 		walked := 0
 		if cursor+size > spans[region][1] {

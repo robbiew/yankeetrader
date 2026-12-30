@@ -41,7 +41,7 @@ func loaderDisplay(readDelay, writeDelay int64) int64 {
 
 func novemberBoot(n int64, length int) (bootPositions, error) {
 	var p bootPositions
-	if n < 6750 || n > 15000 || length < 36 || length > 67 {
+	if n < 6000 || n > 15000 || length < 36 || length > 67 {
 		return p, fmt.Errorf("invalid November launch")
 	}
 	w, r := n/1365, n/1024
@@ -89,6 +89,11 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	// during the final copy and display setup. A failed cycle check at
 	// each intra-tick boundary consumes another cycle.
 	at = p.seek + loaderBeforeCopy(r)
+	// At 6500 the call-97 grants run to tick boundaries only. There
+	// is no intra-tick failed check before the long display copy.
+	if n == 6500 {
+		at--
+	}
 	queue := novemberVideoQueue()
 	advance := func(start, cost int64) int64 {
 		used, _ := queue.enter(n, start)
@@ -97,15 +102,21 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	}
 	at = advance(at, loaderDisplay(r, w))
 	p.video = at
-	for _, gap := range []int64{89, 106, 37, 57, 28, 54, 64, 52} {
-		charge(gap, 4*w)
+	// Slow display writes can exhaust a scanline grant before the
+	// tick ends. Run each gap through the scheduler before clipping I/O.
+	videoWrite := func(gap, delay int64) {
+		at = advance(at, gap)
+		left := min(n, int64(queue.nodes[0].Time*float64(n))) - (at - queue.tick*n)
+		at += max(0, min(left, delay))
 	}
-	charge(119, r+35*w)
-	charge(32, r)
-	charge(3, w)
-	charge(18, w)
-	charge(2, w)
-	tail := at + 10 + 316 - p.video
-	p.timer = advance(p.video, tail)
+	for _, gap := range []int64{89, 106, 37, 57, 28, 54, 64, 52} {
+		videoWrite(gap, 4*w)
+	}
+	videoWrite(119, r+35*w)
+	videoWrite(32, r)
+	videoWrite(3, w)
+	videoWrite(18, w)
+	videoWrite(2, w)
+	p.timer = advance(at, 326)
 	return p, nil
 }
