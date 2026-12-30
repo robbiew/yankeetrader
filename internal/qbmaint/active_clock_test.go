@@ -3,6 +3,7 @@ package qbmaint
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -33,6 +34,7 @@ func clockInputs(t *testing.T, controls map[string]callbackRun, key string) cloc
 	t.Helper()
 	template := controls["14750-60-empty"]
 	var profile clockProfile
+	profile.ports = resumeWorld(t, strings.Split(key, "-")[2])[PortStart : PortStart+PortCount*RecordSize]
 	row := controls[key]
 	if len(row.Work) != 2761 {
 		t.Fatal(key)
@@ -44,18 +46,12 @@ func clockInputs(t *testing.T, controls map[string]callbackRun, key string) cloc
 			}
 			profile.setup = append(profile.setup, template.Work[j][0])
 		} else if j%2 == 1 {
+			if key == "13312-54-quarter" && !slices.Equal(x, controls["13311-54-quarter"].Work[j]) {
+				t.Fatal(key, j, "boundary normalization", x)
+			}
 			if len(x) < 15 {
 				t.Fatal(key, j, x)
 			}
-			// Feed both adjacent rates the same independent lower-rate paths.
-			if key == "13312-54-quarter" {
-				ref := controls["13311-54-quarter"].Work[j]
-				if !slices.Equal(x, ref) {
-					t.Fatal(key, j, "boundary normalization", x, ref)
-				}
-				x = ref
-			}
-			profile.timers = append(profile.timers, timerWork{cost: x[0], refunds: x[1:13], copies: x[13:]})
 		} else {
 			cost, offsets := datePath((j-762)/2 + 1)
 			if len(x) != 4 || cost != x[0] || !slices.Equal(offsets[:], x[1:]) {

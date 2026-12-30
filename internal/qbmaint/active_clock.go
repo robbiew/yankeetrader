@@ -29,11 +29,10 @@ func (p *novemberPIC) runDate(n, used int64, port int) int64 {
 	return at
 }
 
-// One measured setup template shared across rates and layouts. TIMER
-// paths are still specific to the workload and guest clock.
+// One measured setup template plus the original pre-maintenance port block.
 type clockProfile struct {
-	setup  []int64
-	timers []timerWork
+	setup []int64
+	ports []byte
 }
 
 type timerWork struct {

@@ -3349,10 +3349,17 @@ positions and 15,984 transfer queues with elapsed core charges removed.
 They share one measured setup template. Two adjacent Quarter rates
 also share all 999 TIMER paths after accounting for lost cycle refunds.
 Regression tests cover sub-cycle cursor grants and completed string
-operations across interrupts. Other workloads still need measured TIMER
-paths. Gameplay and saves
-are unchanged.
+operations across interrupts.
 Run `go test ./internal/qbmaint -run 'November(Date|Guest|SetupCursor|Transfer)'`.
+
+[November TIMER arithmetic](research/yt-maint/ACTIVE_CHAIN.md#november-timer-arithmetic)
+derives the first 999 TIMER-to-write-seek paths from inventory and
+separate DATE and TIMER reads. The research model matches all 6,756
+call positions from the first TIMER through the last read in each of
+116 distinct archived scans without per-port timing inputs. It still
+uses measured setup work, 31 clock costs and scan-specific exceptions.
+Gameplay, public estimates and saves are unchanged.
+Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

@@ -65,15 +65,21 @@ func EstimateNovemberInventory(rate int, ports []byte) (NovemberEstimate, error)
 		}
 		return v, nil
 	}
+	if !partialNovemberLayout(ports) {
+		return NovemberEstimate{}, fmt.Errorf("unknown November port inventory")
+	}
+	return inventoryEstimate(int64(rate), ports, 85), nil
+}
+
+func partialNovemberLayout(ports []byte) bool {
 	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
 	case "f1877d04ced45907c6c8113e7a8aa35e67e6e06621e58999d871eaa7928af9d5",
 		"de24548d723979234be35081c1b84a83c861675a41295bdf87cb69c450196a8d",
 		"e6e00c0a7354cd5b7c85d919308e8dfe067fc3ee5f5a416deefac3589d3e6dcd",
 		"6a587d7fa894391003ef1d61819fb389e24a0e3572ea71b2494672b8a238234d":
-	default:
-		return NovemberEstimate{}, fmt.Errorf("unknown November port inventory")
+		return true
 	}
-	return inventoryEstimate(int64(rate), ports, 85), nil
+	return false
 }
 
 // Estimate which comparisons succeed after approximately two production

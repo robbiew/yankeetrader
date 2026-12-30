@@ -11,6 +11,7 @@ from recover_clock_paths import DIGEST as CLOCK_DIGEST
 from recover_guest_cost import DIGEST as GUEST_DIGEST
 from recover_port_callbacks import FIXTURES, HELD_DIGEST, OBSERVED, pack
 from recover_port_propagation import DIGEST
+from recover_timer_arithmetic import DIGEST as TIMER_DIGEST
 from recover_transfer_paths import DIGEST as PATH_DIGEST
 
 
@@ -31,6 +32,7 @@ class CallbackControls(unittest.TestCase):
         for name, digest, key in [('callbacks', OBSERVED, '14750-60-empty'),
                                   ('callbacks_held', HELD_DIGEST, '14625-55-quarter'),
                                   ('propagation', DIGEST, '11750-40-quarter'),
+                                  ('timer_arithmetic', TIMER_DIGEST, '12125-half'),
                                   ('clock_paths', CLOCK_DIGEST, '14750-60-empty'),
                                   ('guest_cost', GUEST_DIGEST, '14750-60-empty'),
                                   ('transfer_paths', PATH_DIGEST, '11011-60-base')]:
@@ -42,6 +44,8 @@ class CallbackControls(unittest.TestCase):
                 self.assertEqual(gzip.decompress(path.read_bytes()), raw)
                 if name == 'transfer_paths':
                     rows[key]['paths'][1]['spans'][0] += 1
+                elif name == 'timer_arithmetic':
+                    rows[key]['work'][0][1] += 1
                 elif name == 'clock_paths':
                     rows[key]['work'][763][1] += 1
                 elif name == 'guest_cost':

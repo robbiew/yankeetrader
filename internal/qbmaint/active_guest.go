@@ -1,6 +1,7 @@
 package qbmaint
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"math"
 )
@@ -21,14 +22,35 @@ type guestWork struct {
 type guestReplay struct {
 	positions  []int64
 	dispatches []novemberDispatch
+	costs      []guestWork
 }
 
 // replayNovemberGuest reconstructs handler positions from independently
 // counted work. It cannot predict the work of an unseen guest program.
 func replayNovemberGuest(n int64, length int, work []guestWork, profile clockProfile) (guestReplay, error) {
+	out, err := predictNovemberGuest(n, length, work, profile)
+	if err != nil {
+		return guestReplay{}, err
+	}
+	for j, w := range work {
+		expected := out.costs[j]
+		if w.IO != expected.IO || w.Core != 0 && w.Core != expected.Core {
+			return guestReplay{}, fmt.Errorf("unexpected work at %d (core %d/%d, IO %d/%d)", firstTimerCall+j, expected.Core, w.Core, expected.IO, w.IO)
+		}
+	}
+	return out, nil
+}
+
+// predictNovemberGuest uses only function and byte counts from the call
+// sequence. Observed core and I/O charges are checked by the caller.
+func predictNovemberGuest(n int64, length int, work []guestWork, profile clockProfile) (guestReplay, error) {
 	b, err := novemberBoot(n, length)
-	if err != nil || len(profile.setup) != firstDateCall-firstTimerCall || len(profile.timers) != 999 || len(work) != lastReadCall-firstTimerCall {
+	if err != nil || len(profile.setup) != firstDateCall-firstTimerCall || len(profile.ports) != PortCount*RecordSize || len(work) != lastReadCall-firstTimerCall {
 		return guestReplay{}, fmt.Errorf("invalid November guest trace")
+	}
+	if !fullNovemberLayout(profile.ports) && !partialNovemberLayout(profile.ports) &&
+		fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != "7ac0f9e0ec8aabf003d0d1a8811fad65d88047e0a4d40b7e61d9de2e78016dd0" { // Quarter
+		return guestReplay{}, fmt.Errorf("unsupported November timing inventory")
 	}
 	// The first frame has finished drawing, but the three end-of-frame
 	// callbacks scheduled at the 5 ms vertical event are still pending.
@@ -39,7 +61,7 @@ func replayNovemberGuest(n int64, length int, work []guestWork, profile clockPro
 		{pitTimer, 65536000.0/1193182 - 5},
 	}}
 	at := b.timer
-	out := guestReplay{positions: make([]int64, len(work)+1)}
+	out := guestReplay{costs: make([]guestWork, len(work)), positions: make([]int64, len(work)+1)}
 	transfers := make([]int64, 0, 1998)
 	var start novemberPIC
 	for j, w := range work {
@@ -94,12 +116,19 @@ func replayNovemberGuest(n int64, length int, work []guestWork, profile clockPro
 			if tail > 0 {
 				extra = p.cursorDelay(n, used, cost, tail)
 			}
-			at, _, _ = p.runPath(n, used, transferPath{cost: cost + extra})
+			// The same op-17 refund rule applies to these pre-scan paths.
+			refunds := setupRefunds(i)
+			at, _, _ = p.runBursts(n, used, transferPath{cost: cost + extra}, nil, refunds)
 		case (i-firstDateCall)%6 == 0:
 			at = p.runDate(n, used, (i-firstDateCall)/6+1)
 		case (i-firstDateCall)%6 == 1:
-			timer := profile.timers[(i-firstDateCall)/6]
-			if timer.cost <= 0 || timer.cost > 10*n || len(timer.refunds) != 12 || len(timer.copies) < 2 || len(timer.copies) > 4 {
+			jport := (i - firstDateCall) / 6
+			rec := profile.ports[jport*RecordSize : (jport+1)*RecordSize]
+			timer, err := novemberTimer(jport+1, rec, n, out.positions[j-1], at)
+			if err != nil {
+				return guestReplay{}, err
+			}
+			if timer.cost <= 0 || timer.cost > 10*n || len(timer.refunds) != 12 || len(timer.copies) < 2 || len(timer.copies) > 6 {
 				return guestReplay{}, fmt.Errorf("invalid TIMER path %d", i)
 			}
 			for _, sequence := range [][]int64{timer.copies, timer.refunds} {
@@ -115,9 +144,7 @@ func replayNovemberGuest(n int64, length int, work []guestWork, profile clockPro
 		default:
 			at, _, _ = p.runPath(n, used, novemberPath(offset/6+1, offset%6))
 		}
-		if w.IO != delay+extra || w.Core != 0 && at-begin-extra != w.Core {
-			return guestReplay{}, fmt.Errorf("unexpected work at %d (core %d/%d, IO %d/%d)", i, at-begin-extra, w.Core, delay+extra, w.IO)
-		}
+		out.costs[j] = guestWork{w.Function, w.Bytes, at - begin - extra, delay + extra}
 	}
 	out.positions[len(work)] = at
 	transfers = append(transfers, at)
@@ -126,4 +153,16 @@ func replayNovemberGuest(n int64, length int, work []guestWork, profile clockPro
 		return guestReplay{}, err
 	}
 	return out, nil
+}
+
+func setupRefunds(i int) []int64 {
+	switch i {
+	case 275:
+		return []int64{117}
+	case 352:
+		return []int64{309, 559, 809, 977}
+	case 356:
+		return []int64{165, 328, 491, 632}
+	}
+	return nil
 }

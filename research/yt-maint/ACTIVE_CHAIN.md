@@ -1984,10 +1984,61 @@ python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run 'November(Date|Guest|SetupCursor|Transfer)'
 ```
 
-Next derive the TIMER instruction segments from guest arithmetic,
-stock branches and PIT time. Recover the setup loop paths and the
-conditions behind exceptional DATE, read and write ordinals. These
-observations do not qualify arbitrary saves or change playable timing.
+### November TIMER arithmetic
+
+For each of ports 1–999 the private Go model computes foreground
+work, twelve refund sites and the ordered copy offsets before the
+write seek. It uses the day at DATE and the minute at TIMER. Crossing
+midnight between the two reads keeps the earlier day and reduces
+the clock charge by 38. MBF SINGLE subtraction, division, addition
+and multiplication produce elapsed time and production. The charge
+model tracks exponent alignment, rounding and ties, the divide-by-ten
+remainder, rate increases, eight-day stock comparisons and the
+running maximum. A wide stock sum survives until the observed
+rounding points. The scheduler applies interrupts, copy overruns
+and lost refunds separately.
+
+These are inferred costs fitted to the pinned November 6 world
+starting at 23:59:59. After removing commodity work, the residual
+clock charge is calibrated for PIT advances 0–30. The exceptional
+allocation and copy paths still use scan ordinals. The predictor
+rejects unknown port blocks and unmeasured ticks. This does not
+qualify arbitrary inventories, other start times or playable timing.
+
+The eight earlier clock controls and 16 paired decoder controls
+agree at all 23,976 TIMER paths, including intermediate offsets.
+The repeat controls helped derive the model. Their positions and
+six file hashes are checked against earlier DOS runs. Five additional
+setup controls isolate opcode 17. At 11008 the second refund at
+call 352 is lost, shifting the later offsets and exit by one cycle.
+At 11009 all four succeed. The other losses occur at call 275
+at 10250 and call 356 at 11005 and 14250.
+
+For a separate end-to-end check, reuse only the function and byte
+sequence and 762 setup costs from 14750-60-empty. Start from the
+boot model and compare calls 122–6877 inclusive with the archived
+ordinary, IRQ, partial and empty threshold runs. All 783,696
+positions match across 116 distinct rate/layout pairs at mount
+length 60. This comparison does not use the target positions to
+advance the clock. It stops before the last DATE and TIMER. The
+nine below/nearest/above threshold controls are excluded. Existing
+estimates and exact replay admission are unchanged.
+
+Repeat on the pinned DOSBox Staging host with the installed Frida
+module. The paired passes use the existing DATE and TIMER observers.
+The setup observer records decoder operations before the first DATE.
+Only complete captures with matching clean and observed outputs
+were retained. Slow runs used a disposable 150-second watchdog
+and 160-second outer timeout. Retry incomplete captures in a new
+directory with `--case`, keeping the complete pair together.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_timer_arithmetic.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_timer_arithmetic.py "$scratch/timer_arithmetic.json.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest)'
+```
 
 ### Day 311 and paired outbreaks
 

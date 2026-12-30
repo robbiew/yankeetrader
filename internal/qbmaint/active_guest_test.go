@@ -46,10 +46,10 @@ func TestNovemberGuestDOS(t *testing.T) {
 			t.Fatal(key, "accepted changed setup")
 		}
 		badProfile = profile
-		badProfile.timers = slices.Clone(profile.timers)
-		badProfile.timers[0].cost++
-		if out, err := replayNovemberGuest(n, length, work, badProfile); err == nil || out.positions != nil {
-			t.Fatal(key, "accepted changed TIMER path")
+		badProfile.ports = slices.Clone(profile.ports)
+		badProfile.ports[49] ^= 1
+		if out, err := predictNovemberGuest(n, length, work, badProfile); err == nil || out.positions != nil {
+			t.Fatal(key, "accepted changed inventory")
 		}
 		// No interval receives its observed elapsed core cost.
 		for i := range work {
