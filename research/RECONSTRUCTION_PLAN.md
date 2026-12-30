@@ -657,9 +657,13 @@ through call 6877. Three setup paths now model missed refunds.
 Arithmetic and branch costs reproduce the 31 observed PIT states and
 the split DATE/TIMER path. Nine paired DOS controls qualify the three
 adjacent inventory layouts through the last read, bringing the forecast
-to 125 scans. Next qualify the final DATE and TIMER and collect
-independent controls beyond the current clock window.
-Recover the startup loop costs and the branch conditions
+to 125 scans.
+
+**[Final port and later clocks](yt-maint/ACTIVE_CHAIN.md#final-port-and-later-clocks).**
+All 129 forecasts now reach the last TIMER and reproduce the complete
+post-tax port block. Four slower launches extend coverage through PIT
+advance 37. Tick 38 reaches a new whole second and remains unqualified.
+Next recover the startup loop costs and the branch conditions
 behind the observed DATE exceptions, write ranges and three read
 exceptions before generalizing beyond this scan.
 Keep exact replay gated on observations.

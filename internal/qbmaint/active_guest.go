@@ -48,6 +48,9 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	if err != nil || len(profile.setup) != firstDateCall-firstTimerCall || len(profile.ports) != PortCount*RecordSize || len(work) != lastReadCall-firstTimerCall {
 		return guestReplay{}, fmt.Errorf("invalid November guest trace")
 	}
+	if n < 10000 && !lateClockControl(n, length, profile.ports) {
+		return guestReplay{}, fmt.Errorf("unqualified late clock control")
+	}
 	if !fullNovemberLayout(profile.ports) && !partialNovemberLayout(profile.ports) && !thresholdNovemberLayout(profile.ports) &&
 		fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != "7ac0f9e0ec8aabf003d0d1a8811fad65d88047e0a4d40b7e61d9de2e78016dd0" { // Quarter
 		return guestReplay{}, fmt.Errorf("unsupported November timing inventory")
@@ -61,6 +64,10 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 		{pitTimer, 65536000.0/1193182 - 5},
 	}}
 	at := b.timer
+	// The historical core counters stop at entry to the final read.
+	// Continue from the same scheduler state using the fixed record size
+	// and DATE shape. No measured final interval or handler position enters.
+	work = append(work[:len(work):len(work)], guestWork{Function: 63, Bytes: RecordSize}, guestWork{Function: 42})
 	out := guestReplay{costs: make([]guestWork, len(work)), positions: make([]int64, len(work)+1)}
 	transfers := make([]int64, 0, 1998)
 	var start novemberPIC
@@ -68,7 +75,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	for j, w := range work {
 		i := firstTimerCall + j
 		offset := i - (firstWriteCall - 1)
-		if at >= 2000*n || w.Core < 0 || w.Core > 10*n ||
+		if at >= novemberPositionLimit(n) || w.Core < 0 || w.Core > 10*n ||
 			w.IO < 0 || w.IO > n || w.Bytes < 0 || w.Bytes > RecordSize || w.Function < 0 || w.Function > 255 ||
 			(w.Function != 63 && w.Function != 64 && w.Bytes != 0) || j == 0 && w.Function != 44 {
 			return guestReplay{}, fmt.Errorf("invalid guest interval %d", i)
@@ -148,7 +155,11 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 		out.costs[j] = guestWork{w.Function, w.Bytes, at - begin - extra, delay + extra}
 	}
 	out.positions[len(work)] = at
-	transfers = append(transfers, at)
+	// The slow controls only observe handler positions and decoder
+	// work. Leave the separate transfer queue replay in its original range.
+	if n < 10000 {
+		return out, nil
+	}
 	out.dispatches, err = start.scan(n, transfers, nil)
 	if err != nil {
 		return guestReplay{}, err
@@ -176,4 +187,27 @@ func thresholdNovemberLayout(ports []byte) bool {
 		return true
 	}
 	return false
+}
+
+// Only these launches were repeated with both decoder observers.
+func lateClockControl(rate int64, length int, ports []byte) bool {
+	if length != 60 {
+		return false
+	}
+	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
+	case "3cf6e02342b1ac58786581fbcd3cdc4a9d37484b0cf83cae72c8762264b2fbbe":
+		return rate == 8000 || rate == 9000
+	case "f1877d04ced45907c6c8113e7a8aa35e67e6e06621e58999d871eaa7928af9d5":
+		return rate == 8500
+	case "6a587d7fa894391003ef1d61819fb389e24a0e3572ea71b2494672b8a238234d":
+		return rate == 9500
+	}
+	return false
+}
+
+func novemberPositionLimit(rate int64) int64 {
+	if rate == 8000 {
+		return 2100 * rate
+	}
+	return 2000 * rate
 }

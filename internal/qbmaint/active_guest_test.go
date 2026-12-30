@@ -59,7 +59,7 @@ func TestNovemberGuestDOS(t *testing.T) {
 		if err != nil {
 			t.Fatal(key, err)
 		}
-		if len(got.positions) != 6756 || len(got.dispatches) != 1998 {
+		if len(got.positions) != 6758 || len(got.dispatches) != 1998 {
 			t.Fatal(key)
 		}
 		for j, pos := range got.positions {

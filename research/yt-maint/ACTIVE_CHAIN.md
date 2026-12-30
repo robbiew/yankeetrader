@@ -2053,7 +2053,7 @@ depends on the exponent gap, discarded bits and renormalization.
 Zero follows a shorter path. A DATE read before midnight followed by
 a zero TIMER saves 28 cycles by the third site and another ten by the
 fifth. These are inferred branch costs fitted to observed instruction
-offsets. The model still rejects advances beyond 30 ticks.
+offsets. This study covers advances through 30 ticks. The next study adds slower launches.
 
 Repeat the original threshold layouts at 10000, 11010 and 14750
 cycles/ms with the original 60-character mount length. Each layout
@@ -2082,7 +2082,7 @@ retain their original format and checks.
 With the same setup template and call shapes as the preceding study,
 the nine additional scans match all 60,804 positions at calls 122–6877.
 That brings the total to 844,500 positions in 125 distinct scans. The
-last DATE and TIMER remain outside the forecast. This qualification
+last DATE and TIMER are covered in the following study. This qualification
 does not expand the public inventory estimator or playable maintenance.
 
 Repeat on the pinned host with the existing Frida module. The recorded
@@ -2095,6 +2095,59 @@ python3 scripts/recover_threshold_paths.py "$scratch/raw" --frida-module "$FRIDA
 python3 scripts/recover_threshold_paths.py "$scratch/threshold_paths.json.gz" --pack "$scratch/raw"
 python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run 'November(Threshold|Timer|ForecastScan|Guest)'
+```
+
+### Final port and later clocks
+
+Continue the scheduler from the last read at DOS call 6877. Apply
+the 137-byte transfer debit and read delay, then the 106-cycle read
+path and the final DATE path. The four new paired decoder passes
+confirm 3,347 foreground cycles for DATE with comparison offsets
+2,700, 2,842 and 2,884. The forecast ends at TIMER entry, call 6879.
+It uses the same fixed call shapes and measured setup template as
+the earlier study. Neither final position is an input.
+
+All 125 archived cases and four slower controls match at all 871,782
+positions from call 122 onward. Feeding the predicted clocks into
+port production and applying the hiring tax reproduces each complete
+137,000-byte DOS port block. Each slower launch also retains the
+last record for a direct 137-byte comparison.
+
+| Cycles/ms | Inventory | Last PIT advance | Final DATE to TIMER cycles | Later uninterrupted prefixes |
+| ---: | --- | ---: | ---: | ---: |
+| 8000 | Base | 37 | 3361 | 171 |
+| 8500 | Empty | 33 | 3360 | 66 |
+| 9000 | Base | 33 | 3358 | 80 |
+| 9500 | Mixed | 30 | 3358 | 0 |
+
+At 9000 the previous arithmetic model first missed four cycles at
+advance 32. The magnitude of the elapsed fraction of a day drops
+one binary exponent. The inferred cost adds one cycle to division
+and three to alignment for addition. The same rule matches the
+8000 and 8500 runs. The 317 uninterrupted prefixes check five
+intermediate offsets across advances 31–37. All 3,996 complete
+TIMER-to-seek paths are checked including those interrupted by IRQ0.
+
+The slower launches use a 60-character mount. Only these four
+rate/layout combinations are admitted below 10000. The 8000 scan
+takes just over two seconds from PIC origin. Its private safety
+limit is 2100 ms. Public timing interfaces and the separate queue
+replay retain their original range. The two decoder runs each
+match their clean partner’s files and logs. A third clean run
+provides the port block digest and last record, with all six file
+hashes matched across passes. This checks DOS repeatability and Go
+port output. It does not establish a full six-file Go forecast,
+work after the last TIMER, arbitrary launch times or tick 38.
+
+Repeat with the pinned host and Frida module. Captures used the
+longer disposable watchdog described above.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_late_clocks.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_late_clocks.py "$scratch/late_clocks.json.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run 'November(LateClock|ForecastScan|Guest)'
 ```
 
 ### Day 311 and paired outbreaks

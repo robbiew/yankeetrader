@@ -20,13 +20,15 @@ type callbackRun struct {
 		IRQ, Spans []int64
 	}
 
-	Sites     [][]int64
-	Work      [][]int64
-	Heads     [][]string
-	Files     map[string]string
-	Positions []int64
-	Writes    [][]int64
-	Entries   []struct {
+	Ports, Last string
+	FinalDate   []int64 `json:"final_date"`
+	Sites       [][]int64
+	Work        [][]int64
+	Heads       [][]string
+	Files       map[string]string
+	Positions   []int64
+	Writes      [][]int64
+	Entries     []struct {
 		Done, Lines     int
 		Interval, Frame string
 		Nodes           []struct {

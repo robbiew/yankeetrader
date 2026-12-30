@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from recover_clock_paths import DIGEST as CLOCK_DIGEST
+from recover_late_clocks import DIGEST as LATE_DIGEST
 from recover_guest_cost import DIGEST as GUEST_DIGEST
 from recover_port_callbacks import FIXTURES, HELD_DIGEST, OBSERVED, pack
 from recover_port_propagation import DIGEST
@@ -35,6 +36,7 @@ class CallbackControls(unittest.TestCase):
                                   ('propagation', DIGEST, '11750-40-quarter'),
                                   ('threshold_paths', THRESHOLD_DIGEST, '10000-nearest'),
                                   ('timer_arithmetic', TIMER_DIGEST, '12125-half'),
+                                  ('late_clocks', LATE_DIGEST, '8000-60-base'),
                                   ('clock_paths', CLOCK_DIGEST, '14750-60-empty'),
                                   ('guest_cost', GUEST_DIGEST, '14750-60-empty'),
                                   ('transfer_paths', PATH_DIGEST, '11011-60-base')]:
@@ -50,6 +52,8 @@ class CallbackControls(unittest.TestCase):
                     rows[key]['sites'][0][-1] += 1
                 elif name == 'timer_arithmetic':
                     rows[key]['work'][0][1] += 1
+                elif name == 'late_clocks':
+                    rows[key]['positions'][-1] += 1
                 elif name == 'clock_paths':
                     rows[key]['work'][763][1] += 1
                 elif name == 'guest_cost':
