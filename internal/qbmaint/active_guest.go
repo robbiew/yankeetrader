@@ -25,14 +25,16 @@ type guestReplay struct {
 
 // replayNovemberGuest reconstructs handler positions from independently
 // counted work. It cannot predict the work of an unseen guest program.
-func replayNovemberGuest(n int64, length int, work []guestWork) (guestReplay, error) {
+func replayNovemberGuest(n int64, length int, work []guestWork, profile clockProfile) (guestReplay, error) {
 	b, err := novemberBoot(n, length)
-	if err != nil || len(work) != lastReadCall-firstTimerCall {
+	if err != nil || len(profile.setup) != firstDateCall-firstTimerCall || len(profile.timers) != 999 || len(work) != lastReadCall-firstTimerCall {
 		return guestReplay{}, fmt.Errorf("invalid November guest trace")
 	}
-	// Startup has no active text draws at TIMER. The first complete
-	// text frame begins one frame period after the 5 ms vertical event.
+	// The first frame has finished drawing, but the three end-of-frame
+	// callbacks scheduled at the 5 ms vertical event are still pending.
+	line := math.Float64frombits(0x3fa0452179570b9e)
 	p := novemberPIC{tick: 5, done: 400, nodes: []NovemberEvent{
+		{0x246d6c, 400*line + 0.005}, {0x2463bc, 412 * line}, {0x2463a4, 414 * line},
 		{verticalTimer, math.Float64frombits(framePeriodBits)},
 		{pitTimer, 65536000.0/1193182 - 5},
 	}}
@@ -43,14 +45,13 @@ func replayNovemberGuest(n int64, length int, work []guestWork) (guestReplay, er
 	for j, w := range work {
 		i := firstTimerCall + j
 		offset := i - (firstWriteCall - 1)
-		modeled := offset >= 0 && offset%6 < 4
-		if at >= 2000*n || (!modeled && w.Core == 0) || w.Core < 0 || w.Core > 10*n ||
+		if at >= 2000*n || w.Core < 0 || w.Core > 10*n ||
 			w.IO < 0 || w.IO > n || w.Bytes < 0 || w.Bytes > RecordSize || w.Function < 0 || w.Function > 255 ||
 			(w.Function != 63 && w.Function != 64 && w.Bytes != 0) || j == 0 && w.Function != 44 {
 			return guestReplay{}, fmt.Errorf("invalid guest interval %d", i)
 		}
 		out.positions[j] = at
-		if i >= firstWriteCall-1 {
+		if i >= firstDateCall {
 			// Save the computed pre-scan state for the transfer-only
 			// scheduler. Its second pass needs no DOS event observations.
 			if i == firstWriteCall-1 {
@@ -70,21 +71,10 @@ func replayNovemberGuest(n int64, length int, work []guestWork) (guestReplay, er
 		}
 		used, cycles := p.enter(n, at)
 		debit := 4 * w.Bytes
-		extra := w.IO
+		var delay, extra int64
 		if w.Function == 63 {
-			delay := min(n/1024, cycles)
+			delay = min(n/1024, cycles)
 			debit += delay
-			extra = 0
-			// Call 850 is followed by a cursor update in the same interval.
-			if i == 850 {
-				extra = 4 * (n / 1365)
-			}
-			if w.IO != delay+extra {
-				return guestReplay{}, fmt.Errorf("read delay mismatch at %d", i)
-			}
-		}
-		if i >= firstWriteCall-1 && extra != 0 {
-			return guestReplay{}, fmt.Errorf("unexpected scan I/O at %d", i)
 		}
 		// A transfer exhausting the slice defers draws. Subtract one from
 		// queued times before adding the next line period in the new tick.
@@ -93,14 +83,40 @@ func replayNovemberGuest(n int64, length int, work []guestWork) (guestReplay, er
 			p.roll()
 			used = 0
 		}
-		if modeled {
-			begin := p.tick*n + used
-			at, _, _ = p.runPath(n, used, novemberPath(offset/6+1, offset%6))
-			if w.Core != 0 && at-begin != w.Core {
-				return guestReplay{}, fmt.Errorf("unexpected transfer work at %d", i)
+		begin := p.tick*n + used
+		switch {
+		case i < firstDateCall:
+			cost := profile.setup[j]
+			tail := cursorTail(i)
+			if cost <= tail || cost > 10*n {
+				return guestReplay{}, fmt.Errorf("invalid setup path %d", i)
 			}
-		} else {
-			at = p.tick*n + used + w.Core + extra
+			if tail > 0 {
+				extra = p.cursorDelay(n, used, cost, tail)
+			}
+			at, _, _ = p.runPath(n, used, transferPath{cost: cost + extra})
+		case (i-firstDateCall)%6 == 0:
+			at = p.runDate(n, used, (i-firstDateCall)/6+1)
+		case (i-firstDateCall)%6 == 1:
+			timer := profile.timers[(i-firstDateCall)/6]
+			if timer.cost <= 0 || timer.cost > 10*n || len(timer.refunds) != 12 || len(timer.copies) < 2 || len(timer.copies) > 4 {
+				return guestReplay{}, fmt.Errorf("invalid TIMER path %d", i)
+			}
+			for _, sequence := range [][]int64{timer.copies, timer.refunds} {
+				var prev int64
+				for _, c := range sequence {
+					if c <= prev || c >= timer.cost {
+						return guestReplay{}, fmt.Errorf("invalid copy at %d", i)
+					}
+					prev = c
+				}
+			}
+			at, _, _ = p.runBursts(n, used, transferPath{cost: timer.cost}, timer.copies, timer.refunds)
+		default:
+			at, _, _ = p.runPath(n, used, novemberPath(offset/6+1, offset%6))
+		}
+		if w.IO != delay+extra || w.Core != 0 && at-begin-extra != w.Core {
+			return guestReplay{}, fmt.Errorf("unexpected work at %d (core %d/%d, IO %d/%d)", i, at-begin-extra, w.Core, delay+extra, w.IO)
 		}
 	}
 	out.positions[len(work)] = at

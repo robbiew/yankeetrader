@@ -17,7 +17,12 @@ func TestNovemberGuestDOS(t *testing.T) {
 			queues[k] = v
 		}
 	}
+	controls := clockControls(t)
 	for key, row := range runs {
+		profile := clockInputs(t, controls, key)
+		if !maps.Equal(controls[key].Files, row.Files) {
+			t.Fatal(key)
+		}
 		ref, q := prior[key], queues[key]
 		var n int64
 		var length int
@@ -31,17 +36,26 @@ func TestNovemberGuestDOS(t *testing.T) {
 			}
 			work[i] = guestWork{x[0], x[1], x[2], x[3]}
 		}
-		if _, err := replayNovemberGuest(n, length, work); err != nil {
+		if _, err := replayNovemberGuest(n, length, work, profile); err != nil {
 			t.Fatal(key, err)
 		}
-		// Delete all four normal-core charges per group, through the
-		// last read entry. No transfer interval can borrow its observed cost.
-		for i := firstWriteCall - 1; i < lastReadCall; i++ {
-			if (i-firstWriteCall+1)%6 < 4 {
-				work[i-firstTimerCall].Core = 0
-			}
+		badProfile := profile
+		badProfile.setup = slices.Clone(profile.setup)
+		badProfile.setup[0]++
+		if out, err := replayNovemberGuest(n, length, work, badProfile); err == nil || out.positions != nil {
+			t.Fatal(key, "accepted changed setup")
 		}
-		got, err := replayNovemberGuest(n, length, work)
+		badProfile = profile
+		badProfile.timers = slices.Clone(profile.timers)
+		badProfile.timers[0].cost++
+		if out, err := replayNovemberGuest(n, length, work, badProfile); err == nil || out.positions != nil {
+			t.Fatal(key, "accepted changed TIMER path")
+		}
+		// No interval receives its observed elapsed core cost.
+		for i := range work {
+			work[i].Core = 0
+		}
+		got, err := replayNovemberGuest(n, length, work, profile)
 		if err != nil {
 			t.Fatal(key, err)
 		}
@@ -81,13 +95,13 @@ func TestNovemberGuestDOS(t *testing.T) {
 			bad := slices.Clone(work)
 			switch i {
 			case 0:
-				bad[i].Core = 0
+				bad[i].Core = 1
 			case firstWriteCall - firstTimerCall:
 				bad[i].Bytes--
 			default:
 				bad[i].IO++
 			}
-			if out, err := replayNovemberGuest(n, length, bad); err == nil || out.positions != nil {
+			if out, err := replayNovemberGuest(n, length, bad, profile); err == nil || out.positions != nil {
 				t.Fatal(key, i, "accepted corrupted work")
 			}
 		}

@@ -3340,12 +3340,17 @@ Run `go test ./internal/qbmaint -run 'NovemberGuest|NovemberPropagation'`.
 [Transfer instruction paths and IRQ0](research/yt-maint/ACTIVE_CHAIN.md#transfer-instruction-paths-and-irq0)
 model the two seeks, write and read through the following DATE call.
 From each observed write seek, Go matches 323,676 following DOS call
-positions and 423 interrupt entries across 81 controls. Eight integrated
-runs still match with 3,995 measured core costs removed per run.
-The replay rejects unexpected I/O starting at the first write seek (DOS call 886).
-Setup, DATE and TIMER work still need observations. These research
-changes leave gameplay and saves unchanged.
-Run `go test ./internal/qbmaint -run 'NovemberTransfer|NovemberGuest'`.
+positions and 423 interrupt entries across 81 controls.
+
+[November clock paths and setup](research/yt-maint/ACTIVE_CHAIN.md#november-clock-paths-and-setup)
+match 81,000 TIMER positions from individual DATE anchors. Eight full
+replays from the first TIMER through the last read match all 54,048
+positions and 15,984 transfer queues with elapsed core charges removed.
+They share one measured setup template. Two adjacent Quarter rates
+also share all 999 TIMER paths after accounting for lost cycle refunds.
+Other workloads still need measured TIMER paths. Gameplay and saves
+are unchanged.
+Run `go test ./internal/qbmaint -run 'November(Date|Guest|SetupCursor|Transfer)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

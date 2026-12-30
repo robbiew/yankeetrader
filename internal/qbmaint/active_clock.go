@@ -1,0 +1,67 @@
+package qbmaint
+
+const firstDateCall = 884
+
+// One-based November port ordinal. For the first port the extra work
+// follows the copies. Later exceptional paths shift the entire suffix.
+func datePath(port int) (int64, [3]int64) {
+	var prefix, suffix int64
+	switch port {
+	case 1:
+		suffix = 813
+	case 233:
+		prefix = 236
+	case 235:
+		prefix = 34506
+	case 467:
+		prefix = -4
+	case 701:
+		prefix = 110
+	case 930:
+		prefix = 829
+	}
+	return 3347 + prefix + suffix, [3]int64{2700 + prefix, 2842 + prefix, 2884 + prefix}
+}
+
+func (p *novemberPIC) runDate(n, used int64, port int) int64 {
+	cost, copies := datePath(port)
+	at, _, _ := p.runBursts(n, used, transferPath{cost: cost}, copies[:], nil)
+	return at
+}
+
+// One measured setup template shared across rates and layouts. TIMER
+// paths are still specific to the workload and guest clock.
+type clockProfile struct {
+	setup  []int64
+	timers []timerWork
+}
+
+type timerWork struct {
+	cost            int64
+	copies, refunds []int64
+}
+
+// VGA cursor updates issue four byte writes before the next DOS call.
+// At the end of each output block the return path takes eight more cycles.
+func cursorTail(i int) int64 {
+	for _, block := range [][2]int{
+		{131, 131}, {133, 166}, {168, 193}, {195, 195}, {197, 223}, {225, 225},
+		{227, 259}, {289, 289}, {291, 317}, {670, 670}, {672, 744},
+		{746, 746}, {850, 850}, {852, 879},
+	} {
+		if i == block[1] {
+			return 70
+		}
+		if i >= block[0] && i < block[1] {
+			return 62
+		}
+	}
+	return 0
+}
+
+func (p novemberPIC) cursorDelay(n, used, cost, tail int64) int64 {
+	p.nodes = append([]NovemberEvent(nil), p.nodes...)
+	at, _, _ := p.runPath(n, used, transferPath{cost: cost - tail})
+	left := min(n, int64(p.nodes[0].Time*float64(n))) - (at - p.tick*n)
+	return min(left, 4*(n/1365))
+}
