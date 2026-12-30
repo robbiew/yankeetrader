@@ -58,13 +58,10 @@ func ReplayPlayerCleanup(world, names, radio []byte, day int) (players, director
 	}
 	// Discard previously read rows first. Deletion marks surviving rows read,
 	// leaving their physical removal to the next compression pass.
+	radio = compressRadio(radio)
 	for len(radio) > 0 {
-		row := bytes.Clone(radio[:86])
+		row := radio[:86]
 		radio = radio[86:]
-		if row[3] == 0 {
-			continue
-		}
-		clear(row[84:])
 		for _, off := range []int{4, 8} {
 			id, ok := integer([4]byte(row[off : off+4]))
 			if !ok {

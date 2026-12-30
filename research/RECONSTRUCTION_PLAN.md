@@ -688,9 +688,14 @@ match the original paths. Five slower expanded heaps qualify through
 the last port. Instruction counts explain the message adjustments
 and PIT advances 46–50. Loader callback placement replaces the
 6500 exception, with six additional checks near the transition.
-Next isolate message metadata and retention decisions, including
-the empty and single-record paths. Check later clock operands and
-loader deadlines at other mount lengths before expanding admission.
+
+**[Radio retention and mount timing](yt-maint/ACTIVE_CHAIN.md#radio-retention-and-mount-timing).**
+Fourteen Base variants cover empty and single-record files, read flags,
+address changes and trailing words. Seven mount controls check the loader
+and full scan, including the 55/56-byte transition at 6500 cycles/ms.
+Next test mixed retention in longer files, messages referencing deleted
+players and changed heaps across that transition. Derive the shorter
+message paths independently of their measured instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.
 Keep exact replay gated on observations.
 

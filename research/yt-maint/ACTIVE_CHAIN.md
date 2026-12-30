@@ -2458,6 +2458,63 @@ python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run November
 ```
 
+### Radio retention and mount timing
+
+The 21 November Base controls reuse the original six inputs and vary
+only YTRMSG.DAT or the ASCII mount length at each rate. Every observed
+launch agrees with its clean DOS run on six output files and logs.
+Six additional instruction traces check the shorter message paths.
+A separate decoder trace checks the short-mount cursor boundary.
+The portable fixture pins input and output mail, six output hashes,
+handler positions, heap addresses, message work and post-tax port data.
+
+At 14750 cycles/ms and 60 bytes, the 14 variants include an empty file,
+either original record alone, the first alone marked read, either or
+both marked read in the pair, exchanged addresses, separate sender and
+recipient changes, nonzero trailing words, two nonzero flag variants
+(including a negative value) and a zero exponent with nonzero low bytes.
+A zero MBF exponent discards the row. DOS rewrites the first 84 bytes of
+each survivor in order and clears the final two bytes. Each input needs
+a seek/read pair. Each survivor needs a seek/write pair. An empty file
+omits eight calls, a single discarded row omits six and a single retained
+row omits four relative to two retained rows. The first retained row
+takes a distinct setup path if the first input was discarded.
+
+Heap placement follows survivors. Each missing survivor removes three
+size-5 tags and restores 18 bytes to the free span. The three retained
+counts give three distinct port blocks despite identical final TIMER
+positions. Go checks every recorded heap site, 11 boot checkpoints,
+all 6750–6758 handler positions from the first TIMER, the final record
+and the complete post-tax port block. The message costs are measured
+dispatch and repeat counts. The timing forecast uses the existing
+shared setup profile and the before files, without the target positions.
+
+| Cycles/ms | Mount bytes | Seek 25 | Copy 102 | First TIMER | Last TIMER |
+| --- | --- | --- | --- | --- | --- |
+| 6000 | 36, 67 | 66023 | 103283 | 118488 | 16654392 |
+| 6500 | 36, 55 | 65023 | 102354 | 117665 | 16639586 |
+| 6500 | 56, 67 | 71523 | 108853 | 124164 | 16646085 |
+| 14750 | 67 | 147523 | 185422 | 201183 | 16787691 |
+
+At 6500 the 55-to-56-byte change moves the seek one tick later.
+The copy and both TIMER endpoints move by 6499 cycles. At 55 bytes,
+call 696 enters with 144 cycles and one left outside the grant. After
+the clipped cursor write, a one-cycle restart runs before rollover.
+Counting the failed check first predicted call 697 one cycle late.
+The same correction matches the 36-byte launch.
+
+These controls qualify only the listed combinations. They do not cover
+new mail or deletion during this scan, arbitrary files, or a complete
+Go replay of all six outputs. Use the pinned host, the disposable
+watchdog from the tick 44 section and an empty output directory.
+
+```sh
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_retention "$scratch/retained" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_retention.py "$scratch/retention.json.gz" --pack "$scratch/retained"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run NovemberRetention
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.

@@ -26,6 +26,7 @@ func (p *novemberPIC) runDate(n, used int64, port int) int64 {
 
 // One instruction profile shared across rates plus the original port block.
 type clockProfile struct {
+	radio         *radioPlan
 	addedMessages int
 	messageKind   string
 	setup         map[int]instructionPath
@@ -55,11 +56,18 @@ func cursorTail(i int) int64 {
 	return 0
 }
 
-func (p novemberPIC) cursorDelay(n, used, cost, tail int64) int64 {
+func (p novemberPIC) cursorDelay(n, used, cost, tail int64) (int64, []int64) {
 	p.nodes = append([]NovemberEvent(nil), p.nodes...)
 	at, _, _ := p.runPath(n, used, transferPath{cost: cost - tail})
 	left := min(n, int64(p.nodes[0].Time*float64(n))) - (at - p.tick*n)
-	return max(0, min(left, 4*(n/1365)))
+	limit := 4 * (n / 1365)
+	// A clipped cursor write exits the decoder. When a fractional
+	// deadline leaves one cycle before rollover, the one-cycle
+	// restart still runs before the failed check (6500, call 696).
+	if left > 0 && left < limit && at+left == (p.tick+1)*n-1 {
+		return left, []int64{cost - tail + left}
+	}
+	return max(0, min(left, limit)), nil
 }
 
 func (w *timerWork) copySite(at, width int64) {

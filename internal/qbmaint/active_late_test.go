@@ -12,11 +12,16 @@ import (
 // final pair. The digest and final record are output checks only.
 func checkForecastPorts(t *testing.T, key string, b []byte, n int64, p []int64, hash, last string) {
 	t.Helper()
-	if len(p) != 6880-firstTimerCall {
+	checkShiftedPorts(t, key, b, n, p, hash, last, 0)
+}
+
+func checkShiftedPorts(t *testing.T, key string, b []byte, n int64, p []int64, hash, last string, removed int) {
+	t.Helper()
+	if len(p) != 6880-firstTimerCall-removed {
 		t.Fatal(key, len(p))
 	}
-	clocks := []int64{p[0], p[131-firstTimerCall], p[657-firstTimerCall], p[658-firstTimerCall]}
-	for i := firstDateCall - firstTimerCall; i < len(p); i += 6 {
+	clocks := []int64{p[0], p[131-firstTimerCall], p[657-firstTimerCall-removed], p[658-firstTimerCall-removed]}
+	for i := firstDateCall - firstTimerCall - removed; i < len(p); i += 6 {
 		clocks = append(clocks, p[i], p[i+1])
 	}
 	scan, err := reconstructNovemberClocks(int(n), clocks)

@@ -21,6 +21,8 @@ type callbackRun struct {
 		IRQ, Spans []int64
 	}
 
+	Mail        string
+	InputMail   string `json:"input_mail"`
 	Ports, Last string
 	FinalDate   []int64 `json:"final_date"`
 	Sites       [][]int64

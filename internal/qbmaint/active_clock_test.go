@@ -110,8 +110,19 @@ func TestNovemberSetupCursorDOS(t *testing.T) {
 
 func TestNovemberFractionalCursorGrant(t *testing.T) {
 	p := novemberPIC{nodes: []NovemberEvent{{drawLine, 0.00005}}}
-	if delay := p.cursorDelay(10000, 0, 63, 62); delay != 0 {
+	if delay, _ := p.cursorDelay(10000, 0, 63, 62); delay != 0 {
 		t.Fatal(delay)
+	}
+}
+
+func TestNovemberCursorRestart(t *testing.T) {
+	// Call 696 at 6500 cycles/ms, after the four-cycle transfer.
+	const n, used = 6500, 6359
+	p := novemberPIC{nodes: []NovemberEvent{{drawLine, 6499.5 / n}, {verticalTimer, 5}}}
+	delay, restart := p.cursorDelay(n, used, 190, 62)
+	at, _, _ := p.runBursts(n, used, transferPath{cost: 190 + delay}, restart, nil, nil)
+	if delay != 12 || at != n+61 {
+		t.Fatal(delay, restart, at)
 	}
 }
 
