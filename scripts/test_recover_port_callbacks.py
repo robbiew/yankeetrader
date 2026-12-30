@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from recover_clock_paths import DIGEST as CLOCK_DIGEST
 from recover_guest_cost import DIGEST as GUEST_DIGEST
 from recover_port_callbacks import FIXTURES, HELD_DIGEST, OBSERVED, pack
 from recover_port_propagation import DIGEST
@@ -30,6 +31,7 @@ class CallbackControls(unittest.TestCase):
         for name, digest, key in [('callbacks', OBSERVED, '14750-60-empty'),
                                   ('callbacks_held', HELD_DIGEST, '14625-55-quarter'),
                                   ('propagation', DIGEST, '11750-40-quarter'),
+                                  ('clock_paths', CLOCK_DIGEST, '14750-60-empty'),
                                   ('guest_cost', GUEST_DIGEST, '14750-60-empty'),
                                   ('transfer_paths', PATH_DIGEST, '11011-60-base')]:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
@@ -40,6 +42,8 @@ class CallbackControls(unittest.TestCase):
                 self.assertEqual(gzip.decompress(path.read_bytes()), raw)
                 if name == 'transfer_paths':
                     rows[key]['paths'][1]['spans'][0] += 1
+                elif name == 'clock_paths':
+                    rows[key]['work'][763][1] += 1
                 elif name == 'guest_cost':
                     rows[key]['work'][0][2] += 1
                 else:

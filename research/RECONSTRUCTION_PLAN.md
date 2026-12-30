@@ -640,11 +640,16 @@ positions and 15,984 scan queues match across eight controls. The next study red
 
 **[Transfer instruction paths and IRQ0](yt-maint/ACTIVE_CHAIN.md#transfer-instruction-paths-and-irq0).**
 The four intervals from write seek to DATE reproduce 323,676 positions
-and 423 IRQ entries from individual seek anchors. Eight integrated runs
-drop 3,995 observed core costs each. Next, derive DATE-to-TIMER costs,
-then TIMER-to-seek processing and pre-scan setup. Recover the branch
-conditions behind the observed write ranges and three read exceptions
-before generalizing beyond this scan.
+and 423 IRQ entries from individual seek anchors.
+
+**[November clock paths and setup](yt-maint/ACTIVE_CHAIN.md#november-clock-paths-and-setup).**
+All 81,000 anchored DATE intervals match. Eight integrated runs share
+one setup template and omit all 6,755 elapsed core charges per run.
+The 13311/13312 Quarter pair shares all 999 normalized TIMER paths.
+Next derive the TIMER segments from arithmetic, inventory branches
+and PIT time. Recover the startup loop costs and the branch conditions
+behind the observed DATE exceptions, write ranges and three read
+exceptions before generalizing beyond this scan.
 Keep exact replay gated on observations.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check

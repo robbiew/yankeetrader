@@ -1908,7 +1908,7 @@ entry-to-IRET durations in the older IRQ study use different endpoints.
 * The eight integrated runs check the original core observations and
   separately zero the 3,995 modeled charges per run. Their inputs end
   at the final read entry, before its DATE tail. All 54,048 positions
-  and 15,984 scan queues still match. The remaining 2,760 intervals per
+  and 15,984 scan queues still match. At that stage the remaining 2,760 intervals per
   run include setup and the DATE and TIMER paths. The model still checks
   I/O observations and requires the same DOS call sequence.
 
@@ -1924,6 +1924,70 @@ python3 scripts/recover_transfer_paths.py "$scratch/paths.gz" --pack "$scratch/r
 python3 scripts/test_recover_port_callbacks.py
 go test -count=1 ./internal/qbmaint -run 'NovemberTransfer|NovemberGuest'
 ```
+
+### November clock paths and setup
+
+This extends the transfer study through all 6,755 intervals from TIMER
+122 to read entry 6877. Go checks measured core charges, then repeats
+with **all** charges zeroed. The eight runs reproduce 54,048 handler
+positions and 15,984 dispatches, queues and deadlines. Function and byte
+counts remain inputs. I/O is checked against the model. Neither absolute
+positions nor IRQ markers are scheduler inputs in this integrated test.
+
+* **Setup.** The 762 foreground costs from 14750/60 Empty agree with the
+  earlier decoder capture and all seven other runs. Use that one template
+  at every rate. Three pending end-of-frame callbacks survive the first
+  vertical event. For 255 cursor updates, run a copy of the queue up to
+  the first OUT, then clip four writes to the remaining grant. The 1,020
+  observed writes to 3D4h/3D5h check the call ranges and timing. The
+  inferred return tails are 62 cycles within a block and 70 at its end,
+  with a possible extra failed cycle check in elapsed time.
+* **DATE to TIMER.** Ordinary foreground work costs 3,347 cycles.
+  Port 1 adds 813 after the copies. Ports 233, 235, 467, 701 and 930
+  shift the suffix by +236, +34,506, −4, +110 and +829 respectively.
+  Decoder operation 25 can overrun a grant by one cycle at offsets
+  2,700, 2,842 and 2,884 plus that prefix shift. This accounts for
+  the 16 one-cycle misses at tick boundaries. Starting each interval
+  at its recorded DATE independently matches 81,000 TIMER entries
+  across the existing 39 + 14 + 28 controls, including the final port.
+* **TIMER to write seek.** Each of the 999 paths per run includes
+  two to four charged operation-25 offsets and twelve operation-17
+  sites following operation 8. At those sites a normal one-cycle
+  refund disappears on an exact grant boundary. Remove this charge
+  and nested IRQ service when packing. Go restores them from the
+  computed grants and moves subsequent offsets accordingly. Before
+  refund normalization, 34 of 999 path records differed between
+  13311/54 and 13312/54 Quarter. All 999 now agree. Both replays
+  consume the lower-rate template. This pair does not establish a
+  predictor for other clocks or stock layouts.
+
+The compact fixture records foreground paths, cursor observations and
+six output hashes per case. Two independent observer passes check core
+counts, exits, IRQ nesting, overruns and charged copy offsets against
+one another. Both must match the original 6,880 DOS call snapshots
+(first five fields) and output hashes. Each acquisition also compares
+logs and six files with an unobserved run. A separate cursor pass
+checks the setup reference. Failed attempts are excluded. The cursor
+pass and the retried 14625 TIMER pass used a disposable controller
+with a 150-second watchdog and 160-second outer timeout. The committed
+controller retains its normal deadline.
+
+Repeat with the pinned host and existing Frida module in an empty
+directory. Retry a failed case with `--case` in a fresh directory.
+The portable tests need only the compact fixtures.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_clock_paths.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_clock_paths.py "$scratch/clock_paths.json.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run 'November(Date|Guest|SetupCursor|Transfer)'
+```
+
+Next derive the TIMER instruction segments from guest arithmetic,
+stock branches and PIT time. Recover the setup loop paths and the
+conditions behind exceptional DATE, read and write ordinals. These
+observations do not qualify arbitrary saves or change playable timing.
 
 ### Day 311 and paired outbreaks
 
