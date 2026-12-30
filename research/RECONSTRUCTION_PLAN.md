@@ -693,9 +693,15 @@ and PIT advances 46–50. Loader callback placement replaces the
 Fourteen Base variants cover empty and single-record files, read flags,
 address changes and trailing words. Seven mount controls check the loader
 and full scan, including the 55/56-byte transition at 6500 cycles/ms.
-Next test mixed retention in longer files, messages referencing deleted
-players and changed heaps across that transition. Derive the shorter
-message paths independently of their measured instruction counts.
+
+**[Mixed retention and deleted players](yt-maint/ACTIVE_CHAIN.md#mixed-retention-and-deleted-players).**
+Thirteen more scans cover mixed five- and eight-row files and four
+heap layouts across the 55/56-byte boundary. A separate deletion run
+qualifies both address directions against all six outputs on day 310
+and checks radio compression on day 311. Next qualify incoming mail
+alongside newly generated messages on deletion day and extend that
+world through a full day-311 replay. Derive the shorter message paths
+independently of their measured instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.
 Keep exact replay gated on observations.
 

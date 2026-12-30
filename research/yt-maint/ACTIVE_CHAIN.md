@@ -2515,6 +2515,65 @@ python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run NovemberRetention
 ```
 
+### Mixed retention and deleted players
+
+The mixed controls reuse the Base message templates and existing
+November launch observers. A 1 denotes a retained row, a 0 an already
+read row, in file order. At 14750 cycles/ms and 60 mount bytes the
+patterns are `10101`, `01010`, `10001`, `00000` and `01100101`.
+At 6500 cycles/ms the paired mounts give these final port TIMER positions.
+
+| Mask | Retained | 55 bytes | 56 bytes | Difference |
+| --- | --- | --- | --- | --- |
+| `11111` | 5 | 16646085 | 16652586 | 6501 |
+| `10101` | 3 | 16642807 | 16649325 | 6518 |
+| `01010` | 2 | 16642807 | 16649325 | 6518 |
+| `01100101` | 4 | 16649325 | 16655852 | 6527 |
+
+The first TIMER moves from 117665 to 124164 in each pair. The
+6499-cycle startup difference alone cannot predict the last TIMER.
+The private forecast uses the input ordinal for the next read and
+the survivor ordinal for the output seek. A discarded read after
+the first row follows the corresponding write cost plus 31 cycles
+and omits both output calls. The first survivor after a discard
+uses the previously measured 1354-cycle path. These rules are inferred from the measured controls.
+Other patterns still need independent tests.
+
+Each clean DOS run agrees with its instrumented run on six files
+and logs. Go checks the radio bytes, message costs and refund sites,
+11 boot positions, all 6760–6774 positions from the first TIMER,
+the heap addresses, last record and entire post-tax port block.
+Other rate, mount and file combinations remain outside this matrix.
+
+The deletion control separately reuses the day-310 input from
+`lifecycle_delete` with five distinguishable messages. It uses the
+original lifecycle recipe at 00:00:02 and 2000000 cycles/ms on
+November 6 and 7, with two unmodified DOS runs per day. The late
+November port observer did not produce a complete trace for this
+world and supplies no timing evidence for deletion.
+
+| Input | Day 310 | Day 311 |
+| --- | --- | --- |
+| A to deleted slot 2 | Marked read | Removed |
+| B from slot 2 | Marked read | Removed |
+| C already read | Removed | Absent |
+| D between survivors | Kept | Kept |
+| E both addresses slot 2 | Marked read | Removed |
+
+Only YTRMSG.DAT differs from the original day-310 outputs. Go checks
+all six files through the internal active-day replay, then checks
+only radio compression against day 311. The public recipe allowlist
+is unchanged. Simultaneous deletion and newly generated mail remain
+unqualified. Use the same pinned observer and disposable watchdog
+as above in an empty output directory.
+
+```sh
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_mixed_radio "$scratch/mixed" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_mixed_radio.py "$scratch/mixed_radio.json.gz" --pack "$scratch/mixed"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run 'NovemberRetention|Active|Player'
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.

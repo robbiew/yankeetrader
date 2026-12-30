@@ -16,6 +16,10 @@ func predictNovemberFiles(files map[string][]byte, calls []guestWork, profile cl
 }
 
 func predictMessageLaunch(rate int64, files map[string][]byte, calls []guestWork, profile clockProfile) (guestReplay, error) {
+	return predictMountedMessages(rate, 60, files, calls, profile)
+}
+
+func predictMountedMessages(rate int64, length int, files map[string][]byte, calls []guestWork, profile clockProfile) (guestReplay, error) {
 	hash := func(name string) string { return fmt.Sprintf("%x", sha256.Sum256(files[name])) }
 	if len(files) != 6 || hash("YTDATA.DAT") != "959308c9847278dec9542dbb9003d25598ef19c9f2e6a10e295966f9a57c0115" ||
 		hash("YTSCORE.ASC") != "d981f11b4ffac594363de672c0bfcfda82748920306e5eac4cd0c3d1b701d250" ||
@@ -27,20 +31,23 @@ func predictMessageLaunch(rate int64, files map[string][]byte, calls []guestWork
 	a, b := hash("YTNAME.DAT"), hash("YTNEWS.DAT")
 	profile.radio = nil
 	messages := files["YTRMSG.DAT"]
+	if plan, err := planRadio(messages); err == nil && plan.allowed(rate, length) && a == names && b == news {
+		profile.radio = plan
+		profile.addedMessages = max(0, plan.records-2)
+		profile.ports = files["YTDATA.DAT"][PortStart : PortStart+PortCount*RecordSize]
+		return predictNovemberGuest(rate, length, calls, profile)
+	}
+	if length != 60 {
+		return guestReplay{}, fmt.Errorf("unqualified mount")
+	}
 	added, err := messageCount(messages)
 	kind := "original"
 	if err != nil {
 		kind = messageText(messages)
 		if kind == "" {
-			plan, e := planRadio(messages)
-			if e != nil || rate != 14750 || a != names || b != news {
-				return guestReplay{}, err
-			}
-			profile.radio = plan
-			added, kind = 0, "original"
-		} else {
-			added = len(messages)/86 - 2
+			return guestReplay{}, err
 		}
+		added = len(messages)/86 - 2
 	}
 	if !messageLaunchAllowed(rate, added+2, kind) {
 		return guestReplay{}, fmt.Errorf("unqualified message launch")
