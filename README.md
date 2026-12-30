@@ -3358,12 +3358,16 @@ separate DATE and TIMER reads. [Clock costs and threshold scans](research/yt-mai
 replace the 31 per-tick charges with arithmetic and branch costs.
 [Final port and later clocks](research/yt-maint/ACTIVE_CHAIN.md#final-port-and-later-clocks)
 extend the forecast through port 1,000’s DATE and TIMER. All 6,758
-positions and the post-tax port block match DOS in each of 129 scans,
-including nine near-threshold controls. Four slower launches extend
-clock coverage through PIT advance 37.
-The forecast still depends on measured setup work, fitted instruction costs and
-scan-specific exceptions. Gameplay, public estimates and saves are unchanged.
-Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock)'`.
+positions and the post-tax port block match DOS in each of 134 scans,
+including nine near-threshold controls. [Startup loops and later clocks](research/yt-maint/ACTIVE_CHAIN.md#startup-loops-and-clocks-through-tick-44)
+extend coverage through PIT advance 44. The forecast models 698
+of 762 setup intervals and tracks heap splits and joins to locate
+exceptional DATE, TIMER and read paths. A separate DOS instruction
+trace checks 45 intervals, including all four long allocator walks.
+The model still needs 64 measured
+setup costs, fitted branch costs and the November call sequence.
+Gameplay, public estimates and saves are unchanged.
+Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|InitialSpans|InstructionPaths|SetupShape)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

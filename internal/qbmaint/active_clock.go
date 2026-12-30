@@ -6,19 +6,11 @@ const firstDateCall = 884
 // follows the copies. Later exceptional paths shift the entire suffix.
 func datePath(port int) (int64, [3]int64) {
 	var prefix, suffix int64
-	switch port {
-	case 1:
+	if port == 1 {
 		suffix = 813
-	case 233:
-		prefix = 236
-	case 235:
-		prefix = 34506
-	case 467:
-		prefix = -4
-	case 701:
-		prefix = 110
-	case 930:
-		prefix = 829
+	}
+	for _, cost := range novemberHeap[port-1].extra[:6] {
+		prefix += cost
 	}
 	return 3347 + prefix + suffix, [3]int64{2700 + prefix, 2842 + prefix, 2884 + prefix}
 }
@@ -29,7 +21,7 @@ func (p *novemberPIC) runDate(n, used int64, port int) int64 {
 	return at
 }
 
-// One measured setup template plus the original pre-maintenance port block.
+// Residual setup costs in call order plus the original pre-maintenance port block.
 type clockProfile struct {
 	setup []int64
 	ports []byte

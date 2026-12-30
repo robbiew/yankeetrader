@@ -26,7 +26,7 @@ func ReconstructNovemberScan(rate int, positions []int64) (NovemberScan, error) 
 // The private slow controls can run past two seconds. Keep the public
 // rate and position limits unchanged.
 func reconstructNovemberClocks(rate int, positions []int64) (NovemberScan, error) {
-	if rate < 8000 || rate > 15000 || len(positions) != 4+2*PortCount {
+	if rate < 6750 || rate > 15000 || len(positions) != 4+2*PortCount {
 		return NovemberScan{}, fmt.Errorf("invalid November clocks")
 	}
 	var out NovemberScan

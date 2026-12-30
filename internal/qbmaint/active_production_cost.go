@@ -43,9 +43,9 @@ func productionWork(rate, elapsed, product, initial float64) commodityWork {
 	cost := int64(563)
 	wide := rate * elapsed
 	cost += roundingWork(wide)
-	// The only rate with a zero low word (port 986) takes a
+	// A zero low word in the full significand product takes a
 	// shorter multiply path. Halfway results still pay the tie cost.
-	if math.Float32bits(float32(rate))&0xffff == 0 {
+	if math.Float32bits(float32(rate))*math.Float32bits(float32(elapsed))&0xffff == 0 {
 		cost--
 	}
 	_, a := math.Frexp(initial)
@@ -104,10 +104,10 @@ func (scan *timerScan) productionPrefix(port int, clock int64, work [3]commodity
 		first += 873
 		tail += 57
 		early += 789
-	case 467:
-		first += 348
-		tail += 348
 	}
+	extra := novemberHeap[port-1].extra[6]
+	first += extra
+	tail += extra
 	last := first - tail - work[2].cost - work[2].promotion - work[2].compare
 	out := timerWork{cost: first, refunds: []int64{first}}
 	out.copySite(early, work[0].compare)

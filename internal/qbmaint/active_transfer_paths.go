@@ -1,21 +1,37 @@
 package qbmaint
 
+import "math/bits"
+
 // transferPath describes a normalized normal-core path. Costs exclude
 // the DOS data debit, the failed final cycle check and IRQ0. Each write
-// has three op-21 runs of 25 iterations. The table records the first
+// has three op-21 runs of 25 iterations. The model records the first
 // charged iteration, measured from the beginning of that write path.
-// Bounds are inclusive, one-based port ordinals in the November scan.
 type transferPath struct {
-	through     int
 	cost, first int64
 }
 
-var novemberWrites = [...]transferPath{
-	{1, 1911, 303}, {2, 1889, 281}, {3, 1890, 285}, {6, 1889, 284},
-	{7, 1889, 288}, {14, 1888, 287}, {15, 1897, 291}, {30, 1896, 290},
-	{31, 1904, 294}, {62, 1903, 293}, {63, 1906, 297}, {126, 1903, 294},
-	{127, 1904, 298}, {254, 1896, 290}, {255, 1897, 294}, {510, 1888, 285},
-	{998, 1889, 289}, {999, 1890, 290},
+// The first copy depends on the width of the current ordinal, with
+// four extra cycles immediately before a binary carry. The work from
+// that copy to the next seek follows the width of the next ordinal.
+// Width-specific baselines are measured on this scan.
+func novemberWrite(port int) transferPath {
+	if port == 1 {
+		return transferPath{cost: 1911, first: 303}
+	}
+	width := bits.Len(uint(port))
+	next := bits.Len(uint(port + 1))
+	first := int64(281 + 3*(width-2))
+	if width >= 7 {
+		first = [...]int64{294, 290, 285, 289}[width-7]
+	}
+	if next != width {
+		first += 4
+	}
+	if port+1 == PortCount {
+		first++
+	}
+	tail := [...]int64{1608, 1605, 1601, 1606, 1610, 1609, 1606, 1603, 1600}[next-2]
+	return transferPath{cost: first + tail, first: first}
 }
 
 func novemberPath(port, phase int) transferPath {
@@ -23,24 +39,14 @@ func novemberPath(port, phase int) transferPath {
 	case 0:
 		return transferPath{cost: 17} // write seek
 	case 1:
-		for _, path := range novemberWrites {
-			if port <= path.through {
-				return path
-			}
+		if port > 0 && port < PortCount {
+			return novemberWrite(port)
 		}
 	case 2:
 		return transferPath{cost: 163} // read seek
 	case 3:
-		// The next DATE allocation takes a different path at three ports.
-		switch port {
-		case 232:
-			return transferPath{cost: 102}
-		case 466:
-			return transferPath{cost: 208}
-		case 695:
-			return transferPath{cost: 951}
-		}
-		return transferPath{cost: 106}
+		return transferPath{cost: 106 + novemberHeap[port-1].extra[18]}
+
 	}
 	panic("invalid November transfer path")
 }

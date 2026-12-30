@@ -21,9 +21,9 @@ def clean_block(host, key):
                 ports=SHA(ports), last=ports[-137:].hex())
 
 
-def read_controls(folder):
+def read_controls(folder, keys=KEYS):
     rows = {}
-    for key in KEYS:
+    for key in keys:
         rate = int(key.split('-')[0])
         date, timer, block = [json.loads((folder / f'{key}{suffix}.json').read_bytes())
                               for suffix in ('', '-timer', '-block')]
@@ -55,27 +55,27 @@ def read_controls(folder):
     return rows
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def run(description, keys, digest, reader, extra=()):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('output', type=Path)
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument('--frida-module', type=Path)
     choice.add_argument('--pack', type=Path)
-    parser.add_argument('--case', choices=KEYS)
+    parser.add_argument('--case', choices=keys)
     args = parser.parse_args()
     if args.pack:
         if args.case:
-            parser.error('--pack requires all four cases')
-        pack(read_controls(args.pack), args.output, DIGEST)
+            parser.error('--pack requires all cases')
+        pack(reader(args.pack), args.output, digest)
         return
     host = shutil.which('dosbox-staging')
     if not host or SHA(Path(host).read_bytes()) != HOST:
         parser.error('expected pinned DOSBox Staging')
     args.output.mkdir(exist_ok=True)
-    for key in KEYS:
+    for key in keys:
         if args.case and args.case != key:
             continue
-        for mode, suffix in [('date_ops', ''), ('timer_ops', '-timer'), ('clean', '-block')]:
+        for mode, suffix in [('date_ops', ''), ('timer_ops', '-timer'), *extra, ('clean', '-block')]:
             row = (clean_block(host, key) if mode == 'clean'
                    else acquire(host, args.frida_module.resolve(), key, mode))
             with (args.output / f'{key}{suffix}.json').open('x') as out:
@@ -84,4 +84,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run(__doc__, KEYS, DIGEST, read_controls)

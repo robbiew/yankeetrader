@@ -19,7 +19,7 @@ type bootPositions struct {
 
 func novemberBoot(n int64, length int) (bootPositions, error) {
 	var p bootPositions
-	if n < 8000 || n > 15000 || length < 36 || length > 67 {
+	if n < 6750 || n > 15000 || length < 36 || length > 67 {
 		return p, fmt.Errorf("invalid November launch")
 	}
 	w, r := n/1365, n/1024
@@ -62,9 +62,18 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	charge(30, r+96)
 	p.read = at + 68
 	p.seek = (p.read/n+2)*n + 23
-	// Aggregate guest work and unclipped charges to call 120. The final
-	// display setup has eight cursor updates and a 35-write palette burst.
-	at = p.seek + 50927 + 72*r + w
+	// The loader reaches DOS call 102 after 71 variable read
+	// delays. Slow launches cross the pending end-of-frame callbacks
+	// during the final copy and display setup. A failed cycle check at
+	// each intra-tick boundary consumes another cycle.
+	at = p.seek + 36905 + 71*r
+	queue := novemberVideoQueue()
+	advance := func(start, cost int64) int64 {
+		used, _ := queue.enter(n, start)
+		end, _, _ := queue.runPath(n, used, transferPath{cost: cost})
+		return end
+	}
+	at = advance(at, 14022+r+w)
 	p.video = at
 	for _, gap := range []int64{89, 106, 37, 57, 28, 54, 64, 52} {
 		charge(gap, 4*w)
@@ -74,6 +83,7 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	charge(3, w)
 	charge(18, w)
 	charge(2, w)
-	p.timer = at + 326
+	tail := at + 326 - p.video
+	p.timer = advance(p.video, tail)
 	return p, nil
 }

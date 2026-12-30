@@ -52,6 +52,16 @@ func checkForecastPorts(t *testing.T, key string, b []byte, n int64, p []int64, 
 
 func TestNovemberLateClocks(t *testing.T) {
 	runs := loadCallbacks(t, "late_clocks", 4, "96d4c4704b2410ee4660a4bbc2865e02df037d2f75500bd04f62763cc9ee4787")
+	checkLateClocks(t, runs, 37)
+}
+
+func TestNovemberExtendedClocks(t *testing.T) {
+	runs := loadCallbacks(t, "extended_clocks", 5, "d37bcadce1919101c1f2938c9fedd7b4c47dcb775013caf1df3fc4e61805074c")
+	checkLateClocks(t, runs, 44)
+}
+
+func checkLateClocks(t *testing.T, runs map[string]callbackRun, limit int64) {
+	t.Helper()
 	base, _ := ordinaryBase(t)
 	profile, calls := forecastInputs(t, clockControls(t))
 	seen := map[int64]int{}
@@ -70,6 +80,21 @@ func TestNovemberLateClocks(t *testing.T) {
 		if err != nil || len(r.Positions) != 6880 || !slices.Equal(got.positions, r.Positions[firstTimerCall:]) {
 			t.Fatal(key, "forecast", err)
 		}
+		if limit == 44 {
+			boot, err := novemberBoot(n, 60)
+			if err != nil || boot.video != r.Positions[120] || boot.seek+36905+71*(n/1024) != r.Positions[102] {
+				t.Fatal(key, "loader", err)
+			}
+			losses := int64(0)
+			for _, i := range r.Missed {
+				if i < 120 {
+					losses++
+				}
+			}
+			if boot.video-r.Positions[102] != 14022+n/1024+n/1365+losses {
+				t.Fatal(key, "failed checks", r.Missed)
+			}
+		}
 		cost, sites := datePath(PortCount)
 		if !slices.Equal(r.FinalDate, append([]int64{cost}, sites[:]...)) {
 			t.Fatal(key, r.FinalDate)
@@ -82,7 +107,7 @@ func TestNovemberLateClocks(t *testing.T) {
 			advance := got.positions[s[0]-firstTimerCall] * 1193182 / (65536000 * n)
 			prior := portSingleValue([4]byte(profile.ports[(s[0]-885)/6*RecordSize+101:]))
 			actual := clockSites((setTicks(86399)+advance)%biosDayTicks, prior, false)
-			if advance < 31 || advance > 37 || !slices.Equal(actual[:], s[1:]) {
+			if advance < 31 || advance > limit || !slices.Equal(actual[:], s[1:]) {
 				t.Fatal(key, s, advance, actual)
 			}
 			seen[advance]++
@@ -98,7 +123,7 @@ func TestNovemberLateClocks(t *testing.T) {
 			t.Fatal(key, "public boot range")
 		}
 	}
-	if len(seen) != 7 {
+	if int64(len(seen)) != limit-30 {
 		t.Fatal(seen)
 	}
 }
@@ -107,7 +132,7 @@ func TestNovemberLateClockBounds(t *testing.T) {
 	_, ports := ordinaryBase(t)
 	profile, calls := forecastInputs(t, clockControls(t))
 	profile.ports = ports
-	for _, rate := range []int64{7999, 8100, 8500, 9500, 9999} {
+	for _, rate := range []int64{6749, 6800, 7200, 7999, 8100, 8500, 9500, 9999} {
 		if _, err := predictNovemberGuest(rate, 60, calls, profile); err == nil {
 			t.Fatal("unqualified base rate", rate)
 		}
@@ -119,4 +144,31 @@ func TestNovemberLateClockBounds(t *testing.T) {
 	if _, err := scan.novemberTimer(999, ports[:RecordSize], 8000, at-3347, at); err == nil {
 		t.Fatal("accepted tick 38")
 	}
+	const later = 2480 * 6750
+	if _, err := scan.novemberTimer(999, ports[:RecordSize], 6750, later-3347, later); err == nil {
+		t.Fatal("accepted tick 45")
+	}
+}
+
+func TestNovemberSetupShape(t *testing.T) {
+	profile, calls := forecastInputs(t, clockControls(t))
+	_, profile.ports = ordinaryBase(t)
+	if len(profile.setup) != 64 {
+		t.Fatal(len(profile.setup))
+	}
+	if _, err := predictNovemberGuest(12000, 60, calls, profile); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range [][]int64{profile.setup[:len(profile.setup)-1], append(slices.Clone(profile.setup), 1)} {
+		p := profile
+		p.setup = bad
+		if _, err := predictNovemberGuest(12000, 60, calls, p); err == nil {
+			t.Fatal("accepted malformed residuals")
+		}
+	}
+	calls[377-firstTimerCall].Function = 63
+	if _, err := predictNovemberGuest(12000, 60, calls, profile); err == nil {
+		t.Fatal("accepted changed seek")
+	}
+
 }
