@@ -34,6 +34,8 @@ func clockInputs(t *testing.T, controls map[string]callbackRun, key string) cloc
 	t.Helper()
 	template := controls["14750-60-empty"]
 	var profile clockProfile
+	paths := guestPaths(t)["14750-60-empty"].Footprints
+	profile.setup = make(map[int]instructionPath)
 	profile.ports = resumeWorld(t, strings.Split(key, "-")[2])[PortStart : PortStart+PortCount*RecordSize]
 	row := controls[key]
 	if len(row.Work) != 2761 {
@@ -49,7 +51,12 @@ func clockInputs(t *testing.T, controls map[string]callbackRun, key string) cloc
 					t.Fatal(key, j+firstTimerCall, "loop", x, loop)
 				}
 			} else {
-				profile.setup = append(profile.setup, template.Work[j][0])
+				i := firstTimerCall + j
+				path := paths[i]
+				if path.cost() != x[0] {
+					t.Fatal(key, i, path, x)
+				}
+				profile.setup[i] = path
 			}
 		} else if j%2 == 1 {
 			if key == "13312-54-quarter" && !slices.Equal(x, controls["13311-54-quarter"].Work[j]) {

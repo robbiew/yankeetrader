@@ -10,28 +10,42 @@ type transferPath struct {
 	cost, first int64
 }
 
-// The first copy depends on the width of the current ordinal, with
-// four extra cycles immediately before a binary carry. The work from
-// that copy to the next seek follows the width of the next ordinal.
-// Width-specific baselines are measured on this scan.
-func novemberWrite(port int) transferPath {
-	if port == 1 {
-		return transferPath{cost: 1911, first: 303}
+// The same alignment routine runs before and after the three copies.
+// At guest PC 9b5c3 shifts below six take the three-instruction loop
+// at 9b5f6. Larger gaps shift by a byte, then correct in either
+// direction (four instructions per right shift at 9b5db).
+func writeAlignment(gap int) int64 {
+	switch {
+	case gap < 6:
+		return int64(3 + 3*gap)
+	case gap < 8:
+		return int64(11 + 4*(8-gap))
+	case gap == 8:
+		return 10
+	default:
+		return int64(11 + 3*(gap-8))
 	}
+}
+
+func novemberWrite(port int) transferPath {
 	width := bits.Len(uint(port))
 	next := bits.Len(uint(port + 1))
-	first := int64(281 + 3*(width-2))
-	if width >= 7 {
-		first = [...]int64{294, 290, 285, 289}[width-7]
-	}
-	if next != width {
+	// Dispatches outside the alignment routine. Port one takes a
+	// distinct initialization path. A carry adds four dispatches.
+	first := 275 + writeAlignment(width-1)
+	if port == 1 {
+		first = 303
+	} else if next != width {
 		first += 4
 	}
 	if port+1 == PortCount {
-		first++
+		first++ // op 25 compares a second byte
 	}
-	tail := [...]int64{1608, 1605, 1601, 1606, 1610, 1609, 1606, 1603, 1600}[next-2]
-	return transferPath{cost: first + tail, first: first}
+	// Dispatch gaps between the three op-21 sites are 435 and 440.
+	// Each site adds 24 more iterations. Three moves and a fill
+	// add 15, 7, 7 and 3 iterations beyond their dispatches.
+	const copies = 435 + 440 + 3*24 + 15 + 7 + 7 + 3
+	return transferPath{first: first, cost: first + copies + 612 + writeAlignment(12-next)}
 }
 
 func novemberPath(port, phase int) transferPath {

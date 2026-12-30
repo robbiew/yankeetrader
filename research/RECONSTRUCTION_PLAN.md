@@ -669,8 +669,14 @@ Five more DOS controls bring the total to 134. All match the last
 TIMER and port block. Repeated setup paths cover 698 intervals.
 Heap transitions locate exceptional DATE, TIMER and read work, and
 ordinal widths replace write ranges. A separate DOS trace confirms
-the loop counts in all four long walks. Next derive the 64 remaining
-setup costs, loader and width baselines and span transition costs.
+the loop counts in all four long walks.
+
+**[November instruction costs](yt-maint/ACTIVE_CHAIN.md#november-instruction-costs).**
+Two launches reproduce the remaining 64 setup charges from a
+shared execution profile. Loader dispatches, alignment loops and
+individual allocator transitions now have separate DOS checks.
+Next predict which startup paths execute as input files change.
+The 64 paths still need observed dispatch counts and string lengths.
 Test later ticks and other heap layouts before broadening the model.
 Keep exact replay gated on observations.
 

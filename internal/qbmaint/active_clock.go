@@ -21,9 +21,9 @@ func (p *novemberPIC) runDate(n, used int64, port int) int64 {
 	return at
 }
 
-// Residual setup costs in call order plus the original pre-maintenance port block.
+// One instruction profile shared across rates plus the original port block.
 type clockProfile struct {
-	setup []int64
+	setup map[int]instructionPath
 	ports []byte
 }
 

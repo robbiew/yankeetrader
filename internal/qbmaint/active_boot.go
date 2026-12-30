@@ -17,6 +17,28 @@ type bootPositions struct {
 	shell, mount, exit, date, exec, loader, read, seek, video, timer int64
 }
 
+// Calls 25..101. Each of 71 four-byte reads uses 26 dispatches,
+// except the first (+2), seventh (+1) and last (-3). Call 97 clears
+// two regions, copies two buffers, refunds one zero-length move,
+// and runs three comparisons. Count each REP dispatch only once.
+func loaderBeforeCopy(readDelay int64) int64 {
+	const reads = 71*(26+4*4) + 2 + 1 - 3
+	const strings = (32760 - 1) + (56 - 1) + 2*(128-1) - 1 + 2 + 2 + 3
+	// Two dispatches at a521/a5f1 refund a cycle. The earlier
+	// end-of-frame boundary costs one failed check in this interval.
+	const closeWork = 782 + strings - 2 + 1
+	return 13 + reads + 71*readDelay + closeWork + 28 + 15 + 6 + 6
+}
+
+// Calls 102..119. The final long copy can restart at grant edges.
+// Dispatch 90776 refunds one cycle. Call 113 has two short strings
+// and one variable read and write delay.
+func loaderDisplay(readDelay, writeDelay int64) int64 {
+	const copyWork = 383 + (494 - 1) + (24 - 1) + (12520 - 1) + (15 - 1) - 1
+	const services = 12 + 18 + 313 + 8 + 10 + 7 + 7 + 12 + 6 + 6 + 122 + 7 + 10 + 7 + 9 + 10 + 7 + 10 + 10
+	return copyWork + services + readDelay + writeDelay
+}
+
 func novemberBoot(n int64, length int) (bootPositions, error) {
 	var p bootPositions
 	if n < 6750 || n > 15000 || length < 36 || length > 67 {
@@ -66,14 +88,14 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	// delays. Slow launches cross the pending end-of-frame callbacks
 	// during the final copy and display setup. A failed cycle check at
 	// each intra-tick boundary consumes another cycle.
-	at = p.seek + 36905 + 71*r
+	at = p.seek + loaderBeforeCopy(r)
 	queue := novemberVideoQueue()
 	advance := func(start, cost int64) int64 {
 		used, _ := queue.enter(n, start)
 		end, _, _ := queue.runPath(n, used, transferPath{cost: cost})
 		return end
 	}
-	at = advance(at, 14022+r+w)
+	at = advance(at, loaderDisplay(r, w))
 	p.video = at
 	for _, gap := range []int64{89, 106, 37, 57, 28, 54, 64, 52} {
 		charge(gap, 4*w)
@@ -83,7 +105,7 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	charge(3, w)
 	charge(18, w)
 	charge(2, w)
-	tail := at + 326 - p.video
+	tail := at + 10 + 316 - p.video
 	p.timer = advance(p.video, tail)
 	return p, nil
 }

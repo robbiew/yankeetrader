@@ -15,7 +15,8 @@ import (
 )
 
 type callbackRun struct {
-	Paths []struct {
+	Footprints map[int]instructionPath
+	Paths      []struct {
 		Cost       int64
 		IRQ, Spans []int64
 	}

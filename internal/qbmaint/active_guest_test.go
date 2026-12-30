@@ -40,8 +40,11 @@ func TestNovemberGuestDOS(t *testing.T) {
 			t.Fatal(key, err)
 		}
 		badProfile := profile
-		badProfile.setup = slices.Clone(profile.setup)
-		badProfile.setup[0]++
+		badProfile.setup = maps.Clone(profile.setup)
+		changed := badProfile.setup[firstTimerCall]
+		changed.Visits = slices.Clone(changed.Visits)
+		changed.Visits[0][1]++
+		badProfile.setup[firstTimerCall] = changed
 		if out, err := replayNovemberGuest(n, length, work, badProfile); err == nil || out.positions != nil {
 			t.Fatal(key, "accepted changed setup")
 		}

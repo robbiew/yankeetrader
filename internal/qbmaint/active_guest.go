@@ -65,7 +65,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	transfers := make([]int64, 0, 1998)
 	var start novemberPIC
 	var scan timerScan
-	residual := profile.setup
+	residual := len(profile.setup)
 	for j, w := range work {
 		i := firstTimerCall + j
 		offset := i - (firstWriteCall - 1)
@@ -113,10 +113,12 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 			loop := setupLoop(i)
 			cost := loop.Core
 			if cost == 0 {
-				if len(residual) == 0 {
-					return guestReplay{}, fmt.Errorf("missing setup cost %d", i)
+				path, ok := profile.setup[i]
+				if !ok || path.Function != w.Function {
+					return guestReplay{}, fmt.Errorf("missing or mismatched setup path %d", i)
 				}
-				cost, residual = residual[0], residual[1:]
+				cost = path.cost()
+				residual--
 			} else if w.Function != loop.Function || w.Bytes != loop.Bytes {
 				return guestReplay{}, fmt.Errorf("unexpected loop call %d", i)
 			}
@@ -157,8 +159,8 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 		}
 		out.costs[j] = guestWork{w.Function, w.Bytes, at - begin - extra, delay + extra}
 	}
-	if len(residual) != 0 {
-		return guestReplay{}, fmt.Errorf("unused setup costs")
+	if residual != 0 {
+		return guestReplay{}, fmt.Errorf("unused setup paths")
 	}
 	out.positions[len(work)] = at
 	// The slow controls only observe handler positions and decoder
