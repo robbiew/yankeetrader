@@ -44,7 +44,13 @@ func clockInputs(t *testing.T, controls map[string]callbackRun, key string) cloc
 			if len(x) != 1 || x[0] != template.Work[j][0] {
 				t.Fatal(key, j, x)
 			}
-			profile.setup = append(profile.setup, template.Work[j][0])
+			if loop := setupLoop(firstTimerCall + j); loop.Core != 0 {
+				if x[0] != loop.Core {
+					t.Fatal(key, j+firstTimerCall, "loop", x, loop)
+				}
+			} else {
+				profile.setup = append(profile.setup, template.Work[j][0])
+			}
 		} else if j%2 == 1 {
 			if key == "13312-54-quarter" && !slices.Equal(x, controls["13311-54-quarter"].Work[j]) {
 				t.Fatal(key, j, "boundary normalization", x)

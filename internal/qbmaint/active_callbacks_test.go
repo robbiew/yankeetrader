@@ -23,6 +23,7 @@ type callbackRun struct {
 	Ports, Last string
 	FinalDate   []int64 `json:"final_date"`
 	Sites       [][]int64
+	Missed      []int
 	Work        [][]int64
 	Heads       [][]string
 	Files       map[string]string

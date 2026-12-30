@@ -9,8 +9,10 @@ import unittest
 
 from recover_clock_paths import DIGEST as CLOCK_DIGEST
 from recover_late_clocks import DIGEST as LATE_DIGEST
+from recover_extended_clocks import DIGEST as EXTENDED_DIGEST
 from recover_guest_cost import DIGEST as GUEST_DIGEST
 from recover_port_callbacks import FIXTURES, HELD_DIGEST, OBSERVED, pack
+from recover_port_pc import DIGEST as PC_DIGEST
 from recover_port_propagation import DIGEST
 from recover_threshold_paths import DIGEST as THRESHOLD_DIGEST
 from recover_timer_arithmetic import DIGEST as TIMER_DIGEST
@@ -36,6 +38,8 @@ class CallbackControls(unittest.TestCase):
                                   ('propagation', DIGEST, '11750-40-quarter'),
                                   ('threshold_paths', THRESHOLD_DIGEST, '10000-nearest'),
                                   ('timer_arithmetic', TIMER_DIGEST, '12125-half'),
+                                  ('port_pc', PC_DIGEST, '14750-60-empty'),
+                                  ('extended_clocks', EXTENDED_DIGEST, '7000-60-base'),
                                   ('late_clocks', LATE_DIGEST, '8000-60-base'),
                                   ('clock_paths', CLOCK_DIGEST, '14750-60-empty'),
                                   ('guest_cost', GUEST_DIGEST, '14750-60-empty'),
@@ -52,6 +56,10 @@ class CallbackControls(unittest.TestCase):
                     rows[key]['sites'][0][-1] += 1
                 elif name == 'timer_arithmetic':
                     rows[key]['work'][0][1] += 1
+                elif name == 'port_pc':
+                    rows[key]['work'][-1][-1] += 1
+                elif name == 'extended_clocks':
+                    rows[key]['missed'].pop()
                 elif name == 'late_clocks':
                     rows[key]['positions'][-1] += 1
                 elif name == 'clock_paths':

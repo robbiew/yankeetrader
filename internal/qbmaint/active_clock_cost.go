@@ -6,7 +6,7 @@ import (
 )
 
 // Foreground cycle offsets at the first four op-13 and first op-25
-// sites. Only the two seconds spanning the November rollover are covered.
+// sites. Only the November rollover through tick 44 is qualified.
 func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	hundredths := tick * 6553600 / 1193182
 	fraction := uint(hundredths % 100)
@@ -17,7 +17,7 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	value := float64(float32(days))
 	conversion := roundingWork(float64(hundredths)/100) + roundingWork(seconds/60)
 	division := roundingWork(math.Abs(days))
-	if hundredths >= 100 {
+	if hundredths >= 8639800 {
 		// Align hundredths with whole seconds scaled by 100. Exact division
 		// by 60 ends one cycle sooner.
 		shift := 7 - bits.Len(fraction)
@@ -50,11 +50,24 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	_, me := math.Frexp(minute)
 	_, pe := math.Frexp(prior)
 	_, de := math.Frexp(delta)
-	third := int64(615+554+4*(6-bits.Len(fraction))-6-me) + conversion
+	second := int64(615)
+	third := second + int64(554+4*(6-bits.Len(fraction))-6-me) + conversion
 	gap := pe - me
+	if hundredths >= 100 {
+		// One whole second adds the integer component. Adding the
+		// hundredths can grow the accumulator from seven bits to eight.
+		second += 54
+		third = second + 630 + int64(8*(7-bits.Len(fraction))) + conversion
+		if hundredths >= 128 {
+			third += 5
+		}
+	}
 	fourth := third + int64(243+3*(gap-2)) + roundingWork(-delta) + division
 	if gap > 2 && math.Float32bits(float32(minute))&((1<<(gap-2))-1) != 0 {
 		fourth++
+	}
+	if de < pe-1 {
+		fourth += 4
 	}
 	if de == pe {
 		fourth -= 6
@@ -64,7 +77,7 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	_, dayExp := math.Frexp(days)
 	shift := int64(-15 - dayExp)
 	fourth += shift
-	return [5]int64{434, 615, third, fourth, fourth + 148 + 3*shift + roundingWork(2+value)}
+	return [5]int64{434, second, third, fourth, fourth + 148 + 3*shift + roundingWork(2+value)}
 }
 
 // Fixed work between the first comparison and the commodity model.

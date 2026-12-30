@@ -660,12 +660,18 @@ adjacent inventory layouts through the last read, bringing the forecast
 to 125 scans.
 
 **[Final port and later clocks](yt-maint/ACTIVE_CHAIN.md#final-port-and-later-clocks).**
-All 129 forecasts now reach the last TIMER and reproduce the complete
+All 129 forecasts at this stage reach the last TIMER and reproduce the complete
 post-tax port block. Four slower launches extend coverage through PIT
-advance 37. Tick 38 reaches a new whole second and remains unqualified.
-Next recover the startup loop costs and the branch conditions
-behind the observed DATE exceptions, write ranges and three read
-exceptions before generalizing beyond this scan.
+advance 37.
+
+**[Startup loops and clocks through tick 44](yt-maint/ACTIVE_CHAIN.md#startup-loops-and-clocks-through-tick-44).**
+Five more DOS controls bring the total to 134. All match the last
+TIMER and port block. Repeated setup paths cover 698 intervals.
+Heap transitions locate exceptional DATE, TIMER and read work, and
+ordinal widths replace write ranges. A separate DOS trace confirms
+the loop counts in all four long walks. Next derive the 64 remaining
+setup costs, loader and width baselines and span transition costs.
+Test later ticks and other heap layouts before broadening the model.
 Keep exact replay gated on observations.
 
 **Remaining gates.** Real concurrent movement remains unobserved. Check

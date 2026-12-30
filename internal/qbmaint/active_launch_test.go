@@ -216,3 +216,83 @@ func checkHeapScan(t *testing.T, e []ioCall, headers map[int][]int) {
 		t.Fatal(walks)
 	}
 }
+
+// Count extents at the opening TIMER. Treat the short live string at
+// 0x9774 as reusable on the next visit. Six DATE temporaries have
+// already split the tail by this point.
+func TestNovemberInitialSpans(t *testing.T) {
+	headers := launchControls(t).Headers[firstDateCall+1]
+	var blocks [5]int
+	cursor := 0x9360
+	for i := 0; i < len(headers); i++ {
+		tag := headers[i]
+		for j, span := range novemberSpans {
+			if cursor >= span[0] && cursor < span[1] {
+				blocks[j]++
+			}
+		}
+		if tag&1 != 0 {
+			cursor += tag + 1
+		} else {
+			i++
+			cursor += (headers[i] + 3) &^ 1
+		}
+	}
+	blocks[4] -= 6
+	if cursor != 0xfc56 || blocks != novemberBlocks {
+		t.Fatal(cursor, blocks)
+	}
+}
+
+// The PC observer counts dispatches. Repeated string iterations and
+// refunds change charged work without another instruction dispatch.
+func TestNovemberInstructionPaths(t *testing.T) {
+	row := loadCallbacks(t, "port_pc", 1, "8a4c39a6d67f2e38917b1a2635d0afcad840e35ffbd5d82c680da1de9e97e31f")["14750-60-empty"]
+	if len(row.Work) != 45 {
+		t.Fatal(len(row.Work))
+	}
+	for _, x := range row.Work {
+		if len(x) != 3 {
+			t.Fatal(x)
+		}
+		i, dispatches, joins := int(x[0]), x[1], x[2]
+		if i < firstDateCall {
+			// The differential at seek 755 is 136 cycles. Reads 848 and
+			// 850 have smaller measured differences.
+			charge := map[int]int64{755: 136, 848: 1, 850: 6}[i]
+			if dispatches+charge != setupLoop(i).Core || joins != 0 {
+				t.Fatal(x)
+			}
+			continue
+		}
+		port := 1 + (i-firstDateCall)/6
+		step := novemberHeap[port-1]
+		var cost, iterations int64
+		switch (i - firstDateCall) % 6 {
+		case 0:
+			cost, _ = datePath(port)
+			cost -= 7
+			iterations = step.joins[0]
+		case 1:
+			// Inventory arithmetic varies. Check its twelve allocations
+			// independently of any comparison and production charges.
+			if joins != step.joins[1] {
+				t.Fatal(port, x, step.joins)
+			}
+			continue
+		case 3:
+			cost = novemberWrite(port).cost - 104
+			if port+1 == PortCount {
+				cost--
+			} // One more charge without a new dispatch.
+		case 5:
+			cost = novemberPath(port, 3).cost
+			iterations = step.joins[2]
+		default:
+			t.Fatal(x)
+		}
+		if cost != dispatches || iterations != joins {
+			t.Fatal(port, x, cost, iterations)
+		}
+	}
+}

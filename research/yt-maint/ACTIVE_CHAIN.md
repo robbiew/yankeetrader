@@ -2128,8 +2128,8 @@ and three to alignment for addition. The same rule matches the
 intermediate offsets across advances 31–37. All 3,996 complete
 TIMER-to-seek paths are checked including those interrupted by IRQ0.
 
-The slower launches use a 60-character mount. Only these four
-rate/layout combinations are admitted below 10000. The 8000 scan
+The slower launches use a 60-character mount. This stage admitted four
+rate/layout combinations below 10000. The 8000 scan
 takes just over two seconds from PIC origin. Its private safety
 limit is 2100 ms. Public timing interfaces and the separate queue
 replay retain their original range. The two decoder runs each
@@ -2148,6 +2148,101 @@ python3 scripts/recover_late_clocks.py "$scratch/raw" --frida-module "$FRIDA_MOD
 python3 scripts/recover_late_clocks.py "$scratch/late_clocks.json.gz" --pack "$scratch/raw"
 python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run 'November(LateClock|ForecastScan|Guest)'
+```
+
+### Startup loops and clocks through tick 44
+
+Five more November 6 launches start at 23:59:59 with a 60-byte mount.
+The extra runs use 6750 Base and Empty, 7000 Base, 7200 Mixed and
+7500 Base. The last acquisition, 6750 Base, tests the model at
+advance 44. Each of the five reproduces all 6,758 DOS call positions
+from the first TIMER to the last, all 999 TIMER-to-seek paths, the
+last 137 bytes and the complete 137,000-byte post-tax port block.
+Together with the earlier controls that makes 134 scans and 905,572
+positions. The input is still the November call sequence, selected
+inventory and residual setup costs. The calculation never takes the
+target scan's observed positions or output block as inputs.
+
+* **Clock.** Advances 38–44 reach 1.04–1.37 seconds after midnight.
+  The integer component adds 54 cycles before the second copy.
+  The next interval depends on the shift to align the fractional
+  hundredths, rounding, and a five-cycle carry at 128 hundredths.
+  Subtraction can lose two exponent levels. The short multiply tests
+  the product's low word, including a case where neither factor has
+  a zero low word. The first five operation offsets are checked on
+  uninterrupted late paths. IRQ paths still count in the full test.
+* **Loader.** Reuse the three pending end-of-frame events. The
+  observed 32,760 and 12,520 repeat counts at calls 97 and 102
+  locate the two long copies. From call 102 onward each exhausted
+  intra-tick grant adds a failed check. The 7000 case loses three
+  cycles in call 102. At 7200 they fall in 102, 105 and 120. At
+  7500 only 102 loses a cycle, and both 6750 cases lose one in 120.
+  The model predicts the aggregate before and after entry to 120.
+  It still uses a measured cost to reach 102.
+* **Setup.** For calls 122–883, repeated file operations, two
+  127-seek loops, seven record updates, 48 reads and cursor blocks
+  supply 698 of 762 foreground intervals. Check their functions,
+  byte counts and costs against eight existing captures. Cursor I/O,
+  interrupts and missed refunds are separate. Loop bounds, special
+  exits and body costs are specific to this program and input.
+  The other 64 charges still come from 14750/60 Empty.
+* **Heap.** Reuse the five spans and count the opening free extents
+  in the launch headers, including temporary strings on reuse.
+  Charge six allocations before TIMER, twelve through the successive
+  refunds and one after the read. Splitting leaves a new free block.
+  An exact fit saves four cycles. Crossing spans costs eight cycles
+  per extra joined block plus a measured transition cost. A six-byte
+  request can skip the four-byte span entirely. For the DATE path
+  that fits it exactly only the combined transition cost is fitted.
+  This predicts the five exceptional DATE prefixes, three read
+  changes and TIMER adjustments without testing their port numbers.
+  It does not simulate arbitrary BASIC heaps.
+* **Writes.** The first repeated copy follows the bit width of the
+  current ordinal, with four more cycles before a width change.
+  The suffix follows the next ordinal's width. The width baselines
+  and first and last write adjustments are empirical.
+
+A separate 14750/60 Empty observation checks 45 intervals against
+normal-core guest instruction addresses. All 6,880 DOS counters and
+six file hashes match the existing resume run. The compact fixture
+counts dispatches and complete eight-instruction sequences from
+BRUN30 9f47 through 9f55. The DATE interval at 235 has 37,846
+dispatches and 4,305 loop iterations. TIMER at 469, 703 and 937 has
+4,305, 4,305 and 4,304 iterations respectively. The short walks
+also match, including 46 joins across two transitions at 935.
+The two regular setup seek paths take 45 dispatches each and their
+exit takes 49. A dispatch count can differ from charged cycles.
+The sampled writes have 104 more cycles than dispatches except for
+the final write, which has 105. The observer verifies counts, not
+the cause of every fitted difference. Exploratory timeouts and
+missing or incomplete trace flushes are excluded.
+
+Each of the DATE, TIMER and loader passes agrees with an independent
+clean DOS run on logs and all six files. A separate clean run supplies
+the final record and port hash. The packer compares the loader's
+call sequence and counters with the DATE pass before reduction.
+These are DOS repeatability checks. Go output comparison covers the
+port block only. The slow cases are private, with a 2500 ms guard
+below 8000. Public timing estimates, exact maintenance replay,
+gameplay and saves retain their existing bounds.
+
+Repeat on the same pinned arm64 host. As above, slow observations
+used disposable copies of the controller and capture wrapper with
+150 s and 160 s deadlines. Keep the original scripts unchanged.
+The controller's default and upper bound are both 30000 ms.
+
+```sh
+scratch=$(mktemp -d)
+sed 's/30000/150000/g' scripts/capture_maintenance_clock_neutral.mjs > "$scratch/controller.mjs"
+sed -e "s|SCRIPTS / 'capture_maintenance_clock_neutral.mjs'|Path('$scratch/controller.mjs')|" \
+    -e 's/timeout=40, stdout=subprocess.DEVNULL/timeout=160/' \
+    scripts/recover_november_costs.py > "$scratch/recover_november_costs.py"
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_extended_clocks "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_extended_clocks.py "$scratch/extended_clocks.json.gz" --pack "$scratch/raw"
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_port_pc "$scratch/pc.json" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_port_pc.py "$scratch/port_pc.json.gz" --pack "$scratch/pc.json"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run November
 ```
 
 ### Day 311 and paired outbreaks

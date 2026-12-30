@@ -45,7 +45,7 @@ func replayNovemberGuest(n int64, length int, work []guestWork, profile clockPro
 // sequence. Observed core and I/O charges are checked by the caller.
 func predictNovemberGuest(n int64, length int, work []guestWork, profile clockProfile) (guestReplay, error) {
 	b, err := novemberBoot(n, length)
-	if err != nil || len(profile.setup) != firstDateCall-firstTimerCall || len(profile.ports) != PortCount*RecordSize || len(work) != lastReadCall-firstTimerCall {
+	if err != nil || len(profile.ports) != PortCount*RecordSize || len(work) != lastReadCall-firstTimerCall {
 		return guestReplay{}, fmt.Errorf("invalid November guest trace")
 	}
 	if n < 10000 && !lateClockControl(n, length, profile.ports) {
@@ -55,14 +55,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 		fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != "7ac0f9e0ec8aabf003d0d1a8811fad65d88047e0a4d40b7e61d9de2e78016dd0" { // Quarter
 		return guestReplay{}, fmt.Errorf("unsupported November timing inventory")
 	}
-	// The first frame has finished drawing, but the three end-of-frame
-	// callbacks scheduled at the 5 ms vertical event are still pending.
-	line := math.Float64frombits(0x3fa0452179570b9e)
-	p := novemberPIC{tick: 5, done: 400, nodes: []NovemberEvent{
-		{0x246d6c, 400*line + 0.005}, {0x2463bc, 412 * line}, {0x2463a4, 414 * line},
-		{verticalTimer, math.Float64frombits(framePeriodBits)},
-		{pitTimer, 65536000.0/1193182 - 5},
-	}}
+	p := novemberVideoQueue()
 	at := b.timer
 	// The historical core counters stop at entry to the final read.
 	// Continue from the same scheduler state using the fixed record size
@@ -72,6 +65,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	transfers := make([]int64, 0, 1998)
 	var start novemberPIC
 	var scan timerScan
+	residual := profile.setup
 	for j, w := range work {
 		i := firstTimerCall + j
 		offset := i - (firstWriteCall - 1)
@@ -116,7 +110,16 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 		begin := p.tick*n + used
 		switch {
 		case i < firstDateCall:
-			cost := profile.setup[j]
+			loop := setupLoop(i)
+			cost := loop.Core
+			if cost == 0 {
+				if len(residual) == 0 {
+					return guestReplay{}, fmt.Errorf("missing setup cost %d", i)
+				}
+				cost, residual = residual[0], residual[1:]
+			} else if w.Function != loop.Function || w.Bytes != loop.Bytes {
+				return guestReplay{}, fmt.Errorf("unexpected loop call %d", i)
+			}
 			tail := cursorTail(i)
 			if cost <= tail || cost > 10*n {
 				return guestReplay{}, fmt.Errorf("invalid setup path %d", i)
@@ -153,6 +156,9 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 			at, _, _ = p.runPath(n, used, novemberPath(offset/6+1, offset%6))
 		}
 		out.costs[j] = guestWork{w.Function, w.Bytes, at - begin - extra, delay + extra}
+	}
+	if len(residual) != 0 {
+		return guestReplay{}, fmt.Errorf("unused setup costs")
 	}
 	out.positions[len(work)] = at
 	// The slow controls only observe handler positions and decoder
@@ -196,18 +202,32 @@ func lateClockControl(rate int64, length int, ports []byte) bool {
 	}
 	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
 	case "3cf6e02342b1ac58786581fbcd3cdc4a9d37484b0cf83cae72c8762264b2fbbe":
-		return rate == 8000 || rate == 9000
+		return rate == 6750 || rate == 7000 || rate == 7500 || rate == 8000 || rate == 9000
 	case "f1877d04ced45907c6c8113e7a8aa35e67e6e06621e58999d871eaa7928af9d5":
-		return rate == 8500
+		return rate == 6750 || rate == 8500
 	case "6a587d7fa894391003ef1d61819fb389e24a0e3572ea71b2494672b8a238234d":
-		return rate == 9500
+		return rate == 7200 || rate == 9500
 	}
 	return false
 }
 
 func novemberPositionLimit(rate int64) int64 {
+	if rate < 8000 {
+		return 2500 * rate
+	}
 	if rate == 8000 {
 		return 2100 * rate
 	}
 	return 2000 * rate
+}
+
+func novemberVideoQueue() novemberPIC {
+	// The first frame has finished drawing, but the three end-of-frame
+	// callbacks scheduled at the 5 ms vertical event are still pending.
+	line := math.Float64frombits(0x3fa0452179570b9e)
+	return novemberPIC{tick: 5, done: 400, nodes: []NovemberEvent{
+		{0x246d6c, 400*line + 0.005}, {0x2463bc, 412 * line}, {0x2463a4, 414 * line},
+		{verticalTimer, math.Float64frombits(framePeriodBits)},
+		{pitTimer, 65536000.0/1193182 - 5},
+	}}
 }
