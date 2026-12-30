@@ -42,19 +42,22 @@ func replayNovemberGuest(n int64, length int, work []guestWork) (guestReplay, er
 	var start novemberPIC
 	for j, w := range work {
 		i := firstTimerCall + j
-		if at >= 2000*n || w.Core <= 0 || w.Core > 10*n || w.IO < 0 || w.IO > n || w.Bytes < 0 || w.Bytes > RecordSize || w.Function < 0 || w.Function > 255 ||
+		offset := i - (firstWriteCall - 1)
+		modeled := offset >= 0 && offset%6 < 4
+		if at >= 2000*n || (!modeled && w.Core == 0) || w.Core < 0 || w.Core > 10*n ||
+			w.IO < 0 || w.IO > n || w.Bytes < 0 || w.Bytes > RecordSize || w.Function < 0 || w.Function > 255 ||
 			(w.Function != 63 && w.Function != 64 && w.Bytes != 0) || j == 0 && w.Function != 44 {
 			return guestReplay{}, fmt.Errorf("invalid guest interval %d", i)
 		}
 		out.positions[j] = at
-		if i >= firstWriteCall {
+		if i >= firstWriteCall-1 {
 			// Save the computed pre-scan state for the transfer-only
 			// scheduler. Its second pass needs no DOS event observations.
-			if i == firstWriteCall {
+			if i == firstWriteCall-1 {
 				start = p
 				start.nodes = append([]NovemberEvent(nil), p.nodes...)
 			}
-			phase := (i - firstWriteCall) % 6
+			phase := (offset + 5) % 6
 			if w.Function != [6]int64{64, 66, 63, 42, 44, 66}[phase] {
 				return guestReplay{}, fmt.Errorf("unexpected DOS call %d", i)
 			}
@@ -80,15 +83,25 @@ func replayNovemberGuest(n int64, length int, work []guestWork) (guestReplay, er
 				return guestReplay{}, fmt.Errorf("read delay mismatch at %d", i)
 			}
 		}
-		if i >= firstWriteCall && extra != 0 {
+		if i >= firstWriteCall-1 && extra != 0 {
 			return guestReplay{}, fmt.Errorf("unexpected scan I/O at %d", i)
 		}
 		// A transfer exhausting the slice defers draws. Subtract one from
 		// queued times before adding the next line period in the new tick.
-		if used+debit >= n {
+		used += debit
+		if used >= n {
 			p.roll()
+			used = 0
 		}
-		at += min(n-used, debit) + w.Core + extra
+		if modeled {
+			begin := p.tick*n + used
+			at, _, _ = p.runPath(n, used, novemberPath(offset/6+1, offset%6))
+			if w.Core != 0 && at-begin != w.Core {
+				return guestReplay{}, fmt.Errorf("unexpected transfer work at %d", i)
+			}
+		} else {
+			at = p.tick*n + used + w.Core + extra
+		}
 	}
 	out.positions[len(work)] = at
 	transfers = append(transfers, at)

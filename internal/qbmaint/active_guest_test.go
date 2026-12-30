@@ -31,6 +31,16 @@ func TestNovemberGuestDOS(t *testing.T) {
 			}
 			work[i] = guestWork{x[0], x[1], x[2], x[3]}
 		}
+		if _, err := replayNovemberGuest(n, length, work); err != nil {
+			t.Fatal(key, err)
+		}
+		// Delete all four normal-core charges per group, through the
+		// last read entry. No transfer interval can borrow its observed cost.
+		for i := firstWriteCall - 1; i < lastReadCall; i++ {
+			if (i-firstWriteCall+1)%6 < 4 {
+				work[i-firstTimerCall].Core = 0
+			}
+		}
 		got, err := replayNovemberGuest(n, length, work)
 		if err != nil {
 			t.Fatal(key, err)
@@ -62,7 +72,12 @@ func TestNovemberGuestDOS(t *testing.T) {
 				t.Fatal(key, j, d.deadline, want, err)
 			}
 		}
-		for _, i := range []int{0, firstWriteCall - firstTimerCall, firstWriteCall + 2 - firstTimerCall} {
+		for _, i := range []int{
+			0,
+			firstWriteCall - 1 - firstTimerCall, // unexpected I/O on the first write seek
+			firstWriteCall - firstTimerCall,
+			firstWriteCall + 2 - firstTimerCall,
+		} {
 			bad := slices.Clone(work)
 			switch i {
 			case 0:
