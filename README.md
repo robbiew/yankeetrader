@@ -3346,7 +3346,7 @@ positions and 423 interrupt entries across 81 controls.
 match 81,000 TIMER positions from individual DATE anchors. Eight full
 replays from the first TIMER through the last read match all 54,048
 positions and 15,984 transfer queues with elapsed core charges removed.
-They share one measured setup template. Two adjacent Quarter rates
+They share one startup instruction profile. Two adjacent Quarter rates
 also share all 999 TIMER paths after accounting for lost cycle refunds.
 Regression tests cover sub-cycle cursor grants and completed string
 operations across interrupts.
@@ -3364,10 +3364,13 @@ extend coverage through PIT advance 44. The forecast models 698
 of 762 setup intervals and tracks heap splits and joins to locate
 exceptional DATE, TIMER and read paths. A separate DOS instruction
 trace checks 45 intervals, including all four long allocator walks.
-The model still needs 64 measured
-setup costs, fitted branch costs and the November call sequence.
+[November instruction costs](research/yt-maint/ACTIVE_CHAIN.md#november-instruction-costs)
+derive the other 64 setup charges from dispatch frequencies and
+string iterations. Two DOS runs check loader work, write alignment
+and individual heap transitions. Forecasts still require the
+observed instruction profile, call sequence and five-span heap.
 Gameplay, public estimates and saves are unchanged.
-Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|InitialSpans|InstructionPaths|SetupShape)'`.
+Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

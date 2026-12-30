@@ -1,8 +1,39 @@
 package qbmaint
 
+// Visits groups guest instruction addresses by execution frequency
+// (visits per site, number of sites). Repeats holds CX iterations for
+// string instructions, with split invocations rejoined. Each site
+// already includes one dispatch, even if a zero count refunds it.
+type instructionPath struct {
+	Function int64
+	Visits   [][2]int64
+	Repeats  []int64
+}
+
+func (p instructionPath) cost() int64 {
+	var cost, prev int64
+	for _, v := range p.Visits {
+		if v[0] <= prev || v[0] > 65535 || v[1] <= 0 || v[1] > 65535 {
+			return 0
+		}
+		cost += v[0] * v[1]
+		prev = v[0]
+	}
+	if cost < int64(len(p.Repeats)) {
+		return 0
+	}
+	for _, count := range p.Repeats {
+		if count < 0 || count > 65535 {
+			return 0
+		}
+		cost += count - 1
+	}
+	return cost
+}
+
 // setupLoop returns the call shape and foreground work of repeated
 // setup paths. Cursor I/O, service and missed refunds are charged later.
-// Zero means a non-loop path still supplied by the reference trace.
+// Zero means a non-loop path still derived from the instruction profile.
 func setupLoop(i int) guestWork {
 	seek := func(cost int64) guestWork { return guestWork{Function: 66, Core: cost} }
 	read := func(cost int64) guestWork { return guestWork{Function: 63, Bytes: RecordSize, Core: cost} }

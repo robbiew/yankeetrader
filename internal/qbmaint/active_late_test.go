@@ -3,6 +3,7 @@ package qbmaint
 import (
 	"crypto/sha256"
 	"fmt"
+	"maps"
 	"slices"
 	"testing"
 )
@@ -159,11 +160,16 @@ func TestNovemberSetupShape(t *testing.T) {
 	if _, err := predictNovemberGuest(12000, 60, calls, profile); err != nil {
 		t.Fatal(err)
 	}
-	for _, bad := range [][]int64{profile.setup[:len(profile.setup)-1], append(slices.Clone(profile.setup), 1)} {
+	for _, i := range []int{122, 377} {
 		p := profile
-		p.setup = bad
+		p.setup = maps.Clone(profile.setup)
+		if i == 122 {
+			delete(p.setup, i)
+		} else {
+			p.setup[i] = p.setup[122]
+		}
 		if _, err := predictNovemberGuest(12000, 60, calls, p); err == nil {
-			t.Fatal("accepted malformed residuals")
+			t.Fatal("accepted malformed profile")
 		}
 	}
 	calls[377-firstTimerCall].Function = 63

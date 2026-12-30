@@ -51,14 +51,30 @@ func modelNovemberHeap() [PortCount]heapStep {
 	allocate := func(size int, cost, joins *int64) int {
 		walked := 0
 		if cursor+size > spans[region][1] {
-			// Charge the entire transition once. In particular a six-byte
-			// request with four bytes left in span 2 also skips span 3.
-			// The DATE walk visits both via exact fits. Only its combined
-			// overhead is observed, so charge it on arrival in the final span.
-			if cursor == spans[region][1] {
-				*cost += [5]int64{45, 36, 0, 74, 41}[region]
-			} else {
-				*cost += [5]int64{62, 53, 77, 0, 53}[region]
+			// Relative to a 27-dispatch split. The slow path with
+			// one live descriptor takes 63 dispatches. A short free
+			// tail adds 17, and each further descriptor adds nine.
+			*cost += 63 - 27
+			short := cursor < spans[region][1]
+			if short {
+				*cost += 17
+			}
+			switch region {
+			case 0:
+				*cost += 9 // two adjacent live descriptors
+			case 2:
+				if size > spans[3][1]-spans[3][0] {
+					// A second live descriptor and another failed probe
+					// precede the last span (9f74 exit).
+					*cost += 9 + 13 + 2
+				}
+			case 3:
+				*cost += 2 // enter last span after using all four bytes
+			case last:
+				// Wrap without a free tail at 9f70.
+				if !short {
+					*cost += 5
+				}
 			}
 		}
 		for cursor+size > spans[region][1] {

@@ -2245,6 +2245,76 @@ python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run November
 ```
 
+### November instruction costs
+
+Two fresh DOS runs revisit 14750/60 Empty and 13311/54 Quarter.
+They reuse the existing worlds and resume baselines, so the total
+remains 134 scans. Each observed run matches its clean partner on
+logs and six files, and its earlier capture on six hashes and all
+6,880 DOS entries. The new observer records normal-core instruction
+addresses, string operations and CX before and after execution.
+It excludes IRQ0 service. The loader also records individual
+dispatch budgets for calls 97, 102, 120 and 121.
+
+**Setup.** Across both runs, the same 206 loader and setup paths
+have identical ordered dispatch addresses and string lengths after
+joining restarts. A move can exhaust one grant and resume at the
+same instruction in another. Count that site once and add its CX
+iterations minus one. A zero-length REP refunds its dispatch.
+The portable fixture groups addresses by visit count. Go multiplies
+visits by the number of sites and adds the string adjustments for
+the remaining 64 setup intervals. All 762 charges agree with the
+eight earlier decoder controls. The old per-interval totals are
+checks only. The 64 branches still require an observed instruction
+profile and the fixed call sequence. This does not predict control
+flow for a changed startup program or different files.
+
+**Loader.** Calls 25–101 include 71 four-byte reads. The first,
+seventh and last differ from 26 dispatches by +2, +1 and −3.
+At call 97, 782 normalized dispatches include a 32,760-iteration
+clear. Individual budgets show refunds at guest addresses A521
+and A5F1 and one missed check during the clear. At call 102 the
+12,520-iteration copy is part of 383 normalized dispatches, with
+another refund at 90776. The packer verifies the three corrections,
+display charges and palette writes. The two loader subtotals match
+the previous 36,905 and 14,022 before variable I/O and later grant
+boundaries. Fixed service path lengths remain observation-derived.
+
+**Writes.** Twenty writes per run cover the initial write, binary
+width boundaries and final pair. The alignment routine at guest
+9B5C3 takes a three-instruction loop per bit below six. From six
+on it handles a byte and corrects the remaining distance with
+four instructions per bit below eight or three above eight.
+The incoming gap is the current bit width minus one and the
+outgoing gap is twelve minus the next width. The two fixed parts
+outside alignment take 275 and 612 dispatches on ordinary paths.
+The three copy sites are separated by 474 and 471 charged cycles.
+At write 999 a second byte comparison adds a cycle before the
+first copy. Both runs reproduce the same charged offsets even
+where a repeated instruction restarts.
+
+**Allocator.** The packer isolates each allocation from BRUN30
+9EB2 to 9EDD in 17 exceptional intervals. The ordinary split has
+27 dispatches and an exact fit has 23. A single live descriptor
+on a slow transition gives 63 before the eight-instruction joins.
+A short free tail adds 17 and a second descriptor adds nine.
+The span ending at 976A can be consumed or skipped. DATE at 235
+takes 59 dispatches for the exact fit there and then 65 plus
+4,305 joins on entering the last span. Previously only their
+combined cost was checked. The other three long walks skip
+that span and take 104 dispatches before joins. These branches
+apply to the five observed spans only.
+
+Repeat using the same pinned host and disposable watchdog setup
+from the preceding section. Use an empty output directory.
+
+```sh
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_guest_paths "$scratch/paths" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_guest_paths.py "$scratch/guest_paths.json.gz" --pack "$scratch/paths"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run November
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.
