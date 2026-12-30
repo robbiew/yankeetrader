@@ -2560,18 +2560,70 @@ world and supplies no timing evidence for deletion.
 | D between survivors | Kept | Kept |
 | E both addresses slot 2 | Marked read | Removed |
 
-Only YTRMSG.DAT differs from the original day-310 outputs. Go checks
-all six files through the internal active-day replay, then checks
-only radio compression against day 311. The public recipe allowlist
-is unchanged. Simultaneous deletion and newly generated mail remain
-unqualified. Use the same pinned observer and disposable watchdog
-as above in an empty output directory.
+Only YTRMSG.DAT differs from the original day-310 outputs. This first
+fixture retains six output hashes on day 310 and radio bytes on day 311.
+The following section extends the same input to two complete days.
+Use the same pinned observer and disposable watchdog as above in an
+empty output directory.
 
 ```sh
 PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_mixed_radio "$scratch/mixed" --frida-module "$FRIDA_MODULE"
 python3 scripts/recover_mixed_radio.py "$scratch/mixed_radio.json.gz" --pack "$scratch/mixed"
 python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run 'NovemberRetention|Active|Player'
+```
+
+### Deletion and cloak expiry
+
+`ReplayDeletionChain` accepts exactly three sets of day-310 files.
+The baseline reuses the five messages above. The other two cases set
+only R’s cloak at offset 125 in record 3 to an MBF SINGLE representing
+0.01 or 0.05. Each day starts at 00:00:02 on November 6 or 7, 2026,
+at 2,000,000 cycles/ms. Go takes all six files it produced on day 310
+as the sole input for day 311. Each day compares YTDATA.DAT, YTNAME.DAT,
+YTNEWS.DAT, YTYNEWS.DAT, YTRMSG.DAT and YTSCORE.ASC byte for byte.
+
+| Starting cloak | Day 310 messages | Day 311 messages | Cloak bytes after expiry |
+| --- | --- | --- | --- |
+| Unchanged | A, B, D, E | D | No expiry |
+| 0.01 | A, B, D, E, notice | D, notice | `00 00 cc 00` |
+| 0.05 | A, B, D, E, notice | D, notice | `00 00 60 00` |
+
+In both expiry cases Q’s deletion line precedes R’s expiry line and
+the Xannor report. The private notice has flag 1, recipient 3 and
+sender −2. It carries the November 6 timestamp and a space-padded
+72-byte body. Day 311 drops the three newly marked messages, preserves
+D and the notice in order, and copies the previous newspaper to
+YTYNEWS.DAT. The zero exponent prevents a second expiry notice even
+though the stored mantissa differs between cases.
+
+Each control repeats the unmodified DOS run before measuring individual
+helper calls in disposable copies. Ordinals are one-based within each
+family. The first late reading changes from 1.97 to 2.03 seconds.
+
+| Day | Calls at 7900 | First late | Calls at 7946 | First late |
+| --- | --- | --- | --- | --- |
+| 310 | 44 | 30 | 1 | 1 |
+| 311 | 42 | 29 | 9 | 5 |
+
+The replay uses measured clock transitions. Tests check the caller,
+timer and incoming RNG state at every helper and a stop beyond the
+last call in each family. The day-311 Mercenary phase consumes the
+final two calls at 7900. These controls do not establish other launch
+times, new combat or award mail during deletion, or the ordering when
+both events affect the same player. No playable save or CLI changes.
+
+Reproduce in a new folder with the existing pinned DOSBox Staging host.
+Use `--case base`, `--case short` or `--case long` for one chain.
+The Go test pins each compressed archive and checks the original mixed
+control independently.
+
+```sh
+python3 scripts/recover_deletion_chain.py "$scratch/deletion"
+for name in base short long; do
+  cmp "$scratch/deletion/deletion_$name.json.gz" "internal/qbmaint/testdata/deletion_$name.json.gz"
+done
+go test ./internal/qbmaint -run TestDeletionChainDOS
 ```
 
 ### Day 311 and paired outbreaks

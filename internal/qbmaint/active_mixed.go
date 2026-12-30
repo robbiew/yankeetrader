@@ -50,6 +50,7 @@ func scanTiming(first int) mixedTiming {
 }
 
 var mixedSchedules = map[mixedDay]mixedTiming{
+	{activeDelete, 311}:        {firstLate: 29, secondLate: 5, moves: 2},
 	{activeHuntSix, 310}:       {second: 6, firstLate: 38, moves: 1},
 	{activeHuntQuiet, 310}:     {firstLate: 38, moves: 1},
 	{activeHuntThree, 310}:     {second: 3, firstLate: 40, moves: 4},
