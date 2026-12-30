@@ -49,12 +49,13 @@ func novemberPath(port, phase int) transferPath {
 // DOS handler. Service can begin at a dispatch, even if the PIT edge
 // fell inside a previous transfer. Return the inferred IRQ entry position.
 func (p *novemberPIC) runPath(n, used int64, path transferPath) (at, irq, service int64) {
-	return p.runBursts(n, used, path, nil, nil)
+	return p.runBursts(n, used, path, nil, nil, nil)
 }
 
-// Each op-25 copy consumes one additional cycle even if its first
-// instruction exhausted the grant. Offsets exclude interrupt service.
-func (p *novemberPIC) runBursts(n, used int64, path transferPath, copies, refunds []int64) (at, irq, service int64) {
+// An op-25 comparison finishes its charged iterations even when the
+// grant expires during the instruction. DATE copies have unit width.
+// Offsets exclude interrupt service.
+func (p *novemberPIC) runBursts(n, used int64, path transferPath, copies, widths, refunds []int64) (at, irq, service int64) {
 	var spent, lost int64
 	for {
 		interrupted := p.advance(n, used)
@@ -93,9 +94,11 @@ func (p *novemberPIC) runBursts(n, used int64, path transferPath, copies, refund
 		// New service can move the apparent boundary backwards.
 		boundary := spent + grant - service - lost
 		for len(copies) > 0 && copies[0] <= boundary {
-			if copies[0] == boundary {
-				grant++
+			width := int64(1)
+			if len(widths) > 0 {
+				width, widths = widths[0], widths[1:]
 			}
+			grant += max(0, copies[0]+width-boundary)
 			copies = copies[1:]
 		}
 		// After op 8, op 17 normally returns a cycle. At an exact

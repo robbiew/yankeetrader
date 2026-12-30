@@ -111,9 +111,22 @@ func TestNovemberConsumedSitesBeforeIRQ(t *testing.T) {
 		{[]int64{5328}, nil},
 	} {
 		p := novemberPIC{nodes: []NovemberEvent{{pitTimer, 5332.25 / n}, {0x2463bc, 5354.25 / n}}}
-		at, irq, service := p.runBursts(n, 0, transferPath{cost: 5400}, site.copies, site.refunds)
+		at, irq, service := p.runBursts(n, 0, transferPath{cost: 5400}, site.copies, nil, site.refunds)
 		if at != 5400+25+2 || irq != 5333 || service != 25 {
 			t.Errorf("at %d IRQ %d service %d", at, irq, service)
+		}
+	}
+}
+
+func TestNovemberComparisonGrant(t *testing.T) {
+	const n = 14750
+	// Both one and two cycles of overrun occur on two-byte comparisons.
+	// At either boundary, IRQ0 waits for completion and the failed check.
+	for _, grant := range []int{100, 101, 102} {
+		p := novemberPIC{nodes: []NovemberEvent{{pitTimer, (float64(grant) + 0.25) / n}, {0x2463bc, 0.5}}}
+		_, irq, _ := p.runBursts(n, 0, transferPath{cost: 200}, []int64{100}, []int64{2}, nil)
+		if irq != 103 {
+			t.Fatal(grant, irq)
 		}
 	}
 }

@@ -130,12 +130,12 @@ func timerSteps(port int) [12]int64 {
 
 // Rebuild the comparison copies, eleven later refunds and write-seek
 // entry from pre-maintenance inventory and the two separate clock reads.
-func novemberTimer(port int, record []byte, n, date, at int64) (timerWork, error) {
+func (scan *timerScan) novemberTimer(port int, record []byte, n, date, at int64) (timerWork, error) {
 	if port < 1 || port >= PortCount || n < 10000 || n > 15000 || date <= 0 || at <= date || at >= 2000*n {
 		return timerWork{}, fmt.Errorf("invalid November TIMER input")
 	}
 	offset := at * 1193182 / (65536000 * n)
-	if offset >= int64(len(novemberClockWork)) {
+	if offset > 30 {
 		return timerWork{}, fmt.Errorf("unmeasured November tick %d", offset)
 	}
 	var work [3]commodityWork
@@ -149,11 +149,9 @@ func novemberTimer(port int, record []byte, n, date, at int64) (timerWork, error
 	for j, v := range stock {
 		steps[j] += roundingWork(v)
 	}
-	clock := novemberClockWork[offset]
-	if tick(date) < biosDayTicks && tick(at) >= biosDayTicks {
-		clock -= 38
-	}
-	out := productionPrefix(port, clock, work)
+	crossed := tick(date) < biosDayTicks && tick(at) >= biosDayTicks
+	clock := clockCost(tick(at)%biosDayTicks, portSingleValue([4]byte(record[101:])), crossed)
+	out := scan.productionPrefix(port, clock, work)
 	for _, step := range steps[:7] {
 		out.cost += step
 		out.refunds = append(out.refunds, out.cost)
@@ -166,7 +164,7 @@ func novemberTimer(port int, record []byte, n, date, at int64) (timerWork, error
 	tail := int64(531)
 	if sameStockByte(maximum, stock[1]) {
 		out.cost -= 125
-		out.copies = append(out.copies, out.cost)
+		out.copySite(out.cost, 1)
 		out.cost += 126
 	}
 	if stock[1] > maximum {
@@ -174,13 +172,13 @@ func novemberTimer(port int, record []byte, n, date, at int64) (timerWork, error
 		out.cost += 65 + roundingWork(stock[1])
 		tail = 528
 	}
-	out.copies = append(out.copies, out.cost)
+	out.copySite(out.cost, 1)
 	if stock[2] > maximum {
 		tail = 598 + roundingWork(stock[2])
 	}
 	if sameStockByte(maximum, stock[2]) {
 		out.cost += 202
-		out.copies = append(out.copies, out.cost)
+		out.copySite(out.cost, 1)
 		tail -= 201
 	}
 	switch port {

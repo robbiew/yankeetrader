@@ -18,9 +18,9 @@ HELD_DIGEST = '1881989d3764dc8270be793e445cd53d768cfdf84c1a7353296a53867935283c'
 OBSERVED = '6a83f096b210550a1c3d70576535699ac507fe79de1954e2a06162d7cfeeb2bb'
 
 
-def acquire(host, module, key, mode):
+def acquire(host, module, key, mode, *, layout=inventory):
     rate, length, name = key.split('-')
-    before = inventory(name)
+    before = layout(name)
     args = host, module, int(rate), int(length)
     files, logs, _ = capture(*args, 'clean', before=before)
     with tempfile.TemporaryDirectory() as scratch:

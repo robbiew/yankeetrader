@@ -25,7 +25,7 @@ func datePath(port int) (int64, [3]int64) {
 
 func (p *novemberPIC) runDate(n, used int64, port int) int64 {
 	cost, copies := datePath(port)
-	at, _, _ := p.runBursts(n, used, transferPath{cost: cost}, copies[:], nil)
+	at, _, _ := p.runBursts(n, used, transferPath{cost: cost}, copies[:], nil, nil)
 	return at
 }
 
@@ -36,8 +36,8 @@ type clockProfile struct {
 }
 
 type timerWork struct {
-	cost            int64
-	copies, refunds []int64
+	cost                    int64
+	copies, refunds, widths []int64
 }
 
 // VGA cursor updates issue four byte writes before the next DOS call.
@@ -63,4 +63,11 @@ func (p novemberPIC) cursorDelay(n, used, cost, tail int64) int64 {
 	at, _, _ := p.runPath(n, used, transferPath{cost: cost - tail})
 	left := min(n, int64(p.nodes[0].Time*float64(n))) - (at - p.tick*n)
 	return max(0, min(left, 4*(n/1365)))
+}
+
+func (w *timerWork) copySite(at, width int64) {
+	if width > 0 {
+		w.copies = append(w.copies, at)
+		w.widths = append(w.widths, width)
+	}
 }

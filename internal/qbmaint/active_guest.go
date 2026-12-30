@@ -48,7 +48,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	if err != nil || len(profile.setup) != firstDateCall-firstTimerCall || len(profile.ports) != PortCount*RecordSize || len(work) != lastReadCall-firstTimerCall {
 		return guestReplay{}, fmt.Errorf("invalid November guest trace")
 	}
-	if !fullNovemberLayout(profile.ports) && !partialNovemberLayout(profile.ports) &&
+	if !fullNovemberLayout(profile.ports) && !partialNovemberLayout(profile.ports) && !thresholdNovemberLayout(profile.ports) &&
 		fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != "7ac0f9e0ec8aabf003d0d1a8811fad65d88047e0a4d40b7e61d9de2e78016dd0" { // Quarter
 		return guestReplay{}, fmt.Errorf("unsupported November timing inventory")
 	}
@@ -64,6 +64,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	out := guestReplay{costs: make([]guestWork, len(work)), positions: make([]int64, len(work)+1)}
 	transfers := make([]int64, 0, 1998)
 	var start novemberPIC
+	var scan timerScan
 	for j, w := range work {
 		i := firstTimerCall + j
 		offset := i - (firstWriteCall - 1)
@@ -118,13 +119,13 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 			}
 			// The same op-17 refund rule applies to these pre-scan paths.
 			refunds := setupRefunds(i)
-			at, _, _ = p.runBursts(n, used, transferPath{cost: cost + extra}, nil, refunds)
+			at, _, _ = p.runBursts(n, used, transferPath{cost: cost + extra}, nil, nil, refunds)
 		case (i-firstDateCall)%6 == 0:
 			at = p.runDate(n, used, (i-firstDateCall)/6+1)
 		case (i-firstDateCall)%6 == 1:
 			jport := (i - firstDateCall) / 6
 			rec := profile.ports[jport*RecordSize : (jport+1)*RecordSize]
-			timer, err := novemberTimer(jport+1, rec, n, out.positions[j-1], at)
+			timer, err := scan.novemberTimer(jport+1, rec, n, out.positions[j-1], at)
 			if err != nil {
 				return guestReplay{}, err
 			}
@@ -140,7 +141,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 					prev = c
 				}
 			}
-			at, _, _ = p.runBursts(n, used, transferPath{cost: timer.cost}, timer.copies, timer.refunds)
+			at, _, _ = p.runBursts(n, used, transferPath{cost: timer.cost}, timer.copies, timer.widths, timer.refunds)
 		default:
 			at, _, _ = p.runPath(n, used, novemberPath(offset/6+1, offset%6))
 		}
@@ -165,4 +166,14 @@ func setupRefunds(i int) []int64 {
 		return []int64{165, 328, 491, 632}
 	}
 	return nil
+}
+
+func thresholdNovemberLayout(ports []byte) bool {
+	switch fmt.Sprintf("%x", sha256.Sum256(ports)) {
+	case "8d3f92f765e98bbc566c6e1a896607f31b5fb293da1db99bfc7cbfcf8ee1a0fa",
+		"a2100882988ac97f571c61cea0a4074cd7bde317a2ac8221b9f5f49b416dd227",
+		"318467471efb9149be0f8a9c47adc8806ee1d15e68034531f836727f14fe2ff5":
+		return true
+	}
+	return false
 }

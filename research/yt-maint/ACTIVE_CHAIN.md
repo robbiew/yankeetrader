@@ -1999,8 +1999,8 @@ rounding points. The scheduler applies interrupts, copy overruns
 and lost refunds separately.
 
 These are inferred costs fitted to the pinned November 6 world
-starting at 23:59:59. After removing commodity work, the residual
-clock charge is calibrated for PIT advances 0–30. The exceptional
+starting at 23:59:59. After removing commodity work, the original residual
+clock charge was calibrated for PIT advances 0–30. The next study replaces this table. The exceptional
 allocation and copy paths still use scan ordinals. The predictor
 rejects unknown port blocks and unmeasured ticks. This does not
 qualify arbitrary inventories, other start times or playable timing.
@@ -2021,7 +2021,7 @@ ordinary, IRQ, partial and empty threshold runs. All 783,696
 positions match across 116 distinct rate/layout pairs at mount
 length 60. This comparison does not use the target positions to
 advance the clock. It stops before the last DATE and TIMER. The
-nine below/nearest/above threshold controls are excluded. Existing
+nine below/nearest/above threshold controls are covered separately below. Existing
 estimates and exact replay admission are unchanged.
 
 Repeat on the pinned DOSBox Staging host with the installed Frida
@@ -2038,6 +2038,63 @@ python3 scripts/recover_timer_arithmetic.py "$scratch/raw" --frida-module "$FRID
 python3 scripts/recover_timer_arithmetic.py "$scratch/timer_arithmetic.json.gz" --pack "$scratch/raw"
 python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest)'
+```
+
+### Clock costs and threshold scans
+
+The earlier TIMER traces expose four opcode 13 sites and the first
+opcode 25 site before the commodity loop. The fifth offset plus a fixed
+187 cycles gives the clock contribution to the first refund. The
+research predictor now calculates those offsets from PIT hundredths
+and the saved production minute. Before midnight the variable work
+includes normalizing hundredths, rounding seconds and minutes and
+an exact division shortcut. After midnight the subtraction cost
+depends on the exponent gap, discarded bits and renormalization.
+Zero follows a shorter path. A DATE read before midnight followed by
+a zero TIMER saves 28 cycles by the third site and another ten by the
+fifth. These are inferred branch costs fitted to observed instruction
+offsets. The model still rejects advances beyond 30 ticks.
+
+Repeat the original threshold layouts at 10000, 11010 and 14750
+cycles/ms with the original 60-character mount length. Each layout
+starts at the nearest SINGLE stock to the opening promotion threshold
+or one representable step below or above it. The paired DATE and
+TIMER decoder passes each require clean DOS file and log equality.
+The compact fixture retains positions and six file hashes for comparison
+with the original IRQ archive, plus the normalized costs, twelve refund
+offsets and comparison starts and widths for 8,991 TIMER paths. Clock
+prefix comparisons skip first-port initialization and IRQ-interrupted
+prefixes only. The 8,847 remaining prefixes cover all 31 ordinary
+states and the split read at call 4947 in 11010-above.
+
+The first successful rate increase costs 108 extra cycles once per
+scan. It can occur at different ports and commodity slots. The wide
+stock divided by ten determines both the increase and how far the
+comparison proceeds. An equal leading byte can expose one, two or
+three charged iterations. Of 45,041 charged comparisons, 810 consume
+two iterations and 141 consume three. Five two-iteration comparisons
+overrun a grant. Three exceed it by one cycle and two by two cycles,
+before the failed final check. The packer verifies these exits. The
+scheduler finishes the comparison before dispatching the next event.
+Existing single-iteration fixtures
+retain their original format and checks.
+
+With the same setup template and call shapes as the preceding study,
+the nine additional scans match all 60,804 positions at calls 122–6877.
+That brings the total to 844,500 positions in 125 distinct scans. The
+last DATE and TIMER remain outside the forecast. This qualification
+does not expand the public inventory estimator or playable maintenance.
+
+Repeat on the pinned host with the existing Frida module. The recorded
+runs used the longer disposable watchdog described above. Use an empty
+directory for each attempt and retain complete pairs only.
+
+```sh
+scratch=$(mktemp -d)
+python3 scripts/recover_threshold_paths.py "$scratch/raw" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_threshold_paths.py "$scratch/threshold_paths.json.gz" --pack "$scratch/raw"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run 'November(Threshold|Timer|ForecastScan|Guest)'
 ```
 
 ### Day 311 and paired outbreaks
