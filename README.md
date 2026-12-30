@@ -3383,8 +3383,15 @@ normalization and loader callback losses from the file size, operands
 and execution schedule. Five slower scans with expanded heaps match
 all DOS handler positions from the first TIMER through the last port
 and the complete post-tax port block. Only the tested inputs qualify.
+[Radio retention and mount timing](research/yt-maint/ACTIVE_CHAIN.md#radio-retention-and-mount-timing)
+add 14 message controls and seven mount controls. Empty and single-record
+files now follow their shorter startup paths. The retained count drives
+heap placement. The private forecast matches DOS message compression,
+all positions from the first TIMER through port 1,000’s TIMER and the
+post-tax port block in these controls. At 6,500 cycles/ms, increasing
+the mount from 55 to 56 bytes moves the first TIMER by 6,499 cycles.
 Gameplay, public estimates and saves are unchanged.
-Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
+Run `go test ./internal/qbmaint -run 'November(Retention|Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

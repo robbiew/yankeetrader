@@ -25,15 +25,22 @@ func predictMessageLaunch(rate int64, files map[string][]byte, calls []guestWork
 	const names = "af3183fabb75a3c5ae25b71abf89bd6c7e19a7470e8363214fe9b9b88923d08f"
 	const news = "f96adacb90e8d4e4c98358e9f182f0ed6134907f0aa05da04288a061a3ffa713"
 	a, b := hash("YTNAME.DAT"), hash("YTNEWS.DAT")
+	profile.radio = nil
 	messages := files["YTRMSG.DAT"]
 	added, err := messageCount(messages)
 	kind := "original"
 	if err != nil {
 		kind = messageText(messages)
 		if kind == "" {
-			return guestReplay{}, err
+			plan, e := planRadio(messages)
+			if e != nil || rate != 14750 || a != names || b != news {
+				return guestReplay{}, err
+			}
+			profile.radio = plan
+			added, kind = 0, "original"
+		} else {
+			added = len(messages)/86 - 2
 		}
-		added = len(messages)/86 - 2
 	}
 	if !messageLaunchAllowed(rate, added+2, kind) {
 		return guestReplay{}, fmt.Errorf("unqualified message launch")
