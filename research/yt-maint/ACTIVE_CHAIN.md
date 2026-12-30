@@ -2375,6 +2375,89 @@ python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run November
 ```
 
+### Message contents and loader deadlines
+
+The November 6 launch still uses 23:59:59 and a 60-byte mount path.
+Every instrumented run agrees with a separate clean DOS launch on
+logs and all six files. Go predicts 128,634 handler positions from
+the first TIMER across 19 scans, the DATE/TIMER and seek heap
+cursors and each post-tax port block. Six additional runs test
+loader timing only. None change the public clock or save format.
+
+| Cycles/ms | Records and 72-byte text | Purpose |
+| --- | --- | --- |
+| 14750 | Original 2–8, blank and filled 2, 5, 8 | Count versus content |
+| 7000 | Original 3 | One extra allocation group |
+| 6750 | Filled 8 | Six extra groups |
+| 6500 | Filled 5 | Three extra groups |
+| 6250 | Blank 8 | Six extra groups |
+| 6000 | Blank 5 and original 2 | Expanded heap and late clock paths |
+
+**Content.** Keep the 12-byte header and trailing word of each
+86-byte YTRMSG.DAT record. Fill each body with spaces or use a
+different repeated letter per record starting at A. At 14750 the
+only changed output is YTRMSG.DAT. The packer checks all 13 scans
+against the prior input controls, using the timing-equivalent name
+control for two records. It compares normalized dispatch sequences
+and string iteration counts across contents and rates for each
+count. All 422 message intervals agree with the Go work estimates.
+
+**Message costs.** The 349 conversion takes a byte shortcut below
+256 bytes. Otherwise the loop at 9B0D7 costs seven dispatches per
+bit needed to reach 16 bits. At 350 division by 86 takes four more
+dispatches when the normalized file length is less than the normalized
+record size. The shift at 9B164 then takes six instructions instead
+of two at 9B172. For later reads and writes the ordinal conversion
+at 92121 costs three dispatches per shift to 24 bits. Adding one
+uses the alignment loop at 9B5F6 and four extra instructions at
+9B60E on a width increase. The penultimate write compares an extra
+byte. The last write omits conversion of the next ordinal. Fixed
+path lengths still come from the shared profile and observed traces.
+
+**Clock costs.** At 6000 the new observer counts guest dispatches
+between the first four op-13 sites for advances 40–50. Exact division
+by 60 skips a dispatch at 9B764. When the centisecond field and 100
+have equal width the alignment path at 9B590 is bypassed, saving nine
+fixed instructions beyond the shift cost. Each further exponent drop
+in the subtraction adds a normalization pass at 9B651, four net
+dispatches. These replace the five late adjustments. The largest
+qualified advance remains 50.
+
+**Loader.** Handler 209DC4 first appears between calls 1 and 2.
+Its measured deadline agrees with adding five milliseconds at
+shell position plus 13 cycles, then rolling the relative binary64
+time down to the target tick before truncation. A deadline inside
+the four-byte read debit adds no failed decoder check. A deadline
+inside foreground work adds one. The latter can occur in a short
+read or the long clear. This explains why the 6500 run lost no
+cycle at 97. The first three probes distinguished the cases.
+The last three were predicted before capture.
+
+| Cycles/ms | Call with failed check before 102 | Call 102 position |
+| --- | --- | --- |
+| 6450 | 97 | 108304 |
+| 6475 | none | 108578 |
+| 6525 | 91 | 109129 |
+| 6465 | 97 | 108469 |
+| 6490 | none | 108743 |
+| 6510 | 92 | 108964 |
+
+The loader controls also check the first TIMER. They do not admit
+six more complete scans. The tests exclude other payloads, metadata,
+rate combinations and text-file combinations. Go has not reproduced
+all six output files for these variants.
+
+Repeat with the pinned host and the disposable watchdog setup from
+the tick 44 section. A failed observer run produces no case file.
+Retry just that key with `--case` before packing the complete set.
+
+```sh
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_message_paths "$scratch/messages" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_message_paths.py "$scratch/message_paths.json.gz" --pack "$scratch/messages"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run November
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.

@@ -83,7 +83,7 @@ func checkLateClocks(t *testing.T, runs map[string]callbackRun, limit int64) {
 		}
 		if limit == 44 {
 			boot, err := novemberBoot(n, 60)
-			if err != nil || boot.video != r.Positions[120] || boot.seek+36905+71*(n/1024) != r.Positions[102] {
+			if err != nil || boot.video != r.Positions[120] || boot.copyStart != r.Positions[102] {
 				t.Fatal(key, "loader", err)
 			}
 			losses := int64(0)
@@ -188,7 +188,7 @@ func TestNovemberSlowerClocks(t *testing.T) {
 			t.Fatal(err)
 		}
 		b, err := novemberBoot(n, 60)
-		if err != nil || b.seek != r.Positions[25] || b.video != r.Positions[120] || b.timer != r.Positions[122] {
+		if err != nil || b.seek != r.Positions[25] || b.copyStart != r.Positions[102] || b.video != r.Positions[120] || b.timer != r.Positions[122] {
 			t.Fatal(key, b, err)
 		}
 		misses := int64(0)

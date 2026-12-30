@@ -35,8 +35,8 @@ func TestNovemberGuestPaths(t *testing.T) {
 			}
 		}
 		// The observed corrections outside the REP handler are two
-		// refunds and one missed check at 97, and a refund at 102.
-		if before+71*4*4-2+1 != loaderBeforeCopy(0) || display-1 != loaderDisplay(0, 0) {
+		// refunds at 97 and a refund at 102. Scheduler losses are separate.
+		if before+71*4*4-2 != loaderBeforeCopy(0) || display-1 != loaderDisplay(0, 0) {
 			t.Fatal(key, before, display)
 		}
 		for _, x := range r.Writes {

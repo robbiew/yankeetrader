@@ -61,19 +61,23 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 		if hundredths >= 128 {
 			third += 5
 		}
-	}
-	// Calibrated normalization differences at the final five
-	// advances (46..50) of the slow Base scans.
-	if tick >= 27 && tick <= 31 {
-		third += [...]int64{-1, -1, 0, -9, -9}[tick-27]
+		// Equal-width operands bypass the alignment path at 9b590
+		// (three tests and six setup instructions beyond the shifts).
+		if bits.Len(fraction) == 7 {
+			third -= 9
+		}
+		// Exact quotient skips the final 9b764 dispatch.
+		if minute*60 == seconds {
+			third--
+		}
 	}
 	fourth := third + int64(243+3*(gap-2)) + roundingWork(-delta) + division
 	if gap > 2 && math.Float32bits(float32(minute))&((1<<(gap-2))-1) != 0 {
 		fourth++
 	}
-	if de < pe-1 {
-		fourth += 4
-	}
+	// Each additional normalization step at 9b651 costs four
+	// dispatches net, including the exit branch.
+	fourth += 4 * int64(max(0, pe-1-de))
 	if de == pe {
 		fourth -= 6
 	}
@@ -82,9 +86,6 @@ func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
 	_, dayExp := math.Frexp(days)
 	shift := int64(-15 - dayExp)
 	fourth += shift
-	if tick >= 28 && tick <= 31 {
-		fourth += 4
-	}
 	return [5]int64{434, second, third, fourth, fourth + 148 + 3*shift + roundingWork(2+value)}
 }
 

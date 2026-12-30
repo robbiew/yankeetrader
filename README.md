@@ -3375,8 +3375,16 @@ from the before files. Three separate Base scans extend coverage to
 PIT advance 50 at 6,000 cycles/ms. All 11 runs match DOS through the
 last port TIMER and the post-tax port block. These bounded checks
 reuse a shared instruction profile and calibrated costs.
+[Message contents and loader deadlines](research/yt-maint/ACTIVE_CHAIN.md#message-contents-and-loader-deadlines)
+add 19 scans and six loader controls. At fixed counts, replacing
+all message bodies with spaces or letters changed only YTRMSG.DAT.
+The forecast now derives message loop adjustments, late clock
+normalization and loader callback losses from the file size, operands
+and execution schedule. Five slower scans with expanded heaps match
+all DOS handler positions from the first TIMER through the last port
+and the complete post-tax port block. Only the tested inputs qualify.
 Gameplay, public estimates and saves are unchanged.
-Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
+Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.
