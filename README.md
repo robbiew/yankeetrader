@@ -3367,10 +3367,16 @@ trace checks 45 intervals, including all four long allocator walks.
 [November instruction costs](research/yt-maint/ACTIVE_CHAIN.md#november-instruction-costs)
 derive the other 64 setup charges from dispatch frequencies and
 string iterations. Two DOS runs check loader work, write alignment
-and individual heap transitions. Forecasts still require the
-observed instruction profile, call sequence and five-span heap.
+and individual heap transitions.
+[Changed startup files and slower clocks](research/yt-maint/ACTIVE_CHAIN.md#changed-startup-files-and-slower-clocks)
+cover six expanded message files and two text changes. The private Go
+forecast repeats the message I/O loop and adjusts the five heap spans
+from the before files. Three separate Base scans extend coverage to
+PIT advance 50 at 6,000 cycles/ms. All 11 runs match DOS through the
+last port TIMER and the post-tax port block. These bounded checks
+reuse a shared instruction profile and calibrated costs.
 Gameplay, public estimates and saves are unchanged.
-Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
+Run `go test ./internal/qbmaint -run 'November(Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 
 [Day 311 and paired outbreaks](research/yt-maint/ACTIVE_CHAIN.md#day-311-and-paired-outbreaks)
 extend the original 12 civil-war runs through the next day using Go-generated files.

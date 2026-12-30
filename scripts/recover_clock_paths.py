@@ -11,7 +11,7 @@ REFERENCE = '14750-60-empty'
 DIGEST = '89fee8b270584961a10ebdc4700abfce01ec8552a158f2603ea1a7a2074c22a1'
 
 
-def compact(key, row, old, timer, cursor=None, *, widths=False):
+def compact(key, row, old, timer, cursor=None, *, widths=False, irq_order=None):
     events = row['events']
     rate = int(key.split('-')[0])
     if (len(events) != 6880 or len(events[0]) != 6 or row['files'] != old['files']
@@ -54,6 +54,16 @@ def compact(key, row, old, timer, cursor=None, *, widths=False):
         # Reject offsets where both orderings would be possible.
         def foreground(offset):
             if service and entry-checks+service <= offset < entry:
+                # A separate observer can count the failed decrements
+                # preceding this interrupt, fixing its foreground offset.
+                if irq_order and i in irq_order:
+                    failed, *at = irq_order[i]
+                    if at != irq[0][1:] or not 0 <= failed <= checks:
+                        raise ValueError(('changed IRQ boundary', key, i))
+                    if offset < entry-failed:
+                        return offset
+                    if offset >= entry-failed+service:
+                        return offset-service
                 raise ValueError(('ambiguous boundary', key, i))
             return offset-service if offset >= entry else offset
 

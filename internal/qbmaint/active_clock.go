@@ -5,11 +5,14 @@ const firstDateCall = 884
 // One-based November port ordinal. For the first port the extra work
 // follows the copies. Later exceptional paths shift the entire suffix.
 func datePath(port int) (int64, [3]int64) {
+	return novemberHeap.datePath(port)
+}
+func (h *heapScan) datePath(port int) (int64, [3]int64) {
 	var prefix, suffix int64
 	if port == 1 {
 		suffix = 813
 	}
-	for _, cost := range novemberHeap[port-1].extra[:6] {
+	for _, cost := range h[port-1].extra[:6] {
 		prefix += cost
 	}
 	return 3347 + prefix + suffix, [3]int64{2700 + prefix, 2842 + prefix, 2884 + prefix}
@@ -23,8 +26,9 @@ func (p *novemberPIC) runDate(n, used int64, port int) int64 {
 
 // One instruction profile shared across rates plus the original port block.
 type clockProfile struct {
-	setup map[int]instructionPath
-	ports []byte
+	addedMessages int
+	setup         map[int]instructionPath
+	ports         []byte
 }
 
 type timerWork struct {

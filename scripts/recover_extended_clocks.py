@@ -7,8 +7,8 @@ KEYS = ('6750-60-base', '6750-60-empty', '7000-60-base', '7200-60-mixed', '7500-
 DIGEST = 'd37bcadce1919101c1f2938c9fedd7b4c47dcb775013caf1df3fc4e61805074c'
 
 
-def read_controls(folder):
-    rows = scans(folder, KEYS)
+def read_controls(folder, keys=KEYS, *, orders=None):
+    rows = scans(folder, keys, orders=orders)
     for key, row in rows.items():
         loader = json.loads((folder / f'{key}-loader.json').read_bytes())
         events = loader['events']

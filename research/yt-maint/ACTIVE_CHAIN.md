@@ -2315,6 +2315,66 @@ python3 scripts/test_recover_port_callbacks.py
 go test ./internal/qbmaint -run November
 ```
 
+### Changed startup files and slower clocks
+
+These are two separate November 6 experiments at 23:59:59 with a
+60-byte mount path. Each observer pass matched its clean DOS log
+and all six output files. The Go forecast uses the old call template,
+instruction profile and before files. The new positions, heap cursors
+and output hashes are test oracles only. Go checks the post-tax
+137,000-byte port block and the final 137-byte record. This does
+not predict all six output files for changed worlds.
+
+**Input changes at 14750 cycles/ms.** Start with the two 86-byte
+records in Base YTRMSG.DAT. Append one through six exact copies of
+the first. Each extra record repeats seek, read, seek and write
+(calls 355–358) and adds three six-byte free blocks before the
+last two persistent strings. The first DATE cursor moves from
+0x9780 by 18 bytes per copy while the end stays at 0xFC56.
+The packer compares the complete opening header list to the old
+launch with those insertions and a shorter terminal free block.
+Go checks every setup function and foreground cost, all 1,000 DATE
+and TIMER cursors and the 999 following seek cursors. Starting at
+call 122, each run compares 6,758 positions plus four per extra record.
+The loop shape and allocation shift follow the count. Small read,
+write and exit cost adjustments remain fitted to these counts.
+
+Two independent controls replace the first Dummy in YTNAME.DAT with
+12 As or insert 200 Xs and CRLF immediately before YTNEWS.DAT EOF.
+Both retain the original setup and heap. Bytes after EOF, arbitrary
+messages and combinations of edits are excluded. The private selector
+checks the other files and rejects unknown variants.
+
+**Unmodified Base at slower rates.** The 6500, 6250 and 6000 runs
+reach PIT advances 46, 48 and 50 respectively. Each checks all
+6,758 positions from the first TIMER, the loader, TIMER arithmetic
+and later comparison sites. At 6500 the call-97 clear has no failed
+check with budget remaining in the tick. That one-cycle correction
+is specific to this rate. The loader now runs each display gap
+through the scheduler and clips writes to the available grant.
+The last five advances use calibrated normalization corrections.
+The private guard below 6750 is 2800 ms. Public admission is unchanged.
+
+At 6500 the interval totals alone cannot order IRQ0 relative to two
+comparisons and one refund. A separate pass measures 40, 21 and 34
+failed checks before IRQ0 at calls 3519, 4437 and 4569. Compare the
+interrupt counters and all DOS positions before subtracting service.
+The first comparison and refund follow the interrupt. The second
+comparison precedes it. Missing or inconsistent observations fail
+verification.
+
+Repeat using the pinned host and disposable 150/160-second watchdog
+setup in the tick 44 section. Use fresh output directories.
+
+```sh
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_input_paths "$scratch/inputs" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_input_paths.py "$scratch/input_paths.json.gz" --pack "$scratch/inputs"
+PYTHONPATH="$scratch:$PWD/scripts" python3 -m recover_slower_clocks "$scratch/slower" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_slower_clocks.py "$scratch/slower_clocks.json.gz" --pack "$scratch/slower"
+python3 scripts/test_recover_port_callbacks.py
+go test ./internal/qbmaint -run November
+```
+
 ### Day 311 and paired outbreaks
 
 `ReplayCivilChain` takes the same day-310 inputs as `ReplayCivilMaintenance`.
