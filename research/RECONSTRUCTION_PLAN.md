@@ -681,10 +681,16 @@ Six additional message counts select repeated calls and move the
 heap boundaries. Two text controls retain the original path. Separate
 Base runs at 6500, 6250 and 6000 cycles/ms reach advances 46, 48
 and 50. All 11 port blocks and predicted positions match DOS.
-Next vary message contents and record counts independently, recover
-the count-dependent startup charges from instruction traces, and
-check changed heaps at slower rates. Derive late clock corrections
-and the missing loader check at 6500 before extrapolating.
+
+**[Message contents and loader deadlines](yt-maint/ACTIVE_CHAIN.md#message-contents-and-loader-deadlines).**
+At fixed counts of two, five and eight, blank and filled messages
+match the original paths. Five slower expanded heaps qualify through
+the last port. Instruction counts explain the message adjustments
+and PIT advances 46–50. Loader callback placement replaces the
+6500 exception, with six additional checks near the transition.
+Next isolate message metadata and retention decisions, including
+the empty and single-record paths. Check later clock operands and
+loader deadlines at other mount lengths before expanding admission.
 The 64 original paths still use observed dispatch counts and string lengths.
 Keep exact replay gated on observations.
 

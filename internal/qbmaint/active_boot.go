@@ -14,7 +14,7 @@ func EstimateNovemberBoot(rate, length int) (int64, error) {
 }
 
 type bootPositions struct {
-	shell, mount, exit, date, exec, loader, read, seek, video, timer int64
+	shell, mount, exit, date, exec, loader, read, seek, copyStart, video, timer int64
 }
 
 // Calls 25..101. Each of 71 four-byte reads uses 26 dispatches,
@@ -24,9 +24,8 @@ type bootPositions struct {
 func loaderBeforeCopy(readDelay int64) int64 {
 	const reads = 71*(26+4*4) + 2 + 1 - 3
 	const strings = (32760 - 1) + (56 - 1) + 2*(128-1) - 1 + 2 + 2 + 3
-	// Two dispatches at a521/a5f1 refund a cycle. The earlier
-	// end-of-frame boundary costs one failed check in this interval.
-	const closeWork = 782 + strings - 2 + 1
+	// Two dispatches at a521/a5f1 refund a cycle each.
+	const closeWork = 782 + strings - 2
 	return 13 + reads + 71*readDelay + closeWork + 28 + 15 + 6 + 6
 }
 
@@ -89,10 +88,8 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	// during the final copy and display setup. A failed cycle check at
 	// each intra-tick boundary consumes another cycle.
 	at = p.seek + loaderBeforeCopy(r)
-	// At 6500 the call-97 grants run to tick boundaries only. There
-	// is no intra-tick failed check before the long display copy.
-	if n == 6500 {
-		at--
+	if loaderMiss(n, p.shell, p.seek) != 0 {
+		at++
 	}
 	queue := novemberVideoQueue()
 	advance := func(start, cost int64) int64 {
@@ -100,6 +97,7 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 		end, _, _ := queue.runPath(n, used, transferPath{cost: cost})
 		return end
 	}
+	p.copyStart = at
 	at = advance(at, loaderDisplay(r, w))
 	p.video = at
 	// Slow display writes can exhaust a scanline grant before the
@@ -119,4 +117,47 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	videoWrite(2, w)
 	p.timer = advance(at, 326)
 	return p, nil
+}
+
+// Handler 209dc4 is queued five milliseconds after shell+13.
+// DOSBox adds the delay before rolling the relative binary64 time
+// down to its target tick. Truncating before that addition can change
+// the remaining grant by one cycle (6525).
+func loaderDeadline(n, shell int64) int64 {
+	start := shell + 13
+	relative := float64(start%n)/float64(n) + 5
+	return (start/n+5)*n + int64((relative-5)*float64(n))
+}
+
+// A callback inside a DOS I/O debit doesn't incur a failed decoder
+// check. Return the call whose foreground work crosses the deadline,
+// or zero when no extra cycle is due in the observed loader paths.
+func loaderMiss(n, shell, seek int64) int {
+	deadline := loaderDeadline(n, shell)
+	at := seek + 13
+	if deadline%n == 0 || deadline <= at {
+		return 0
+	}
+	for i := 26; i <= 96; i++ {
+		at += 16 + n/1024
+		if deadline <= at {
+			return 0
+		}
+		at += 26
+		switch i {
+		case 26:
+			at += 2
+		case 32:
+			at++
+		case 96:
+			at -= 3
+		}
+		if deadline < at {
+			return i
+		}
+	}
+	if deadline > at && deadline < seek+loaderBeforeCopy(n/1024) {
+		return 97
+	}
+	return 0
 }

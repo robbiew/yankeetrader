@@ -27,6 +27,7 @@ func (p *novemberPIC) runDate(n, used int64, port int) int64 {
 // One instruction profile shared across rates plus the original port block.
 type clockProfile struct {
 	addedMessages int
+	messageKind   string
 	setup         map[int]instructionPath
 	ports         []byte
 }

@@ -69,7 +69,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	var scan timerScan
 	added := profile.addedMessages
 	if added != 0 {
-		if added < 0 || added > 6 || n != 14750 || length != 60 || fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != basePortHash {
+		if added < 0 || added > 6 || !messageLaunchAllowed(n, added+2, profile.messageKind) || length != 60 || fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != basePortHash {
 			return guestReplay{}, fmt.Errorf("unsupported message control")
 		}
 		heap := modelNovemberHeap(added)
