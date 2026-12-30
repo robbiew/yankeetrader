@@ -646,8 +646,15 @@ and 423 IRQ entries from individual seek anchors.
 All 81,000 anchored DATE intervals match. Eight integrated runs share
 one setup template and omit all 6,755 elapsed core charges per run.
 The 13311/13312 Quarter pair shares all 999 normalized TIMER paths.
-Next derive the TIMER segments from arithmetic, inventory branches
-and PIT time. Recover the startup loop costs and the branch conditions
+
+**[November TIMER arithmetic](yt-maint/ACTIVE_CHAIN.md#november-timer-arithmetic).**
+The separate DATE and TIMER reads, MBF production and inventory
+branches reproduce 999 paths per scan across eight earlier and 16
+repeat decoder controls. Forecasts match 116 distinct archived scans
+through call 6877. Three setup paths now model missed refunds.
+Next derive the residual clock costs for unseen PIT ticks, test the
+nine near-threshold inventories and qualify the final port.
+Recover the startup loop costs and the branch conditions
 behind the observed DATE exceptions, write ranges and three read
 exceptions before generalizing beyond this scan.
 Keep exact replay gated on observations.
