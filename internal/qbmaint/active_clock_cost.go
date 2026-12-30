@@ -1,0 +1,68 @@
+package qbmaint
+
+import (
+	"math"
+	"math/bits"
+)
+
+// Foreground cycle offsets at the first four op-13 and first op-25
+// sites. Only the two seconds spanning the November rollover are covered.
+func clockSites(tick int64, prior float64, crossed bool) [5]int64 {
+	hundredths := tick * 6553600 / 1193182
+	fraction := uint(hundredths % 100)
+	seconds := float64(tickSeconds(tick))
+	minute := float64(float32(seconds / 60))
+	delta := minute - prior
+	days := float64(float32(delta)) / 1440
+	value := float64(float32(days))
+	conversion := roundingWork(float64(hundredths)/100) + roundingWork(seconds/60)
+	division := roundingWork(math.Abs(days))
+	if hundredths >= 100 {
+		// Align hundredths with whole seconds scaled by 100. Exact division
+		// by 60 ends one cycle sooner.
+		shift := 7 - bits.Len(fraction)
+		third := int64(773+612+8*shift) + conversion
+		if shift >= 5 {
+			third -= 2
+		}
+		if minute*60 == seconds {
+			third--
+		}
+		fourth := third + 239 + division
+		return [5]int64{466, 773, third, fourth, fourth + 126 + roundingWork(1+value)}
+	}
+	// After the wrap, zero skips normalization. On a split read DATE
+	// still supplies one day instead of two. The first difference is
+	// already visible at the third site, before the final addition.
+	if hundredths == 0 {
+		third := int64(615 + 418)
+		add, whole := int64(148), 2.0
+		if crossed {
+			third -= 28
+			add, whole = 140, 1
+		}
+		fourth := third + 194 + division
+		return [5]int64{434, 615, third, fourth, fourth + add + roundingWork(whole+value)}
+	}
+	// Normalize the centiseconds and align the resulting minute with
+	// the saved production minute. Test the sticky bits below the two
+	// rounding bits and whether subtraction changed the exponent.
+	_, me := math.Frexp(minute)
+	_, pe := math.Frexp(prior)
+	_, de := math.Frexp(delta)
+	third := int64(615+554+4*(6-bits.Len(fraction))-6-me) + conversion
+	gap := pe - me
+	fourth := third + int64(243+3*(gap-2)) + roundingWork(-delta) + division
+	if gap > 2 && math.Float32bits(float32(minute))&((1<<(gap-2))-1) != 0 {
+		fourth++
+	}
+	if de == pe {
+		fourth -= 6
+	}
+	return [5]int64{434, 615, third, fourth, fourth + 148 + roundingWork(2+value)}
+}
+
+// Fixed work between the first comparison and the commodity model.
+func clockCost(tick int64, prior float64, crossed bool) int64 {
+	return clockSites(tick, prior, crossed)[4] + 187
+}

@@ -12,9 +12,10 @@ func checkTimerArithmetic(t *testing.T, key string, n int64, ports []byte, posit
 	if len(work) != 999 || len(positions) != 6880 {
 		t.Fatal(key, len(work), len(positions))
 	}
+	var scan timerScan
 	for j, x := range work {
 		i := 884 + 6*j
-		w, err := novemberTimer(j+1, ports[j*RecordSize:(j+1)*RecordSize], n, positions[i], positions[i+1])
+		w, err := scan.novemberTimer(j+1, ports[j*RecordSize:(j+1)*RecordSize], n, positions[i], positions[i+1])
 		if err != nil || len(x) < 15 || w.cost != x[0] || !slices.Equal(w.refunds, x[1:13]) || !slices.Equal(w.copies, x[13:]) {
 			t.Fatalf("%s port %d got %v want %v (%v)", key, j+1, w, x, err)
 		}
@@ -100,7 +101,7 @@ func TestNovemberForecastScan(t *testing.T) {
 		case "empty", "half", "eight", "mixed":
 			b = partialWorld(t, base, mode)
 		case "below", "above", "nearest":
-			continue
+			b = thresholdWorld(base, map[string]int{"below": -1, "above": 1}[mode])
 		default:
 			t.Fatal(k)
 		}
@@ -132,12 +133,13 @@ func TestNovemberForecastScan(t *testing.T) {
 			}
 		}
 	}
-	if count != 116 || timers != 16 || setups != 5 {
+	if count != 125 || timers != 16 || setups != 5 {
 		t.Fatal(count, timers, setups)
 	}
 }
 
 func TestNovemberTimerBounds(t *testing.T) {
+	var scan timerScan
 	_, ports := ordinaryBase(t)
 	for _, tc := range []struct {
 		port   int
@@ -146,8 +148,72 @@ func TestNovemberTimerBounds(t *testing.T) {
 	}{
 		{1000, nil, 100}, {1, nil, 100}, {1, ports[:RecordSize], 19_000_000}, {1, make([]byte, RecordSize), 100},
 	} {
-		if _, err := novemberTimer(tc.port, tc.record, 10000, 50, tc.at); err == nil {
+		if _, err := scan.novemberTimer(tc.port, tc.record, 10000, 50, tc.at); err == nil {
 			t.Fatal(tc)
 		}
+	}
+}
+
+// Compare each decoder pass with the original IRQ archive before using
+// its offsets. The forecast above only uses inputs available at boot.
+func TestNovemberThresholdPaths(t *testing.T) {
+	repeats := loadCallbacks(t, "threshold_paths", 9, "6d5fab1a769d4a991e6c2533d66475887a62cc2e7093d529bcaf55242428a995")
+	runs := thresholdRuns(t)
+	base, _ := ordinaryBase(t)
+	seen := map[int64]bool{}
+	widths := map[int64]int{}
+	crossings := 0
+	for _, n := range []int64{10000, 11010, 14750} {
+		for step, mode := range []string{"below", "nearest", "above"} {
+			key := fmt.Sprintf("%d-%s", n, mode)
+			r, old := repeats[key], runs[key]
+			if len(r.Work) != 999 || len(r.Files) != 6 || !maps.Equal(r.Files, old.Files) || !slices.Equal(r.Positions, old.Positions) {
+				t.Fatal(key, "changed threshold observation")
+			}
+			ports := thresholdWorld(base, step-1)[PortStart : PortStart+PortCount*RecordSize]
+			var scan timerScan
+			for j, x := range r.Work {
+				i := 884 + 6*j
+				w, err := scan.novemberTimer(j+1, ports[j*RecordSize:(j+1)*RecordSize], n, r.Positions[i], r.Positions[i+1])
+				if err != nil || len(x) != 13+2*len(w.copies) || w.cost != x[0] || !slices.Equal(w.refunds, x[1:13]) {
+					t.Fatalf("%s port %d got %v want %v (%v)", key, j+1, w, x, err)
+				}
+				for k, start := range w.copies {
+					off, width := x[13+2*k], x[14+2*k]
+					if width != w.widths[k] || start != off {
+						t.Fatalf("%s port %d copy %d got %v want %v", key, j+1, k, w, x)
+					}
+					widths[width]++
+				}
+			}
+			tick := func(i int64) int64 { return setTicks(86399) + r.Positions[i]*1193182/(65536000*n) }
+			for _, s := range r.Sites {
+				if len(s) != 6 || s[0] < 891 || s[0] > 6873 || (s[0]-885)%6 != 0 {
+					t.Fatal(key, s)
+				}
+				i := s[0]
+				at := tick(i)
+				crossed := tick(i-1) < biosDayTicks && at >= biosDayTicks
+				if crossed {
+					crossings++
+				} else {
+					seen[at-setTicks(86399)] = true
+				}
+				prior := portSingleValue([4]byte(ports[(i-885)/6*RecordSize+101:]))
+				got := clockSites(at%biosDayTicks, prior, crossed)
+				if !slices.Equal(got[:], s[1:]) {
+					t.Fatal(key, i, at, got, s)
+				}
+			}
+		}
+	}
+	t.Log("clock states", len(seen), "crossings", crossings, "widths", widths)
+	for i := int64(0); i <= 30; i++ {
+		if !seen[i] {
+			t.Fatal("missing tick", i)
+		}
+	}
+	if crossings == 0 || widths[1] == 0 || widths[2] == 0 || widths[3] == 0 {
+		t.Fatal(crossings, widths)
 	}
 }

@@ -20,6 +20,7 @@ type callbackRun struct {
 		IRQ, Spans []int64
 	}
 
+	Sites     [][]int64
 	Work      [][]int64
 	Heads     [][]string
 	Files     map[string]string

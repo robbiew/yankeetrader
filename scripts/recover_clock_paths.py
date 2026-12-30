@@ -11,7 +11,7 @@ REFERENCE = '14750-60-empty'
 DIGEST = '89fee8b270584961a10ebdc4700abfce01ec8552a158f2603ea1a7a2074c22a1'
 
 
-def compact(key, row, old, timer, cursor=None):
+def compact(key, row, old, timer, cursor=None, *, widths=False):
     events = row['events']
     rate = int(key.split('-')[0])
     if (len(events) != 6880 or len(events[0]) != 6 or row['files'] != old['files']
@@ -57,9 +57,11 @@ def compact(key, row, old, timer, cursor=None):
                 raise ValueError(('ambiguous boundary', key, i))
             return offset-service if offset >= entry else offset
 
-        if any(op != 25 or extra != 1 for op, _, extra in copies):
+        is_timer = i >= 885 and (i-885) % 6 == 0
+        limit = 3 if widths and is_timer else 1
+        if any(op != 25 or not 1 <= extra <= limit for op, _, extra in copies):
             raise ValueError(('copy', key, i))
-        if i < 885 or (i-885)%6:
+        if not is_timer:
             work.append([cost-service, *(foreground(x[1]) for x in copies)])
             continue
         ops = repeat[5]
@@ -75,6 +77,8 @@ def compact(key, row, old, timer, cursor=None):
                 lost += int(delta == 0)
             elif op == 25 and delta:
                 spans.append(foreground(offset)-lost)
+                if widths:
+                    spans.append(delta)
         work.append([cost-service-lost, *refunds, *spans])
     return dict(files=row['files'], work=work, writes=writes)
 

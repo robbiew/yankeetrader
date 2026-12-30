@@ -652,8 +652,13 @@ The separate DATE and TIMER reads, MBF production and inventory
 branches reproduce 999 paths per scan across eight earlier and 16
 repeat decoder controls. Forecasts match 116 distinct archived scans
 through call 6877. Three setup paths now model missed refunds.
-Next derive the residual clock costs for unseen PIT ticks, test the
-nine near-threshold inventories and qualify the final port.
+
+**[Clock costs and threshold scans](yt-maint/ACTIVE_CHAIN.md#clock-costs-and-threshold-scans).**
+Arithmetic and branch costs reproduce the 31 observed PIT states and
+the split DATE/TIMER path. Nine paired DOS controls qualify the three
+adjacent inventory layouts through the last read, bringing the forecast
+to 125 scans. Next qualify the final DATE and TIMER and collect
+independent controls beyond the current clock window.
 Recover the startup loop costs and the branch conditions
 behind the observed DATE exceptions, write ranges and three read
 exceptions before generalizing beyond this scan.
