@@ -70,11 +70,14 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	var scan timerScan
 	added := profile.addedMessages
 	if added != 0 {
-		if added < 0 || added > 6 || !messageLaunchAllowed(n, added+2, profile.messageKind) || length != 60 || fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != basePortHash {
+		standard := length == 60 && messageLaunchAllowed(n, added+2, profile.messageKind)
+		if added < 0 || added > 6 || (profile.radio == nil && !standard) || fmt.Sprintf("%x", sha256.Sum256(profile.ports)) != basePortHash {
 			return guestReplay{}, fmt.Errorf("unsupported message control")
 		}
-		heap := modelNovemberHeap(added)
-		scan.heap = &heap
+		if profile.radio == nil {
+			heap := modelNovemberHeap(added)
+			scan.heap = &heap
+		}
 		// Repeat the second seek/read/seek/write quartet before closing the file.
 		const idx = 359 - firstTimerCall
 		expanded := make([]guestWork, 0, len(work)+4*added)
@@ -86,7 +89,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 	}
 	out := guestReplay{costs: make([]guestWork, len(work)), positions: make([]int64, len(work)+1)}
 	if radio := profile.radio; radio != nil {
-		if added != 0 || n != 14750 || length != 60 {
+		if added != max(0, radio.records-2) || !radio.allowed(n, length) {
 			return guestReplay{}, fmt.Errorf("unsupported radio launch")
 		}
 		heap := modelNovemberHeap(len(radio.mail)/86 - 2)
@@ -104,8 +107,8 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 			(w.Function != 63 && w.Function != 64 && w.Bytes != 0) || j == 0 && w.Function != 44 {
 			return guestReplay{}, fmt.Errorf("invalid guest interval %d", i)
 		}
-		if profile.radio.skip(i) {
-			if setupLoop(i).Core == 0 {
+		if profile.radio.skip(actual) {
+			if actual == i && setupLoop(i).Core == 0 {
 				path, ok := profile.setup[i]
 				if !ok || path.Function != w.Function || path.cost() == 0 {
 					return guestReplay{}, fmt.Errorf("invalid omitted path %d", i)
@@ -167,7 +170,7 @@ func predictNovemberGuest(n int64, length int, work []guestWork, profile clockPr
 			cost += messageDelta(actual, added)
 			refunds := setupRefunds(i)
 			if profile.radio != nil {
-				cost, refunds = profile.radio.path(i, cost, refunds)
+				cost, refunds = profile.radio.path(actual, cost, refunds)
 			}
 			tail := cursorTail(i)
 			if cost <= tail || cost > 10*n {

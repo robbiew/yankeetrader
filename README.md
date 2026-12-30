@@ -3390,6 +3390,12 @@ heap placement. The private forecast matches DOS message compression,
 all positions from the first TIMER through port 1,000’s TIMER and the
 post-tax port block in these controls. At 6,500 cycles/ms, increasing
 the mount from 55 to 56 bytes moves the first TIMER by 6,499 cycles.
+[Mixed retention and deleted players](research/yt-maint/ACTIVE_CHAIN.md#mixed-retention-and-deleted-players)
+cover five- and eight-record files in 13 more scans, including four
+retention patterns on both sides of the 55/56-byte mount transition.
+The active research replay now marks incoming messages involving a
+deleted player as sender or recipient. A separate deletion control
+matches all six files on day 310 and the radio file on day 311.
 Gameplay, public estimates and saves are unchanged.
 Run `go test ./internal/qbmaint -run 'November(Retention|Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 

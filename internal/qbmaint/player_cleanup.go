@@ -25,7 +25,7 @@ func ReplayPlayerCleanup(world, names, radio []byte, day int) (players, director
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	deleted := map[int]bool{}
+	var deleted [52]bool
 	aliases := map[string]bool{}
 	var expired []int
 	for r := 2; r <= 51; r++ {
@@ -58,20 +58,9 @@ func ReplayPlayerCleanup(world, names, radio []byte, day int) (players, director
 	}
 	// Discard previously read rows first. Deletion marks surviving rows read,
 	// leaving their physical removal to the next compression pass.
-	radio = compressRadio(radio)
-	for len(radio) > 0 {
-		row := radio[:86]
-		radio = radio[86:]
-		for _, off := range []int{4, 8} {
-			id, ok := integer([4]byte(row[off : off+4]))
-			if !ok {
-				return nil, nil, nil, fmt.Errorf("invalid radio participant")
-			}
-			if deleted[id] {
-				clear(row[:4])
-			}
-		}
-		messages = append(messages, row...)
+	messages, err = cleanupRadio(radio, deleted)
+	if err != nil {
+		return nil, nil, nil, err
 	}
 	for _, id := range expired {
 		date := time.Date(2026, 1, day, 0, 0, 0, 0, time.UTC)
@@ -84,6 +73,27 @@ func ReplayPlayerCleanup(world, names, radio []byte, day int) (players, director
 		messages = append(messages, row[:]...)
 	}
 	return players, directory, messages, nil
+}
+
+// Startup removes old read rows before deletion marks messages in either
+// direction. Marked records retain their addresses and body until next startup.
+func cleanupRadio(radio []byte, deleted [52]bool) ([]byte, error) {
+	if len(radio)%86 != 0 {
+		return nil, fmt.Errorf("partial active mail")
+	}
+	out := compressRadio(radio)
+	for mail := out; len(mail) > 0; mail = mail[86:] {
+		for _, off := range []int{4, 8} {
+			id, ok := integer(activeRaw(mail, off))
+			if !ok {
+				return nil, fmt.Errorf("invalid radio participant")
+			}
+			if id >= 2 && id < len(deleted) && deleted[id] {
+				clear(mail[:4])
+			}
+		}
+	}
+	return out, nil
 }
 
 // SHA-256 of each original world, directory and radio concatenated in that order.

@@ -52,6 +52,10 @@ def variant(key):
 
 def acquire(host, module, key, *, mode=""):
     n, length, before = variant(key)
+    return observe_files(host, module, key, n, length, before, mode)
+
+
+def observe_files(host, module, key, n, length, before, mode=''):
     files, logs, _ = capture(host, None, n, length, 'clean', before=before)
     with TemporaryDirectory() as folder:
         path = Path(folder)/'observe.js'
@@ -81,10 +85,14 @@ DIGEST = '48606283e4062a29db38dd9e875ab7a99f7a762e51e2472e53fe9aa91bab3c1b'
 
 
 def controls(folder):
+    return radio_controls(folder, KEYS, variant)
+
+
+def radio_controls(folder, keys, inputs):
     old = json.loads(gzip.decompress((FIXTURES/'launch_io.json.gz').read_bytes()))['headers']['884']
     rows = {}
-    for key in KEYS:
-        rate, _, before = variant(key)
+    for key in keys:
+        rate, _, before = inputs(key)
         row = json.loads((folder/f'{key}.json').read_bytes())
         events = row.pop('events')
         mail = before['YTRMSG.DAT']
@@ -92,7 +100,7 @@ def controls(folder):
         removed = 8 - 2*(len(mail)//86 + kept)
         start = 884 - removed
         paths = events[0][5]
-        headers = old[:-14-3*(2-kept)] + old[-14:-1] + [old[-1]+18*(2-kept)]
+        headers = old[:-20] + [5]*(3*kept) + old[-14:-1] + [old[-1]+18*(2-kept)]
         if (set(row['files']) != set(before) or any(e[4] != rate for e in events)
                 or SHA(bytes.fromhex(row['mail'])) != row['files']['YTRMSG.DAT']
                 or events[start][7] != headers
@@ -128,8 +136,10 @@ def controls(folder):
             if grants != row or [e[:5] for e in trace] != [e[:5] for e in events]:
                 raise ValueError(('grant observer', key))
             row['cursor'] = trace[0][5]
-        rows[key] = dict(row, input_mail=mail.hex(), sites=sites, work=work, footprints=footprints,
+        rows[key] = dict(row, input_mail=mail.hex(), sites=sites, work=work,
                          positions=[(e[1]+1)*rate-e[2]-e[3] for e in events])
+        if key in KEYS:
+            rows[key]['footprints'] = footprints
     return rows
 
 

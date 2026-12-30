@@ -388,6 +388,13 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	}
 	marker := encode(markerDay)
 	copy(w[81:], marker[:])
+	// Compress only incoming mail. Encounter and award reports append later.
+	mail, err := cleanupRadio(before["YTRMSG.DAT"], deleted)
+	if err != nil {
+		return row, err
+	}
+	before = maps.Clone(before)
+	before["YTRMSG.DAT"] = mail
 	files, err := gatewayReports(before, w, reports, m, l)
 	if err != nil {
 		return row, err
@@ -405,19 +412,6 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		files["YTRMSG.DAT"] = append(files["YTRMSG.DAT"], award.Radio...)
 	}
 	files["YTNEWS.DAT"] = deletionNews(files["YTNEWS.DAT"], before["YTDATA.DAT"], players)
-	// Expire messages addressed to the deleted slot in place. DOS leaves
-	// the old recipient, sender and padded message body in each record.
-	mail := files["YTRMSG.DAT"]
-	if len(mail)%86 != 0 {
-		return row, fmt.Errorf("partial active mail")
-	}
-	for len(mail) > 0 {
-		recipient, ok := integer(activeRaw(mail, 4))
-		if ok && recipient >= 2 && recipient <= 51 && deleted[recipient] {
-			clear(mail[:4])
-		}
-		mail = mail[86:]
-	}
 	files["YTDATA.DAT"] = w
 	row.GatewayDay = GatewayDay{Day: day, Draws: p.Draws + m.Draws + l.Draws, FinalState: l.FinalState, LotteryCandidate: candidate, Files: files}
 	row.BeforeCandidate, row.BeforeGround, row.BeforeDesertion = m.BeforeCandidate, m.BeforeGround, l.hiring.beforeDesertion

@@ -12,6 +12,10 @@ import (
 
 func TestNovemberRetentionDOS(t *testing.T) {
 	runs := loadCallbacks(t, "retention", 21, "48606283e4062a29db38dd9e875ab7a99f7a762e51e2472e53fe9aa91bab3c1b")
+	mixed := loadCallbacks(t, "mixed_radio", 14, "d6eaa6378abbd9239b4e95f55ba4caf554dacc9b93decb99c17809de4da8cf40")
+	t.Run("deletion", func(t *testing.T) { checkDeletedMail(t, mixed["deletion"]) })
+	delete(mixed, "deletion")
+	maps.Copy(runs, mixed)
 	base := readObservations(t, "rollover", "54652533592512e7fa381fe3df3f9c3298d1b8ef8de35403853686cb875af264")["14000"].Before
 	p, calls := forecastInputs(t, clockControls(t))
 	_, p.ports = ordinaryBase(t)
@@ -37,14 +41,14 @@ func TestNovemberRetentionDOS(t *testing.T) {
 			}
 			var got guestReplay
 			var plan *radioPlan
-			if l == 60 {
+			if l == 60 || len(mail) > 172 {
 				files := maps.Clone(base)
 				files["YTRMSG.DAT"] = mail
 				plan, err = planRadio(mail)
 				if err != nil {
 					t.Fatal(err)
 				}
-				got, err = predictMessageLaunch(n, files, calls, p)
+				got, err = predictMountedMessages(n, l, files, calls, p)
 				if hex.EncodeToString(mail) != r.InputMail || hex.EncodeToString(got.mail) != r.Mail {
 					t.Fatal("radio bytes", err)
 				}
@@ -63,18 +67,26 @@ func TestNovemberRetentionDOS(t *testing.T) {
 			}
 			removed := 8 - 2*(len(mail)/86+len(out)/86)
 			if !slices.Equal(got.positions, r.Positions[firstTimerCall:]) || len(r.Work) != 10-removed || len(r.Sites) != PortCount {
+				for j, v := range got.positions[:min(len(got.positions), len(r.Positions)-firstTimerCall)] {
+					if v != r.Positions[firstTimerCall+j] {
+						t.Fatalf("call %d got %d want %d", firstTimerCall+j, v, r.Positions[firstTimerCall+j])
+					}
+				}
 				t.Fatal("launch mismatch")
 			}
 			j := 0
-			for i := 349; i <= 358; i++ {
+			added := max(0, len(mail)/86-2)
+			for i := 349; i <= 358+4*added; i++ {
 				if plan.skip(i) {
 					continue
 				}
-				cost := setupLoop(i).Core
+				idx := setupIndex(i, added)
+				cost := setupLoop(idx).Core
 				if cost == 0 {
-					cost = p.setup[i].cost()
+					cost = p.setup[idx].cost()
 				}
-				refunds := setupRefunds(i)
+				cost += messageDelta(i, added)
+				refunds := setupRefunds(idx)
 				if plan != nil {
 					cost, refunds = plan.path(i, cost, refunds)
 				}
@@ -117,9 +129,57 @@ func TestNovemberRetentionDOS(t *testing.T) {
 	if _, err := predictNovemberFiles(files, calls, p); err == nil {
 		t.Fatal("mixed inputs")
 	}
+	files = maps.Clone(base)
+	allRead, err := hex.DecodeString(mixed["14750-60-00000"].InputMail)
+	if err != nil || len(allRead) != 5*86 {
+		t.Fatal("all-read control")
+	}
+	files["YTRMSG.DAT"] = allRead
+	for _, l := range []int{55, 56, 60} {
+		if _, err := predictMountedMessages(6500, l, files, calls, p); err == nil {
+			t.Fatal("unobserved all-read launch", l)
+		}
+	}
+	files["YTRMSG.DAT"][12] ^= 1
+	if _, err := predictNovemberFiles(files, calls, p); err == nil {
+		t.Fatal("changed body")
+	}
 	bad := bytes.Clone(base["YTRMSG.DAT"][:86])
 	bad[12] ^= 1
 	if _, err := planRadio(bad); err == nil {
 		t.Fatal("unobserved body")
+	}
+}
+
+func checkDeletedMail(t *testing.T, r callbackRun) {
+	data := readObservations(t, "lifecycle_delete", "639a25cbf15768063e3f15573eff8eff17f2adf845eeedbf38be381e27a3a058")["310"]
+	files := maps.Clone(data.Before)
+	mail, err := hex.DecodeString(r.InputMail)
+	if err != nil || len(mail) != 5*86 {
+		t.Fatal("deletion input")
+	}
+	files["YTRMSG.DAT"] = mail
+	day, err := activeDay(files, 310, activeDelete)
+	if err != nil || len(day.Files) != 6 || len(r.Files) != 6 || hex.EncodeToString(mail) != r.InputMail {
+		t.Fatal("deletion replay", err)
+	}
+	for name, original := range data.After {
+		got := day.Files[name]
+		if fmt.Sprintf("%x", sha256.Sum256(got)) != r.Files[name] || name != "YTRMSG.DAT" && !bytes.Equal(got, original) {
+			t.Fatal(name)
+		}
+	}
+	out := day.Files["YTRMSG.DAT"]
+	if len(out) != 4*86 || hex.EncodeToString(out) != r.Mail {
+		t.Fatal("deletion output")
+	}
+	next := compressRadio(out)
+	if hex.EncodeToString(next) != r.Following || !bytes.Equal(next, mail[3*86:4*86]) {
+		t.Fatal("deletion carryover")
+	}
+	for i, want := range []byte{0, 0, 129, 0} {
+		if out[i*86+3] != want {
+			t.Fatal("deletion flag", i)
+		}
 	}
 }

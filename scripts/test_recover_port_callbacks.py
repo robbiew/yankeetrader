@@ -9,6 +9,7 @@ import unittest
 
 from recover_clock_paths import DIGEST as CLOCK_DIGEST
 from recover_late_clocks import DIGEST as LATE_DIGEST
+from recover_mixed_radio import DIGEST as MIXED_DIGEST
 from recover_retention import DIGEST as RETENTION_DIGEST
 from recover_message_paths import DIGEST as MESSAGE_DIGEST
 from recover_input_paths import DIGEST as INPUT_DIGEST
@@ -54,6 +55,7 @@ class CallbackControls(unittest.TestCase):
                                   ('timer_arithmetic', TIMER_DIGEST, '12125-half'),
                                   ('guest_paths', PATHS_DIGEST, '14750-60-empty'),
                                   ('port_pc', PC_DIGEST, '14750-60-empty'),
+                                  ('mixed_radio', MIXED_DIGEST, 'deletion'),
                                   ('retention', RETENTION_DIGEST, '6500-55-base'),
                                   ('message_paths', MESSAGE_DIGEST, '6500-5-full'),
                                   ('input_paths', INPUT_DIGEST, 'r6'),
@@ -79,6 +81,8 @@ class CallbackControls(unittest.TestCase):
                     rows[key]['footprints']['122']['visits'][0][1] += 1
                 elif name == 'port_pc':
                     rows[key]['work'][-1][-1] += 1
+                elif name == 'mixed_radio':
+                    rows[key]['following'] = ''
                 elif name == 'retention':
                     rows[key]['cursor'][6][1][2][0] += 1
                 elif name == 'message_paths':

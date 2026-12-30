@@ -9,7 +9,7 @@ import (
 // compression. A present empty file differs from a missing input.
 type radioPlan struct {
 	records int
-	keep    [2]bool
+	keep    [8]bool
 	mail    []byte
 }
 
@@ -40,9 +40,9 @@ func compressRadio(b []byte) []byte {
 }
 
 // Each source record has a seek/read pair. Only retained messages
-// execute their seek/write pair. Use the original two-row call indices.
+// execute their seek/write pair. Index the expanded calls before dropping writes.
 func (p *radioPlan) skip(i int) bool {
-	if p == nil || i < 351 || i > 358 {
+	if p == nil || i < 351 || i > 350+4*max(2, p.records) {
 		return false
 	}
 	row := (i - 351) / 4
@@ -52,6 +52,31 @@ func (p *radioPlan) skip(i int) bool {
 // Foreground paths from normalized DOS instruction counts. The first
 // retained message incurs setup even when the first input was skipped.
 func (p *radioPlan) path(i int, cost int64, refunds []int64) (int64, []int64) {
+	if p.records > 2 && i >= 352 && i <= 350+4*p.records && (i-352)%4 == 0 {
+		// A discarded read advances the input ordinal like a write but
+		// avoids both output calls. The kept read converts the number
+		// already written, even across runs of discarded records.
+		row := (i - 352) / 4
+		if !p.keep[row] {
+			if row == 0 {
+				return 518, nil
+			}
+			return 306 + messageDelta(i+2, p.records-2), nil
+		}
+		if row == 0 {
+			return cost, refunds
+		}
+		written := 0
+		for _, kept := range p.keep[:row] {
+			if kept {
+				written++
+			}
+		}
+		if written == 0 {
+			return 1354, []int64{252, 502, 752, 920}
+		}
+		return 982 + messageDelta(356+4*(written-1), p.records-2), refunds
+	}
 	switch i {
 	case 349:
 		if p.records == 0 {
@@ -89,7 +114,41 @@ func (p *radioPlan) path(i int, cost int64, refunds []int64) (int64, []int64) {
 	return cost, refunds
 }
 
+// The masks are in input order. The full file hash also pins addresses,
+// contents, and flag encodings. Do not infer other rate/mount combinations.
+func (p *radioPlan) allowed(rate int64, length int) bool {
+	if p.records <= 2 {
+		return rate == 14750 && length == 60
+	}
+	var pattern []byte
+	for _, keep := range p.keep[:p.records] {
+		if keep {
+			pattern = append(pattern, '1')
+		} else {
+			pattern = append(pattern, '0')
+		}
+	}
+	normal := rate == 14750 && length == 60
+	edge := rate == 6500 && (length == 55 || length == 56)
+	switch string(pattern) {
+	case "10101", "01010", "01100101":
+		return normal || edge
+	case "00000", "10001":
+		return normal
+	case "11111":
+		return edge
+	}
+	return false
+}
+
 var radioControls = map[string]bool{
+	"05a57b7324267b8edd2394500308ea15c7a878d5b4a5418b3ee14a0376bc3eba": true, // 10101
+	"5442e51646a34714347e907ce983d32e170244370e6132bbd809d6d3afc13112": true, // 01010
+	"e0ca84f7fa4694df69af01d632447bd872012c77709f965657fd0b2ec27d0e3f": true, // 10001
+	"d742febcbb0f057cf5359e717929015b9d32b7225a57c0171944f18a6ca5df61": true, // 00000
+	"c652d95a35b967a207e4ab3562622777ee6775acbb3a7d8d03ad0e089687a527": true, // 01100101
+	"2adf6b38d1cf127ed7b9369724d6dd290de29f0ecb523fa0de8fc9e7137b651c": true, // 11111
+
 	"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": true, // empty
 	"38ad8040ababd85724ed8dd66c3bf423144cd1de5293451ce14a88a4d4392d43": true, // one
 	"84ca811e15d9032467472c5dc95db468b07ab1e2ad95e6ca1b46072ae5ca9c30": true, // second

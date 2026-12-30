@@ -15,6 +15,7 @@ import (
 )
 
 type callbackRun struct {
+	Following  string
 	Footprints map[int]instructionPath
 	Paths      []struct {
 		Cost       int64
