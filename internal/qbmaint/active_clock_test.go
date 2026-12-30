@@ -98,3 +98,26 @@ func TestNovemberSetupCursorDOS(t *testing.T) {
 		t.Fatal(count)
 	}
 }
+
+func TestNovemberFractionalCursorGrant(t *testing.T) {
+	p := novemberPIC{nodes: []NovemberEvent{{drawLine, 0.00005}}}
+	if delay := p.cursorDelay(10000, 0, 63, 62); delay != 0 {
+		t.Fatal(delay)
+	}
+}
+
+func TestNovemberConsumedSitesBeforeIRQ(t *testing.T) {
+	const n = 14750
+	// The second grant ends at 5353 total cycles, 5328 after deducting
+	// service. Foreground work had already reached 5332 before IRQ0.
+	for _, site := range []struct{ copies, refunds []int64 }{
+		{nil, []int64{5328}},
+		{[]int64{5328}, nil},
+	} {
+		p := novemberPIC{nodes: []NovemberEvent{{pitTimer, 5332.25 / n}, {0x2463bc, 5354.25 / n}}}
+		at, irq, service := p.runBursts(n, 0, transferPath{cost: 5400}, site.copies, site.refunds)
+		if at != 5400+25+2 || irq != 5333 || service != 25 {
+			t.Errorf("at %d IRQ %d service %d", at, irq, service)
+		}
+	}
+}

@@ -3348,7 +3348,9 @@ replays from the first TIMER through the last read match all 54,048
 positions and 15,984 transfer queues with elapsed core charges removed.
 They share one measured setup template. Two adjacent Quarter rates
 also share all 999 TIMER paths after accounting for lost cycle refunds.
-Other workloads still need measured TIMER paths. Gameplay and saves
+Regression tests cover sub-cycle cursor grants and completed string
+operations across interrupts. Other workloads still need measured TIMER
+paths. Gameplay and saves
 are unchanged.
 Run `go test ./internal/qbmaint -run 'November(Date|Guest|SetupCursor|Transfer)'`.
 

@@ -63,5 +63,5 @@ func (p novemberPIC) cursorDelay(n, used, cost, tail int64) int64 {
 	p.nodes = append([]NovemberEvent(nil), p.nodes...)
 	at, _, _ := p.runPath(n, used, transferPath{cost: cost - tail})
 	left := min(n, int64(p.nodes[0].Time*float64(n))) - (at - p.tick*n)
-	return min(left, 4*(n/1365))
+	return max(0, min(left, 4*(n/1365)))
 }

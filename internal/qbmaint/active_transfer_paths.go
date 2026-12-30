@@ -89,19 +89,23 @@ func (p *novemberPIC) runBursts(n, used int64, path transferPath, copies, refund
 				}
 			}
 		}
-		for _, start := range copies {
-			if spent+grant == start+service+lost {
+		// Consume ordered sites as foreground execution passes them.
+		// New service can move the apparent boundary backwards.
+		boundary := spent + grant - service - lost
+		for len(copies) > 0 && copies[0] <= boundary {
+			if copies[0] == boundary {
 				grant++
-				break
 			}
+			copies = copies[1:]
 		}
 		// After op 8, op 17 normally returns a cycle. At an exact
 		// grant boundary the refund disappears, shifting later offsets.
-		for _, offset := range refunds {
-			if spent+grant == offset+service+lost {
+		boundary = spent + grant - service - lost
+		for len(refunds) > 0 && refunds[0] <= boundary {
+			if refunds[0] == boundary {
 				lost++
-				break
 			}
+			refunds = refunds[1:]
 		}
 		spent += grant
 		used += grant + 1 // normal core's final unsuccessful cycle check
