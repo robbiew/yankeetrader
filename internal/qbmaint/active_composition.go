@@ -146,7 +146,7 @@ func ReplayPlayerLottery(before []byte, in LotterySchedule) (ActiveResult, error
 	}
 	s := activeStream{rng: qbrng.New(uint32(in.Low))}
 	result := ActiveResult{Players: players}
-	events, err := result.blockedHQ(before, &s, in)
+	events, err := result.blockedHQ(before, &s, in, 3)
 	if err != nil {
 		return ActiveResult{}, err
 	}
@@ -447,7 +447,7 @@ func (result *ActiveResult) encounterShips(before, p []byte, stream *activeStrea
 	return force
 }
 
-func (result *ActiveResult) blockedHQ(before []byte, s *activeStream, in LotterySchedule) ([]string, error) {
+func (result *ActiveResult) blockedHQ(before []byte, s *activeStream, in LotterySchedule, firstRemaining int) ([]string, error) {
 	hq := before[1164*RecordSize:]
 	for o := 41; o <= 61; o += 4 {
 		if hq[o+3] != 0 {
@@ -464,7 +464,7 @@ func (result *ActiveResult) blockedHQ(before []byte, s *activeStream, in Lottery
 	var events []string
 	for group := 2; group <= 20; group++ {
 		timer := in.Remaining
-		if group == 2 {
+		if group < firstRemaining {
 			timer = in.First
 		}
 		// Allocation takes four draws. Failed routes leave all physical force

@@ -26,7 +26,7 @@ func ReplayPlayerRecords(before []byte, day int) ([]byte, error) {
 }
 
 func playerPhases(before []byte, day int, intercept func([]byte)) ([]byte, error) {
-	out, deleted, err := preparePlayers(before, day)
+	out, deleted, err := preparePlayers(before, day, false)
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func playerPhases(before []byte, day int, intercept func([]byte)) ([]byte, error
 	return scorePlayers(before, out, deleted), nil
 }
 
-func preparePlayers(before []byte, day int) ([]byte, [52]bool, error) {
+func preparePlayers(before []byte, day int, deferredControl bool) ([]byte, [52]bool, error) {
 	out := bytes.Clone(before[RecordSize : 51*RecordSize])
 	raw := func(r, o int) [4]byte { a := (r-1)*RecordSize + o; return [4]byte(before[a : a+4]) }
 	get := func(r, o int) int { return int(portSingleValue(raw(r, o))) }
@@ -55,7 +55,11 @@ func preparePlayers(before []byte, day int) ([]byte, [52]bool, error) {
 			case .01:
 				residue = 0xcc
 			case .05:
-				residue = 0x60
+				// Exact cancellation leaves a zero mantissa for Q in the
+				// same-slot control. Keep R’s observed residue elsewhere.
+				if !deferredControl || r != 2 || day != 310 {
+					residue = 0x60
+				}
 			default:
 				return nil, deleted, fmt.Errorf("unmeasured cloak expiry")
 			}

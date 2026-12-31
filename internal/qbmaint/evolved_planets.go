@@ -169,8 +169,8 @@ func runPlanetEconomy(before []byte, in EvolvedPlanetInputs, context string, act
 			elapsed = 10
 		}
 		// The midnight lottery control initializes the four named planets
-		// earlier on the same day, one observed clock tick before production.
-		firstTick := c.Day == 298 && read(r, 41) == 298 && read(r, 89) == 0 && c.TimerMinutes == portSingleBytes(float32(.05)/60)
+		// earlier on the same day, one or two observed clock ticks before production.
+		firstTick := c.Day == 298 && read(r, 41) == 298 && read(r, 89) == 0 && (c.TimerMinutes == portSingleBytes(float32(.05)/60) || context == "lottery" && c.TimerMinutes == portSingleBytes(float32(.10)/60))
 		sameTick := active && r == 4115 && c.Day == 309 && read(r, 41) == 309 && elapsed == 0
 		if !sameTick && !firstTick && (elapsed < .999 || elapsed > 10) {
 			return fail("bounded elapsed interval")

@@ -9,7 +9,8 @@ import (
 
 // lotteryDay is private to the fingerprinted, blocked-HQ October chain.
 // Day 299 receives the six generated files, including the newly linked planet.
-func lotteryDay(before map[string][]byte, day int) (ActiveDay, error) {
+func lotteryDay(before map[string][]byte, day int, deletion bool) (ActiveDay, error) {
+	firstRemaining := 3
 	var row ActiveDay
 	w := bytes.Clone(before["YTDATA.DAT"])
 	rng := qbrng.New(5)
@@ -22,7 +23,13 @@ func lotteryDay(before map[string][]byte, day int) (ActiveDay, error) {
 		clock, date = "00:00:00", "2026-10-25"
 		rng.RandomizeMBF([4]byte{0, 0, 0xc8, 0})
 		in = midnightLottery()
-		block, err = ReplayLotteryPorts(w, 3604)
+		if deletion {
+			block, err = lotteryPorts(w, 3339, 4009)
+			in.Top, in.First, in.Remaining, in.Selection = portSingleBytes(.10), portSingleBytes(.10), portSingleBytes(.16), portSingleBytes(.21)
+			firstRemaining = 15
+		} else {
+			block, err = ReplayLotteryPorts(w, 3604)
+		}
 	} else {
 		rng.RandomizeMBF(portSingleBytes(-1.97))
 		var ports EvolvedPortSchedule
@@ -81,7 +88,7 @@ func lotteryDay(before map[string][]byte, day int) (ActiveDay, error) {
 		put(51+group, 105, 1114)
 	}
 	result := ActiveResult{Players: players}
-	events, err := result.blockedHQ(w, &s, in)
+	events, err := result.blockedHQ(w, &s, in, firstRemaining)
 	if err != nil {
 		return row, err
 	}
@@ -91,6 +98,7 @@ func lotteryDay(before map[string][]byte, day int) (ActiveDay, error) {
 	if err != nil {
 		return row, err
 	}
+	news = playerMaintenanceNews(news, before["YTDATA.DAT"], players)
 	news = append(append(news[:len(news)-1], result.LotteryNews...), 26)
 	files := map[string][]byte{
 		"YTDATA.DAT":  w,

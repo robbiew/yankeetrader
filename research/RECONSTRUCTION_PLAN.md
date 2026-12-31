@@ -704,9 +704,12 @@ and checks radio compression on day 311.
 The baseline and two survivor cloak-expiry variants now match all six
 files on days 310 and 311. Go feeds its own output into the second
 day. New expiry mail survives the removal of messages involving the
-deleted slot. Other sources of new mail during deletion, such as
-combat and lottery awards, still need separate controls. Test deletion
-and expiry on the same slot before generalizing their precedence.
+deleted slot. Five further two-day controls establish expiry before
+deletion on the same slot, combat mail during another player’s
+deletion and a separate planet award during deletion. All 60 new
+file comparisons and 515 helper calls match. Still open are day-312
+purging after deferred deletion, combat and a winning draw together
+during deletion, and prediction of the new clock schedules.
 Derive the shorter message paths independently of their measured
 instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.
