@@ -200,10 +200,10 @@ class Caller:
         code=self.proc.wait(timeout=timeout);self.expected_exit=1
         assert code==1 and self.stderr_text().strip()==message,(code,self.stderr_text())
     def stderr_text(self):
-        return (self.node/'stderr.txt').read_text(errors='replace')
+        return (self.node/'stderr.txt').read_text(encoding='utf-8',errors='replace')
     def save(self):
         (self.node/'terminal.bin').write_bytes(self.raw)
-        (self.node/'terminal.txt').write_text(self.clean.decode('ascii',errors='replace'))
+        (self.node/'terminal.txt').write_text(self.clean.decode('ascii',errors='replace'),encoding='utf-8')
         (self.node/'inputs.json').write_text(json.dumps(self.inputs,indent=2)+'\n')
 
 class Campaign:
