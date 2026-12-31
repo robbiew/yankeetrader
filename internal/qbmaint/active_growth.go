@@ -18,10 +18,16 @@ func ReplayLotteryPorts(w []byte, firstTick int) ([]byte, error) {
 	if !lotteryWorld(w) || firstTick < 3052 || firstTick > 4051 {
 		return nil, fmt.Errorf("unknown lottery input or tick")
 	}
+	return lotteryPorts(w, firstTick, 4052)
+}
+
+func lotteryPorts(w []byte, firstTick, secondTick int) ([]byte, error) {
 	var s EvolvedPortSchedule
 	for r := 3052; r <= 4051; r++ {
 		v := [4]byte{0, 0, 0x48, 0}
-		if r >= firstTick {
+		if r >= secondTick {
+			v = portSingleBytes(float32(.10) / 60)
+		} else if r >= firstTick {
 			v = portSingleBytes(float32(.05) / 60)
 		}
 		s.Days = append(s.Days, 298)

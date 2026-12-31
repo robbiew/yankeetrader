@@ -95,6 +95,10 @@ const (
 	activeCross14
 	activeCross1475
 	activeCross161
+	activeDeferredDelete
+	activeDeletePair
+	activeDeleteLottery
+	activeDeleteFleet
 )
 
 // ReplayActiveChain accepts only the qualified October and November controls. Clocks
@@ -193,7 +197,6 @@ func replayActiveChain(before map[string][]byte, late bool) ([]ActiveDay, error)
 	if late && profile != activeS501 && profile != activeS2 {
 		return nil, fmt.Errorf("unknown late maintenance world")
 	}
-	var rows []ActiveDay
 	first, last := 309, 310
 	switch profile {
 	case activeLottery:
@@ -203,6 +206,11 @@ func replayActiveChain(before map[string][]byte, late bool) ([]ActiveDay, error)
 		activeMix5, activeGuard1, activeDesert, activeRevenge, activePursuit:
 		last = 309
 	}
+	return runActiveDays(before, profile, first, last, late)
+}
+
+func runActiveDays(before map[string][]byte, profile activeProfile, first, last int, late bool) ([]ActiveDay, error) {
+	rows := make([]ActiveDay, 0, last-first+1)
 	for day := first; day <= last; day++ {
 		if late && day == 310 {
 			if profile == activeS501 {
@@ -213,8 +221,8 @@ func replayActiveChain(before map[string][]byte, late bool) ([]ActiveDay, error)
 		}
 		var row ActiveDay
 		var err error
-		if profile == activeLottery {
-			row, err = lotteryDay(before, day)
+		if profile == activeLottery || profile == activeDeleteLottery {
+			row, err = lotteryDay(before, day, profile == activeDeleteLottery)
 		} else {
 			row, err = activeDay(before, day, profile)
 		}
@@ -351,7 +359,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		return row, err
 	}
 	// Apply cloak wear before detection. Refresh scores after encounters.
-	players, deleted, err := preparePlayers(w, day)
+	players, deleted, err := preparePlayers(w, day, profile == activeDeferredDelete)
 	if err != nil {
 		return row, err
 	}
@@ -533,8 +541,8 @@ func ReplayCivilMaintenance(before map[string][]byte, second, cycles int) (Activ
 	return activeDay(before, 310, profile)
 }
 
-// ReplayDeletionChain replays the three qualified November 6 inputs at
-// 00:00:02 and 2,000,000 cycles/ms. Day 311 uses only day 310 output.
+// ReplayDeletionChain runs two consecutive days from one of eight measured
+// six-file starts. Only the starting fingerprint selects the clock schedule.
 func ReplayDeletionChain(before map[string][]byte) ([]ActiveDay, error) {
 	digest, err := activeFingerprint(before)
 	if err != nil {
@@ -545,6 +553,15 @@ func ReplayDeletionChain(before map[string][]byte) ([]ActiveDay, error) {
 		"2f92395d18ddd6960fcade86f156a4671d145a415ad602c4d8c2639fab2ab5ac", // R at .01
 		"61ed1a24d105979696ab23afa8f885e39ff0a970a14afc2efeb10b35f8f76ba8": // R at .05
 		return activeDaysFrom310(before, activeDelete, 311)
+	case "f849b796a0c0eeae2924a0d88183676ab0daf4db88eb4cd73d68881f44d019cb", // Q at .01
+		"34795ad16485a38e82aa6b67f7fcc9dde0a1e0c6d153b95958762f9545658585": // Q at .05
+		return runActiveDays(before, activeDeferredDelete, 310, 311, false)
+	case "5b4a5969bce057d3234cb5346b99277d02b74329520e04e107b2593ebc47635c": // pair
+		return runActiveDays(before, activeDeletePair, 309, 310, false)
+	case "55b62295cd6253c4312ab2f9c1fd208ee5dbbff4a4d5c662a36236565998ed6a": // jackpot
+		return runActiveDays(before, activeDeleteFleet, 309, 310, false)
+	case "0b6f6ef406ac7ea24f30961af736825af200da3b90782234b3510df2bb4d30a0": // lottery
+		return runActiveDays(before, activeDeleteLottery, 298, 299, false)
 	default:
 		return nil, fmt.Errorf("unqualified deletion world")
 	}
@@ -564,16 +581,7 @@ func ReplayCivilChain(before map[string][]byte, second, cycles int) ([]ActiveDay
 }
 
 func activeDaysFrom310(before map[string][]byte, profile activeProfile, last int) ([]ActiveDay, error) {
-	days := make([]ActiveDay, 0, last-309)
-	for day := 310; day <= last; day++ {
-		row, err := activeDay(before, day, profile)
-		if err != nil {
-			return nil, fmt.Errorf("active day %d: %w", day, err)
-		}
-		days = append(days, row)
-		before = row.Files
-	}
-	return days, nil
+	return runActiveDays(before, profile, 310, last, false)
 }
 
 func checkCivilWorld(before map[string][]byte) error {

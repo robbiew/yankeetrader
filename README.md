@@ -3396,11 +3396,13 @@ retention patterns on both sides of the 55/56-byte mount transition.
 The active research replay now marks incoming messages involving a
 deleted player as sender or recipient.
 [Deletion and cloak expiry](research/yt-maint/ACTIVE_CHAIN.md#deletion-and-cloak-expiry)
-extend that control and two variants through day 311. The research
-function `qbmaint.ReplayDeletionChain` accepts only the three measured
-day-310 inputs. Go matches all six DOS files on both days, including
-the new private notice, its carryover and the ordered newspaper.
-Run `go test ./internal/qbmaint -run TestDeletionChainDOS` to verify them.
+now cover eight measured two-day starts in `qbmaint.ReplayDeletionChain`.
+When Q’s own cloak expires on day 310, DOS defers deletion until day 311
+and then marks the expiry notice. Separate controls delete another
+player while generating two or seventeen combat messages, or a lottery
+award notice. Go reproduces all six DOS files each day using its own
+output for the second day. The clock schedules are observation-specific.
+Run `go test ./internal/qbmaint -run 'TestDeletion(Chain|Events)DOS'`.
 Gameplay, public estimates and saves are unchanged.
 Run `go test ./internal/qbmaint -run 'November(Retention|Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 

@@ -2575,7 +2575,8 @@ go test ./internal/qbmaint -run 'NovemberRetention|Active|Player'
 
 ### Deletion and cloak expiry
 
-`ReplayDeletionChain` accepts exactly three sets of day-310 files.
+`ReplayDeletionChain` accepts eight starting fingerprints. The first
+three controls start on day 310 with Q eligible for deletion.
 The baseline reuses the five messages above. The other two cases set
 only R’s cloak at offset 125 in record 3 to an MBF SINGLE representing
 0.01 or 0.05. Each day starts at 00:00:02 on November 6 or 7, 2026,
@@ -2609,9 +2610,49 @@ family. The first late reading changes from 1.97 to 2.03 seconds.
 The replay uses measured clock transitions. Tests check the caller,
 timer and incoming RNG state at every helper and a stop beyond the
 last call in each family. The day-311 Mercenary phase consumes the
-final two calls at 7900. These controls do not establish other launch
-times, new combat or award mail during deletion, or the ordering when
-both events affect the same player. No playable save or CLI changes.
+final two calls at 7900. The five additional controls below
+use the same six-file and helper checks. They add ten days, 60 output
+files and 515 helper calls. The replay consumes only the initial files.
+
+#### Same-player precedence and generated mail
+
+* **short and long** move the expiry condition to Q, keeping R unchanged.
+  Q last played on day 296. On day 310 expiry takes precedence over
+  deletion at both 0.01 and 0.05. DOS leaves `00 00 cc 00` and
+  `00 00 00 00` respectively. The second residue differs from R’s
+  and is specific to this control. A, B, D, E and Q’s expiry notice
+  are unread. On day 311 DOS deletes Q and marks all except D,
+  retaining the five bodies in order. Day 312 was not measured.
+* **pair and jackpot** reuse the November combat worlds with an inactive
+  S in slot 4, last played on day 295. The original mail references
+  to Q now address S. Day 309 deletes S and marks A, B and E.
+  Two combat notices follow D and E in the pair case and seventeen
+  in the fleet case. Q dies in the pair case and survives in the fleet
+  case. Day 310 keeps D followed by all new notices. The jackpot
+  input with these changes produces no award.
+* **lottery** uses the October blocked-HQ world with P51 marked dead
+  and last played on day 284. On day 298 DOS deletes P51 and awards
+  P6 a planet in sector 1817. The sole message is the award notice.
+  Day 299 retains it byte for byte and updates the awarded planet.
+  This run does not combine combat mail with a winning draw.
+
+November runs use 00:00:02 at 2,000,000 cycles/ms. The table gives the
+first helper at 2.03 seconds on each successive day. A dash means the
+family never advanced from 1.97 seconds.
+
+| Control | Days | 7900 | 7946 |
+| --- | --- | --- | --- |
+| short, long | 310, 311 | 34, 27 | –, 4 |
+| pair | 309, 310 | 25, 42 | 2, – |
+| jackpot | 309, 310 | 31, 37 | –, 18 |
+
+October 25 starts at midnight at 200,000 cycles/ms. The port timestamp
+advances at records 3339 and 4009 to 0.05 and 0.10 seconds respectively.
+Both helper families start at 0.10. Family 7900 advances to 0.16 at
+call 29 and 0.21 at call 41. Family 7946 advances to 0.16 at call 14.
+October 26 starts at 00:00:02 at 2,000,000 cycles/ms with helper readings
+of 1.97 throughout. These are measured schedules. No playable save or
+CLI changes.
 
 Reproduce in a new folder with the existing pinned DOSBox Staging host.
 Use `--case base`, `--case short` or `--case long` for one chain.
@@ -2623,7 +2664,11 @@ python3 scripts/recover_deletion_chain.py "$scratch/deletion"
 for name in base short long; do
   cmp "$scratch/deletion/deletion_$name.json.gz" "internal/qbmaint/testdata/deletion_$name.json.gz"
 done
-go test ./internal/qbmaint -run TestDeletionChainDOS
+python3 scripts/recover_deletion_events.py "$scratch/events"
+for name in short long pair jackpot lottery; do
+  cmp "$scratch/events/events_$name.json.gz" "internal/qbmaint/testdata/events_$name.json.gz"
+done
+go test ./internal/qbmaint -run 'TestDeletion(Chain|Events)DOS'
 ```
 
 ### Day 311 and paired outbreaks
