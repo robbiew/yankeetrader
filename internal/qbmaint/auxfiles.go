@@ -125,19 +125,20 @@ func replayInitialAux(before map[string][]byte, world []byte, in AuxInputs, even
 func formatAuxReports(in AuxInputs, score int, created [3]bool, events []WandererEncounter) ([]byte, []byte, error) {
 	return formatRegenerationReports(in, score, created, events, 0)
 }
-func formatRegenerationReports(in AuxInputs, score int, created [3]bool, events []WandererEncounter, regen int) ([]byte, []byte, error) {
-	date := func(value string) (string, error) {
-		d, e := time.Parse("2006-01-02", value)
-		if e != nil || d.Year() < 2026 || d.Year() > 2028 {
-			return "", fmt.Errorf("bounded source date")
-		}
-		return d.Format("01-02-2006"), nil
+func maintenanceDate(value string) (string, error) {
+	d, e := time.Parse("2006-01-02", value)
+	if e != nil || d.Year() < 2026 || d.Year() > 2028 {
+		return "", fmt.Errorf("bounded source date")
 	}
-	newsDate, e := date(in.NewsDate)
+	return d.Format("01-02-2006"), nil
+}
+
+func formatRegenerationReports(in AuxInputs, score int, created [3]bool, events []WandererEncounter, regen int) ([]byte, []byte, error) {
+	newsDate, e := maintenanceDate(in.NewsDate)
 	if e != nil {
 		return nil, nil, fmt.Errorf("news date")
 	}
-	scoreDate, e := date(in.ScoreDate)
+	scoreDate, e := maintenanceDate(in.ScoreDate)
 	if e != nil {
 		return nil, nil, fmt.Errorf("score date")
 	}

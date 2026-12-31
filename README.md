@@ -3394,8 +3394,13 @@ the mount from 55 to 56 bytes moves the first TIMER by 6,499 cycles.
 cover five- and eight-record files in 13 more scans, including four
 retention patterns on both sides of the 55/56-byte mount transition.
 The active research replay now marks incoming messages involving a
-deleted player as sender or recipient. A separate deletion control
-matches all six files on day 310 and the radio file on day 311.
+deleted player as sender or recipient.
+[Deletion and cloak expiry](research/yt-maint/ACTIVE_CHAIN.md#deletion-and-cloak-expiry)
+extend that control and two variants through day 311. The research
+function `qbmaint.ReplayDeletionChain` accepts only the three measured
+day-310 inputs. Go matches all six DOS files on both days, including
+the new private notice, its carryover and the ordered newspaper.
+Run `go test ./internal/qbmaint -run TestDeletionChainDOS` to verify them.
 Gameplay, public estimates and saves are unchanged.
 Run `go test ./internal/qbmaint -run 'November(Retention|Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 

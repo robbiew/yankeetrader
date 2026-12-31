@@ -393,6 +393,15 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	if err != nil {
 		return row, err
 	}
+	for id := 2; id <= 51; id++ {
+		if cloakExpired(before["YTDATA.DAT"][(id-1)*RecordSize:], players[(id-2)*RecordSize:]) {
+			stamp, err := maintenanceDate(reports.NewsDate)
+			if err != nil {
+				return row, err
+			}
+			mail = appendExpiry(mail, id, stamp, reports.NewsClock)
+		}
+	}
 	before = maps.Clone(before)
 	before["YTRMSG.DAT"] = mail
 	files, err := gatewayReports(before, w, reports, m, l)
@@ -411,7 +420,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		files["YTNEWS.DAT"] = append(append(news[:len(news)-1], award.LotteryNews...), 26)
 		files["YTRMSG.DAT"] = append(files["YTRMSG.DAT"], award.Radio...)
 	}
-	files["YTNEWS.DAT"] = deletionNews(files["YTNEWS.DAT"], before["YTDATA.DAT"], players)
+	files["YTNEWS.DAT"] = playerMaintenanceNews(files["YTNEWS.DAT"], before["YTDATA.DAT"], players)
 	files["YTDATA.DAT"] = w
 	row.GatewayDay = GatewayDay{Day: day, Draws: p.Draws + m.Draws + l.Draws, FinalState: l.FinalState, LotteryCandidate: candidate, Files: files}
 	row.BeforeCandidate, row.BeforeGround, row.BeforeDesertion = m.BeforeCandidate, m.BeforeGround, l.hiring.beforeDesertion
@@ -522,6 +531,23 @@ func ReplayCivilMaintenance(before map[string][]byte, second, cycles int) (Activ
 		return ActiveDay{}, err
 	}
 	return activeDay(before, 310, profile)
+}
+
+// ReplayDeletionChain replays the three qualified November 6 inputs at
+// 00:00:02 and 2,000,000 cycles/ms. Day 311 uses only day 310 output.
+func ReplayDeletionChain(before map[string][]byte) ([]ActiveDay, error) {
+	digest, err := activeFingerprint(before)
+	if err != nil {
+		return nil, err
+	}
+	switch digest {
+	case "a194d00eae1c23a35044ca80074b7efd81693923f43d47a8fb44e0456213f060", // original mixed mail
+		"2f92395d18ddd6960fcade86f156a4671d145a415ad602c4d8c2639fab2ab5ac", // R at .01
+		"61ed1a24d105979696ab23afa8f885e39ff0a970a14afc2efeb10b35f8f76ba8": // R at .05
+		return activeDaysFrom310(before, activeDelete, 311)
+	default:
+		return nil, fmt.Errorf("unqualified deletion world")
+	}
 }
 
 // ReplayCivilChain continues the selected day-310 run at 00:00:02 on

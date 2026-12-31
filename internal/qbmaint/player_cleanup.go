@@ -38,7 +38,7 @@ func ReplayPlayerCleanup(world, names, radio []byte, day int) (players, director
 			deleted[r] = true
 			aliases[strings.TrimSpace(string(old[:41]))] = true
 		}
-		if old[128] != 0 && next[128] == 0 {
+		if cloakExpired(old, next) {
 			expired = append(expired, r)
 		}
 	}
@@ -64,15 +64,24 @@ func ReplayPlayerCleanup(world, names, radio []byte, day int) (players, director
 	}
 	for _, id := range expired {
 		date := time.Date(2026, 1, day, 0, 0, 0, 0, time.UTC)
-		var row [86]byte
-		for i, n := range []int{1, id, -2} {
-			raw := encode(n)
-			copy(row[4*i:], raw[:])
-		}
-		copy(row[12:84], fmt.Sprintf("%-72s", date.Format("Your cloaking energy ran out at 15:04:05 on 01-02-2006!")))
-		messages = append(messages, row[:]...)
+		messages = appendExpiry(messages, id, date.Format("01-02-2006"), "00:00:00")
 	}
 	return players, directory, messages, nil
+}
+
+func cloakExpired(old, next []byte) bool {
+	return old[88] != 0 && next[88] != 0 && old[128] != 0 && next[128] == 0
+}
+
+func appendExpiry(mail []byte, id int, date, clock string) []byte {
+	var row [86]byte
+	for i, n := range []int{1, id, -2} {
+		raw := encode(n)
+		copy(row[4*i:], raw[:])
+	}
+	body := fmt.Sprintf("Your cloaking energy ran out at %s on %s!", clock, date)
+	copy(row[12:84], fmt.Sprintf("%-72s", body))
+	return append(mail, row[:]...)
 }
 
 // Startup removes old read rows before deletion marks messages in either

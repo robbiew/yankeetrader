@@ -698,10 +698,17 @@ and full scan, including the 55/56-byte transition at 6500 cycles/ms.
 Thirteen more scans cover mixed five- and eight-row files and four
 heap layouts across the 55/56-byte boundary. A separate deletion run
 qualifies both address directions against all six outputs on day 310
-and checks radio compression on day 311. Next qualify incoming mail
-alongside newly generated messages on deletion day and extend that
-world through a full day-311 replay. Derive the shorter message paths
-independently of their measured instruction counts.
+and checks radio compression on day 311.
+
+**[Deletion and cloak expiry](yt-maint/ACTIVE_CHAIN.md#deletion-and-cloak-expiry).**
+The baseline and two survivor cloak-expiry variants now match all six
+files on days 310 and 311. Go feeds its own output into the second
+day. New expiry mail survives the removal of messages involving the
+deleted slot. Other sources of new mail during deletion, such as
+combat and lottery awards, still need separate controls. Test deletion
+and expiry on the same slot before generalizing their precedence.
+Derive the shorter message paths independently of their measured
+instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.
 Keep exact replay gated on observations.
 
