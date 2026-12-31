@@ -121,7 +121,8 @@ Existing startup and idle-clock PTY checks also passed; their incidental capture
 were restored. Linux/amd64 and Windows/amd64 cross-builds passed. The new CI job runs the campaign
 separately with minimum supported Go/GoDoors and a race-enabled binary, keeping it
 out of the existing near-30-minute terminal job. That Linux CI run is not yet
-verified locally. Native Windows inherited sockets, production BBS behavior,
+verified locally. Native Windows inherited sockets (later covered by the
+[Windows campaign](WINDOWS_DOOR_CAMPAIGN.md)), production BBS behavior,
 Telnet negotiation, WAN conditions, multi-day NPC economy, default 300-port victory,
 and all combat/season strategies remain outside this bounded simulation.
 

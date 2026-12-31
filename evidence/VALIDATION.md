@@ -19,7 +19,7 @@ Validated locally on macOS arm64, 2026-10-25, with Go 1.27.3. Source and executa
 | Killed lock holder | Subsequent action acquires the kernel-released lock and commits |
 | DOS trading fixtures | Five recorded ore trade outcomes match cash, cargo and treasury assertions |
 | Linux amd64 build | Cross-compiles; native runtime not tested |
-| Windows amd64 build | Cross-compiles; native file durability and inherited BBS socket not tested |
+| Windows amd64 build | Native inherited sockets, concurrent callers and killed doors pass; see the [Windows campaign](WINDOWS_DOOR_CAMPAIGN.md). Power loss and a live BBS are not tested |
 
 The terminal smoke run is fully disposable; its transcript is `local-smoke.txt`. The existing default world at `../data` is preserved; validation uses disposable worlds. No research DOS files or GoDoors library files were modified.
 
