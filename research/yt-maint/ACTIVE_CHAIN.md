@@ -2537,7 +2537,7 @@ the survivor ordinal for the output seek. A discarded read after
 the first row follows the corresponding write cost plus 31 cycles
 and omits both output calls. The first survivor after a discard
 uses the previously measured 1354-cycle path. These rules are inferred from the measured controls.
-Other patterns still need independent tests.
+The additional radio timing holdouts below test these rules.
 
 Each clean DOS run agrees with its instrumented run on six files
 and logs. Go checks the radio bytes, message costs and refund sites,
@@ -2575,7 +2575,7 @@ go test ./internal/qbmaint -run 'NovemberRetention|Active|Player'
 
 ### Deletion and cloak expiry
 
-`ReplayDeletionChain` accepts eight starting fingerprints. The first
+`ReplayDeletionChain` accepts nine starting fingerprints. The first
 three controls start on day 310 with Q eligible for deletion.
 The baseline reuses the five messages above. The other two cases set
 only R’s cloak at offset 125 in record 3 to an MBF SINGLE representing
@@ -2622,7 +2622,7 @@ files and 515 helper calls. The replay consumes only the initial files.
   `00 00 00 00` respectively. The second residue differs from R’s
   and is specific to this control. A, B, D, E and Q’s expiry notice
   are unread. On day 311 DOS deletes Q and marks all except D,
-  retaining the five bodies in order. Day 312 was not measured.
+  retaining the five bodies in order. The day-312 continuation is described below.
 * **pair and jackpot** reuse the November combat worlds with an inactive
   S in slot 4, last played on day 295. The original mail references
   to Q now address S. Day 309 deletes S and marks A, B and E.
@@ -2634,7 +2634,7 @@ files and 515 helper calls. The replay consumes only the initial files.
   and last played on day 284. On day 298 DOS deletes P51 and awards
   P6 a planet in sector 1817. The sole message is the award notice.
   Day 299 retains it byte for byte and updates the awarded planet.
-  This run does not combine combat mail with a winning draw.
+  The combined award control below uses a different world.
 
 November runs use 00:00:02 at 2,000,000 cycles/ms. The table gives the
 first helper at 2.03 seconds on each successive day. A dash means the
@@ -2669,6 +2669,69 @@ for name in short long pair jackpot lottery; do
   cmp "$scratch/events/events_$name.json.gz" "internal/qbmaint/testdata/events_$name.json.gz"
 done
 go test ./internal/qbmaint -run 'TestDeletion(Chain|Events)DOS'
+```
+
+#### Deferred purge and simultaneous award
+
+Both same-player chains continue directly from Go’s six day-311 files.
+On November 8 DOS removes A, B, E and the generated expiry notice,
+leaving only D. In sector 712 a force of 97,128 Mercenaries loses 93
+to a mine. The surviving 97,035 fight 16 Xannor farther along the
+route. This survival path is restricted to the measured active world.
+
+For the November 5 combined run, reuse the fleet deletion world,
+set Q’s fighters to 1,000 and copy R into slot 44 with the name T.
+DOS deletes S, kills Q during revenge and awards T planet slot 19
+in sector 1957. Four incoming records precede eight combat messages
+to Q and the award notice to T. On day 310 only D and the nine new
+messages remain, in order. The awarded planet remains linked to
+sector 1957 and owned by T.
+
+| Control | Day | 7900 calls | First late | 7946 calls | First late |
+| --- | --- | --- | --- | --- | --- |
+| short and long, each | 312 | 46 | 34 | 12 | 9 |
+| Combined | 309 | 335 | 95 | 3 | 2 |
+| Combined | 310 | 45 | 41 | 11 | – |
+
+Launch at 00:00:02 with 2,000,000 cycles/ms throughout. The observed
+transition is from 1.97 to 2.03 seconds. Several candidate transitions
+produce the same six files on day 309. The individual helper stops
+identify call 95. Tests check all 510 calls and 24 output files across
+the four days. The two purge fixtures start from pinned DOS observations
+for acquisition only. The Go tests replay from day 310 without feeding
+in any subsequent observations.
+
+```sh
+python3 scripts/recover_deletion_followup.py "$scratch/followup"
+for name in purge_short purge_long award_309 award_310; do
+  cmp "$scratch/followup/$name.json.gz" "internal/qbmaint/testdata/$name.json.gz"
+done
+go test ./internal/qbmaint -run TestDeletion
+```
+
+### Radio timing holdouts
+
+The November base launch at 14,750 cycles/ms and 60 mount bytes now
+validates the two original templates and copies of the first. Only
+the four-byte flags may vary between canonical read and unread values.
+The model uses the input ordinal to cost each read and the retained
+ordinal for the next output operation. The number retained selects the
+heap layout. The 55/56-byte mount controls retain their existing limits.
+
+The Go shape test exercises all 504 masks of length three through eight
+and checks survivor bytes and the predicted number of calls. Eight
+new paired clean and observed DOS runs test exact timing independently
+using `001`, `1100`, `00100`, `110011`, `0101010`, `11100001`,
+`00000000` and `00000001`. Compare all positions from the first TIMER
+through the last port, message costs and refunds, heap sites, radio
+bytes and the complete port block. This remains a forecast for the
+base world. It does not predict the post-combat clock schedule or
+replace measured startup costs.
+
+```sh
+python3 scripts/recover_radio_forecast.py "$scratch/masks" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_radio_forecast.py "$scratch/radio_forecast.json.gz" --pack "$scratch/masks"
+go test ./internal/qbmaint -run TestNovemberRetention
 ```
 
 ### Day 311 and paired outbreaks

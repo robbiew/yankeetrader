@@ -3396,13 +3396,19 @@ retention patterns on both sides of the 55/56-byte mount transition.
 The active research replay now marks incoming messages involving a
 deleted player as sender or recipient.
 [Deletion and cloak expiry](research/yt-maint/ACTIVE_CHAIN.md#deletion-and-cloak-expiry)
-now cover eight measured two-day starts in `qbmaint.ReplayDeletionChain`.
-When Q’s own cloak expires on day 310, DOS defers deletion until day 311
-and then marks the expiry notice. Separate controls delete another
-player while generating two or seventeen combat messages, or a lottery
-award notice. Go reproduces all six DOS files each day using its own
-output for the second day. The clock schedules are observation-specific.
-Run `go test ./internal/qbmaint -run 'TestDeletion(Chain|Events)DOS'`.
+now cover nine measured starts in `qbmaint.ReplayDeletionChain`. The
+two same-player cases run three days. Expiry defers deletion on day
+310, deletion marks four messages on day 311 and day 312 retains
+only the unrelated message. In a separate two-day run, S is deleted,
+Q receives eight combat messages and T wins a planet in sector 1957.
+Go matches all six files each day using its own output for the next day.
+The deletion schedules still use measured clocks.
+
+The private [November timing forecast](research/yt-maint/ACTIVE_CHAIN.md#radio-timing-holdouts)
+accepts all 504 read/unread combinations of three to eight template
+messages at 14,750 cycles/ms with a 60-byte mount. Eight additional
+patterns have independent DOS checks. Other combinations are predictions.
+Run `go test ./internal/qbmaint -run 'TestDeletion|TestNovemberRetention'`.
 Gameplay, public estimates and saves are unchanged.
 Run `go test ./internal/qbmaint -run 'November(Retention|Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 

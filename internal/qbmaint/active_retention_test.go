@@ -16,6 +16,7 @@ func TestNovemberRetentionDOS(t *testing.T) {
 	t.Run("deletion", func(t *testing.T) { checkDeletedMail(t, mixed["deletion"]) })
 	delete(mixed, "deletion")
 	maps.Copy(runs, mixed)
+	maps.Copy(runs, loadCallbacks(t, "radio_forecast", 8, "7d23f1daf525781fe74c8fbeaa993c88fc520ccd493249d3a57128cd583bbfc8"))
 	base := readObservations(t, "rollover", "54652533592512e7fa381fe3df3f9c3298d1b8ef8de35403853686cb875af264")["14000"].Before
 	p, calls := forecastInputs(t, clockControls(t))
 	_, p.ports = ordinaryBase(t)
@@ -180,6 +181,42 @@ func checkDeletedMail(t *testing.T, r callbackRun) {
 	for i, want := range []byte{0, 0, 129, 0} {
 		if out[i*86+3] != want {
 			t.Fatal("deletion flag", i)
+		}
+	}
+}
+
+// Exercise every read/unread combination independently of native holdouts.
+// This checks the predicted call shape and survivor order, not DOS accuracy.
+func TestNovemberRetentionMasks(t *testing.T) {
+	base := readObservations(t, "rollover", "54652533592512e7fa381fe3df3f9c3298d1b8ef8de35403853686cb875af264")["14000"].Before
+	p, calls := forecastInputs(t, clockControls(t))
+	_, p.ports = ordinaryBase(t)
+	src := base["YTRMSG.DAT"]
+	for count := 3; count <= 8; count++ {
+		for mask := 0; mask < 1<<count; mask++ {
+			mail := append(bytes.Clone(src), bytes.Repeat(src[:86], count-2)...)
+			var want []byte
+			for i := 0; i < count; i++ {
+				row := mail[i*86 : (i+1)*86]
+				if mask&(1<<i) == 0 {
+					clear(row[:4])
+				} else {
+					want = append(want, row...)
+				}
+			}
+			files := maps.Clone(base)
+			files["YTRMSG.DAT"] = mail
+			got, err := predictNovemberFiles(files, calls, p)
+			if err != nil || !bytes.Equal(got.mail, want) || len(got.positions) != lastReadCall+3-firstTimerCall+2*(count+len(want)/86-4) {
+				t.Fatalf("count %d mask %b positions %d mail %d: %v", count, mask, len(got.positions), len(got.mail), err)
+			}
+		}
+	}
+	for _, offset := range []int{0, 3, 86 + 4, 172 + 12, 257} {
+		mail := append(bytes.Clone(src), src[:86]...)
+		mail[offset] ^= 1
+		if _, err := planRadio(mail); err == nil {
+			t.Fatalf("accepted mutation at %d", offset)
 		}
 	}
 }

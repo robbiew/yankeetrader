@@ -1,6 +1,7 @@
 package qbmaint
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"fmt"
 )
@@ -14,7 +15,26 @@ type radioPlan struct {
 }
 
 func planRadio(b []byte) (*radioPlan, error) {
-	if b == nil || !radioControls[fmt.Sprintf("%x", sha256.Sum256(b))] {
+	if len(b) > 172 {
+		// Only the read flags may vary. Restore the original unread flags
+		// in a private copy and validate both templates and every repeat.
+		if len(b) > 8*86 || len(b)%86 != 0 {
+			return nil, fmt.Errorf("invalid radio extent")
+		}
+		normalized := bytes.Clone(b)
+		for i := 0; i < len(b); i += 86 {
+			switch [4]byte(b[i : i+4]) {
+			case [4]byte{}:
+				normalized[i+3] = 0x81
+			case [4]byte{0, 0, 0, 0x81}:
+			default:
+				return nil, fmt.Errorf("unexpected radio flag")
+			}
+		}
+		if _, err := messageCount(normalized); err != nil {
+			return nil, err
+		}
+	} else if b == nil || !radioControls[fmt.Sprintf("%x", sha256.Sum256(b))] {
 		return nil, fmt.Errorf("unqualified radio input")
 	}
 	p := &radioPlan{records: len(b) / 86}
@@ -114,11 +134,14 @@ func (p *radioPlan) path(i int, cost int64, refunds []int64) (int64, []int64) {
 	return cost, refunds
 }
 
-// The masks are in input order. The full file hash also pins addresses,
-// contents, and flag encodings. Do not infer other rate/mount combinations.
+// The normal launch predicts unseen masks from the number and order of
+// survivors. At the slower rate retain only paired mount controls.
 func (p *radioPlan) allowed(rate int64, length int) bool {
+	if rate == 14750 && length == 60 {
+		return true
+	}
 	if p.records <= 2 {
-		return rate == 14750 && length == 60
+		return false
 	}
 	var pattern []byte
 	for _, keep := range p.keep[:p.records] {
@@ -128,27 +151,16 @@ func (p *radioPlan) allowed(rate int64, length int) bool {
 			pattern = append(pattern, '0')
 		}
 	}
-	normal := rate == 14750 && length == 60
-	edge := rate == 6500 && (length == 55 || length == 56)
-	switch string(pattern) {
-	case "10101", "01010", "01100101":
-		return normal || edge
-	case "00000", "10001":
-		return normal
-	case "11111":
-		return edge
+	if rate == 6500 && (length == 55 || length == 56) {
+		switch string(pattern) {
+		case "10101", "01010", "01100101", "11111":
+			return true
+		}
 	}
 	return false
 }
 
 var radioControls = map[string]bool{
-	"05a57b7324267b8edd2394500308ea15c7a878d5b4a5418b3ee14a0376bc3eba": true, // 10101
-	"5442e51646a34714347e907ce983d32e170244370e6132bbd809d6d3afc13112": true, // 01010
-	"e0ca84f7fa4694df69af01d632447bd872012c77709f965657fd0b2ec27d0e3f": true, // 10001
-	"d742febcbb0f057cf5359e717929015b9d32b7225a57c0171944f18a6ca5df61": true, // 00000
-	"c652d95a35b967a207e4ab3562622777ee6775acbb3a7d8d03ad0e089687a527": true, // 01100101
-	"2adf6b38d1cf127ed7b9369724d6dd290de29f0ecb523fa0de8fc9e7137b651c": true, // 11111
-
 	"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": true, // empty
 	"38ad8040ababd85724ed8dd66c3bf423144cd1de5293451ce14a88a4d4392d43": true, // one
 	"84ca811e15d9032467472c5dc95db468b07ab1e2ad95e6ca1b46072ae5ca9c30": true, // second
