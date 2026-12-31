@@ -3409,6 +3409,8 @@ accepts all 504 read/unread combinations of three to eight template
 messages at 14,750 cycles/ms with a 60-byte mount. Eight additional
 patterns have independent DOS checks. Other combinations are predictions.
 Run `go test ./internal/qbmaint -run 'TestDeletion|TestNovemberRetention'`.
+CI runs the full suite with `go test -race -timeout 20m -count=1 ./...`
+to allow for the cumulative cost of the maintenance replay fixtures.
 Gameplay, public estimates and saves are unchanged.
 Run `go test ./internal/qbmaint -run 'November(Retention|Timer|ForecastScan|Guest|Threshold|LateClock|ExtendedClock|SlowerClock|InputPaths|MessagePaths|InitialSpans|InstructionPaths|SetupShape|PathAccounting)'`.
 
