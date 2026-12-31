@@ -81,7 +81,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		return fail("post-economy existing-home day")
 	}
 	for r := 2; r <= 51; r++ {
-		if number(r, 85) != 0 && !(mode == activeChild && r <= 4) {
+		if number(r, 85) != 0 && !(mode == activeChild && (r <= 4 || r == 44)) {
 			return fail("active human player")
 		}
 	}
@@ -103,7 +103,10 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 	}
 	owners[4051+ordinarySlot] = 0
 	award := mode == activeChild && get(4115, 85) != 0
-	if award {
+	if mode == activeChild && day == 310 && get(4070, 85) != 0 {
+		ordinarySlot = 19
+		names[4070], owners[4070] = "T 's Planet", 44
+	} else if award {
 		ordinarySlot = 64
 		names[4115], owners[4115] = "R 's Planet", 3
 		if day == 312 && get(4087, 85) != 0 {
@@ -247,6 +250,10 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 			if get(4054, 77) != 510050 || !(occupied || vacant) {
 				return fail("second gateway stock or occupants")
 			}
+		}
+	} else if ordinarySlot == 19 {
+		if len(links[19]) != 1 || links[19][0] != 1957 {
+			return fail("combined award link")
 		}
 	} else if award {
 		expected := 2559

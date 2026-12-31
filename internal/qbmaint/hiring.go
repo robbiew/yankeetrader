@@ -194,13 +194,19 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult) (gatewayLe
 						mines--
 					}
 				}
-				if force != 0 {
+				put(r, 129, mines)
+				s.Losses += initial - force
+				h.lines = append(h.lines, fmt.Sprintf(" *** %d mercenaries hit sector mines in sector %d!", initial, sector))
+				if force == 0 {
+					h.lines = append(h.lines, " *** The mercenariers were killed!")
+					break
+				}
+				// In the day-312 deletion controls the column continues
+				// through sector 712 and fights again farther along the route.
+				if active == nil || sector != 712 || mines != 0 || get(1, 81) != 311 {
 					return fail("unqualified mine survival")
 				}
-				put(r, 129, mines)
-				s.Losses += initial
-				h.lines = append(h.lines, fmt.Sprintf(" *** %d mercenaries hit sector mines in sector %d!", initial, sector), " *** The mercenariers were killed!")
-				break
+				h.lines = append(h.lines, fmt.Sprintf(" *** Lost a total of %d fighters!", initial-force))
 			}
 			if link > 0 && (owner == 0 || owner == -2) {
 				// The capture line describes a sector garrison. The planet

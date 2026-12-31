@@ -99,6 +99,7 @@ const (
 	activeDeletePair
 	activeDeleteLottery
 	activeDeleteFleet
+	activeDeleteAward
 )
 
 // ReplayActiveChain accepts only the qualified October and November controls. Clocks
@@ -541,7 +542,7 @@ func ReplayCivilMaintenance(before map[string][]byte, second, cycles int) (Activ
 	return activeDay(before, 310, profile)
 }
 
-// ReplayDeletionChain runs two consecutive days from one of eight measured
+// ReplayDeletionChain runs consecutive days from one of nine measured
 // six-file starts. Only the starting fingerprint selects the clock schedule.
 func ReplayDeletionChain(before map[string][]byte) ([]ActiveDay, error) {
 	digest, err := activeFingerprint(before)
@@ -555,7 +556,9 @@ func ReplayDeletionChain(before map[string][]byte) ([]ActiveDay, error) {
 		return activeDaysFrom310(before, activeDelete, 311)
 	case "f849b796a0c0eeae2924a0d88183676ab0daf4db88eb4cd73d68881f44d019cb", // Q at .01
 		"34795ad16485a38e82aa6b67f7fcc9dde0a1e0c6d153b95958762f9545658585": // Q at .05
-		return runActiveDays(before, activeDeferredDelete, 310, 311, false)
+		return runActiveDays(before, activeDeferredDelete, 310, 312, false)
+	case "97b3b54128cf67f049f7c42b0eb10cfaea976293bcca360d3eeb4a267d664955": // deletion, combat and lottery
+		return runActiveDays(before, activeDeleteAward, 309, 310, false)
 	case "5b4a5969bce057d3234cb5346b99277d02b74329520e04e107b2593ebc47635c": // pair
 		return runActiveDays(before, activeDeletePair, 309, 310, false)
 	case "55b62295cd6253c4312ab2f9c1fd208ee5dbbff4a4d5c662a36236565998ed6a": // jackpot

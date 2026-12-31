@@ -46,7 +46,7 @@ func scheduledPlanets(before []byte, in EvolvedPlanetInputs, mode childMode, pro
 		}
 	}
 	for r := 2; r <= 51; r++ {
-		if get(r, 85) != 0 && !(mode == activeChild && r <= 4) {
+		if get(r, 85) != 0 && !(mode == activeChild && (r <= 4 || r == 44)) {
 			return fail("active human player")
 		}
 	}
@@ -62,7 +62,10 @@ func scheduledPlanets(before []byte, in EvolvedPlanetInputs, mode childMode, pro
 	active := []int{4052, 4150, 4151}
 	award := mode == activeChild && get(4115, 85) != 0
 	prize := 0
-	if award {
+	if mode == activeChild && day == 310 && get(4070, 85) != 0 {
+		prize = 4070
+		active = []int{4052, 4070, 4150, 4151}
+	} else if award {
 		active = []int{4052}
 		if day >= 311 {
 			for _, r := range []int{4087, 4095, 4098} {
@@ -87,8 +90,8 @@ func scheduledPlanets(before []byte, in EvolvedPlanetInputs, mode childMode, pro
 	if len(actual) != len(active) || len(in.Clocks) != len(active) {
 		return fail("complete active planet inventory")
 	}
-	names := map[int]string{4052: "The Wanderer", 4053: "Route Haven", 4054: "Gateway Cache", 4150: "Mercenary Base", 4151: "Xannoron"}
-	owners := map[int]int{4052: 0, 4053: 0, 4054: 0, 4150: -2, 4151: -1}
+	names := map[int]string{4070: "T 's Planet", 4052: "The Wanderer", 4053: "Route Haven", 4054: "Gateway Cache", 4150: "Mercenary Base", 4151: "Xannoron"}
+	owners := map[int]int{4070: 44, 4052: 0, 4053: 0, 4054: 0, 4150: -2, 4151: -1}
 	if award {
 		names[4115], owners[4115] = "R 's Planet", 3
 		if day == 312 {

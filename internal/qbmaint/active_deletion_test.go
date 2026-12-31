@@ -21,9 +21,8 @@ func TestDeletionChainDOS(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := readObservations(t, "deletion_"+tc.name, tc.digest)
-			before, rows := checkDeletionDays(t, data, 310, [2]int{45, 51})
+			before, rows := checkDeletionDays(t, data, 310, []int{45, 51})
 			first, second := rows[0].Files, rows[1].Files
-
 			mail := first["YTRMSG.DAT"]
 			if tc.residue == 0 {
 				for name, b := range first {
@@ -69,24 +68,31 @@ func TestDeletionEventsDOS(t *testing.T) {
 	for _, tc := range []struct {
 		name, digest string
 		start        int
-		calls        [2]int
+		calls        []int
 	}{
-		{"short", "9e38da8559917c98c05b44c39e7e23e89fb48d402ac5f40817544c1ca85982be", 310, [2]int{45, 51}},
-		{"long", "dfac36dfdfe48421d7c106681a5235653b42d1966476ed0365abc7445e98915b", 310, [2]int{45, 51}},
-		{"pair", "c496dfdcc2093878f66b8b43f5d0316aecc46528d0413587907b0e88f9f744d9", 309, [2]int{47, 46}},
-		{"jackpot", "7ad094a6e872e2eff1ba7bb071f11ff39845287d4551b2448dae68795fe2ac9f", 309, [2]int{46, 63}},
-		{"lottery", "ed048bf1a5c09e635fba65e203559d29ba034b2b3e3634354323719a56803a0d", 298, [2]int{62, 59}},
+		{"short", "9e38da8559917c98c05b44c39e7e23e89fb48d402ac5f40817544c1ca85982be", 310, []int{45, 51}},
+		{"long", "dfac36dfdfe48421d7c106681a5235653b42d1966476ed0365abc7445e98915b", 310, []int{45, 51}},
+		{"pair", "c496dfdcc2093878f66b8b43f5d0316aecc46528d0413587907b0e88f9f744d9", 309, []int{47, 46}},
+		{"jackpot", "7ad094a6e872e2eff1ba7bb071f11ff39845287d4551b2448dae68795fe2ac9f", 309, []int{46, 63}},
+		{"lottery", "ed048bf1a5c09e635fba65e203559d29ba034b2b3e3634354323719a56803a0d", 298, []int{62, 59}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := readObservations(t, "events_"+tc.name, tc.digest)
+			if tc.start == 310 {
+				digest := "7be02bb86fce6f3f2ee92b7b562c49f4b97ec66559569a7472b0ae143b1eceee"
+				if tc.name == "long" {
+					digest = "6ec288368bde1cfa6de3675cfbf08d52029b226384c99843d49486bccc080e5f"
+				}
+				data["312"] = readObservations(t, "purge_"+tc.name, digest)["312"]
+				tc.calls = append(tc.calls, 58)
+			}
 			before, rows := checkDeletionDays(t, data, tc.start, tc.calls)
 			first, second := rows[0].Files, rows[1].Files
-
 			mail := first["YTRMSG.DAT"]
-
 			next := second["YTRMSG.DAT"]
 			switch tc.name {
 			case "short", "long":
+				exactActive(t, "only D survives purge", rows[2].Files["YTRMSG.DAT"], before["YTRMSG.DAT"][3*86:4*86])
 				if len(mail) != 5*86 || len(next) != len(mail) || !bytes.Contains(mail[4*86:], []byte("Your cloaking energy ran out")) || bytes.Contains(first["YTNEWS.DAT"], []byte("Q  deleted")) || !bytes.Contains(second["YTNEWS.DAT"], []byte("Q  deleted")) {
 					t.Fatal("expiry must precede deletion")
 				}
@@ -126,7 +132,7 @@ func TestDeletionEventsDOS(t *testing.T) {
 	}
 }
 
-func checkDeletionDays(t *testing.T, data map[string]observation, start int, calls [2]int) (map[string][]byte, []ActiveDay) {
+func checkDeletionDays(t *testing.T, data map[string]observation, start int, calls []int) (map[string][]byte, []ActiveDay) {
 	t.Helper()
 	before := data[fmt.Sprint(start)].Before
 	fingerprint, err := activeFingerprint(before)
@@ -134,7 +140,7 @@ func checkDeletionDays(t *testing.T, data map[string]observation, start int, cal
 		t.Fatal(err)
 	}
 	rows, err := ReplayDeletionChain(before)
-	if err != nil || len(rows) != 2 {
+	if err != nil || len(rows) != len(calls) {
 		t.Fatal(err, len(rows))
 	}
 	if got, err := activeFingerprint(before); err != nil || got != fingerprint {
@@ -146,18 +152,55 @@ func checkDeletionDays(t *testing.T, data map[string]observation, start int, cal
 		if row.Day != day || len(row.Files) != 6 || len(d.After) != 6 {
 			t.Fatal("incomplete replay", day)
 		}
-		if i == 1 && !maps.EqualFunc(rows[0].Files, d.Before, bytes.Equal) {
+		if i > 0 && !maps.EqualFunc(rows[i-1].Files, d.Before, bytes.Equal) {
 			t.Fatal("discontinuous DOS control")
 		}
 		for name, want := range d.After {
 			exactActive(t, fmt.Sprint(day, name), row.Files[name], want)
 		}
 		verifyHelpers(t, d, row)
+		if i > 0 {
+			exactActive(t, "news rollover", row.Files["YTYNEWS.DAT"], rows[i-1].Files["YTNEWS.DAT"])
+		}
 		if len(row.Seeds) != calls[i] {
 			t.Fatal(day, "helper count", len(row.Seeds))
 		}
 	}
 
-	exactActive(t, "news rollover", rows[1].Files["YTYNEWS.DAT"], rows[0].Files["YTNEWS.DAT"])
 	return before, rows
+}
+
+func TestDeletionAwardDOS(t *testing.T) {
+	data := readObservations(t, "award_309", "7042b1b78bcc782899f9a141e7e76cb58daf888f54ca5b19c75dfd9ac5d9cc8a")
+	data["310"] = readObservations(t, "award_310", "401785ba76e30ae163a1f05780a0240e2b0040bf2b6958b200a335dec310b861")["310"]
+	before, rows := checkDeletionDays(t, data, 309, []int{338, 56})
+	first, next := rows[0].Files, rows[1].Files
+	news := first["YTNEWS.DAT"]
+	for _, line := range []string{"S  deleted from game", "Player Killed", "T  won a PLANET"} {
+		_, rest, ok := bytes.Cut(news, []byte(line))
+		if !ok {
+			t.Fatalf("missing or out of order: %s", line)
+		}
+		news = rest
+	}
+	mail := first["YTRMSG.DAT"]
+	if len(mail) != 13*86 || len(next["YTRMSG.DAT"]) != 10*86 {
+		t.Fatal("combined mail count")
+	}
+	for i := 4; i < 12; i++ {
+		if activeRaw(mail[86*i:], 4) != encode(2) {
+			t.Fatalf("combat recipient at %d", i)
+		}
+	}
+	if activeRaw(mail[12*86:], 4) != encode(44) || !bytes.Contains(mail[12*86:], []byte("sector 1957!")) {
+		t.Fatal("award notice")
+	}
+	exactActive(t, "retained D", next["YTRMSG.DAT"][:86], before["YTRMSG.DAT"][3*86:4*86])
+	exactActive(t, "ordered combat and award notices", next["YTRMSG.DAT"][86:], mail[4*86:])
+	for _, row := range rows {
+		world := row.Files["YTDATA.DAT"]
+		if activeRaw(world[(50+1957)*RecordSize:], 93) != encode(19) || activeRaw(world[4069*RecordSize:], 73) != encode(44) {
+			t.Fatal("award link and owner", row.Day)
+		}
+	}
 }

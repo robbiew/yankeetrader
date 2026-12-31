@@ -707,9 +707,15 @@ day. New expiry mail survives the removal of messages involving the
 deleted slot. Five further two-day controls establish expiry before
 deletion on the same slot, combat mail during another player’s
 deletion and a separate planet award during deletion. All 60 new
-file comparisons and 515 helper calls match. Still open are day-312
-purging after deferred deletion, combat and a winning draw together
-during deletion, and prediction of the new clock schedules.
+file comparisons and 515 helper calls match. Two day-312 continuations now verify the
+purge and Mercenary mine survival. Another two-day control combines
+deletion, combat and a winning draw. The four additional days match
+24 files and 510 helper calls. [Radio timing holdouts](yt-maint/ACTIVE_CHAIN.md#radio-timing-holdouts)
+extend the standard November forecast to 504 template masks with
+eight new DOS checks. Next measure whether changes to the deletion
+world shift the player scan and pursuit helper clocks independently
+of mail compression. Predict those transitions before admitting
+unseen deletion schedules.
 Derive the shorter message paths independently of their measured
 instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.
