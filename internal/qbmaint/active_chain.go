@@ -11,7 +11,8 @@ import (
 
 // ActiveDay includes comparison points computed from the same stream as Files.
 type ActiveDay struct {
-	arrival leaderArrival
+	arrival  leaderArrival
+	forecast *deletionClock
 	GatewayDay
 	Seeds                                              []ContinuationSeed
 	BeforePlanetGate, BeforePlanetDamage, BeforeJoin   uint32
@@ -273,9 +274,6 @@ func activeClocks(day int, profile activeProfile) (home, tail []ContinuationCloc
 	case profile == activeRevenge:
 		lastCall = 47
 		selections = 1
-	case profile == activeDelete && day == 310:
-		lastHome, lastCall, tick, retry = 41, 44, 30, true
-		allocation = map[int]bool{32: true}
 	case day == 309 && profile == activeEstate:
 		lastCall, tick = 46, 33
 	case day == 310 && profile == activeEstate:
@@ -364,6 +362,9 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	if err != nil {
 		return row, err
 	}
+	if timing.forecast {
+		timing.budget = newDeletionClock(before, players, deleted, day)
+	}
 	copy(w[RecordSize:], players)
 
 	var home, tail []ContinuationClock
@@ -376,6 +377,9 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	}
 	if mixed {
 		tail = timing.tail(day, m.Seeds)
+		if timing.budget != nil {
+			row.forecast = timing.budget
+		}
 	}
 	award := ActiveResult{Players: w[RecordSize : 51*RecordSize]}
 	l, candidate, err := hiringTail(w, EvolvedTailInputs{State: m.FinalState, Helpers: tail}, &award)
@@ -543,7 +547,8 @@ func ReplayCivilMaintenance(before map[string][]byte, second, cycles int) (Activ
 }
 
 // ReplayDeletionChain runs consecutive days from one of nine measured
-// six-file starts. Only the starting fingerprint selects the clock schedule.
+// six-file starts. The fingerprint selects the replay profile. November
+// player and pursuit clocks follow the computed execution path.
 func ReplayDeletionChain(before map[string][]byte) ([]ActiveDay, error) {
 	digest, err := activeFingerprint(before)
 	if err != nil {

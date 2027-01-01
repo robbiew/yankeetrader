@@ -3402,7 +3402,12 @@ two same-player cases run three days. Expiry defers deletion on day
 only the unrelated message. In a separate two-day run, S is deleted,
 Q receives eight combat messages and T wins a planet in sector 1957.
 Go matches all six files each day using its own output for the next day.
-The deletion schedules still use measured clocks.
+For eight November starts, [deletion clock prediction](research/yt-maint/ACTIVE_CHAIN.md#november-deletion-clock-prediction)
+now estimates player-scan and pursuit timing from the input and route.
+All 18 replay days and six additional DOS test worlds match all six
+files and 2,068 helper readings. The six experiments remain test-only.
+October still uses measured transitions. The estimates are specific to
+the tested launch and do not change playable maintenance or saves.
 
 The private [November timing forecast](research/yt-maint/ACTIVE_CHAIN.md#radio-timing-holdouts)
 accepts all 504 read/unread combinations of three to eight template

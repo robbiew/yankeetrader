@@ -2607,7 +2607,7 @@ family. The first late reading changes from 1.97 to 2.03 seconds.
 | 310 | 44 | 30 | 1 | 1 |
 | 311 | 42 | 29 | 9 | 5 |
 
-The replay uses measured clock transitions. Tests check the caller,
+November replay now predicts these transitions. Tests check the caller,
 timer and incoming RNG state at every helper and a stop beyond the
 last call in each family. The day-311 Mercenary phase consumes the
 final two calls at 7900. The five additional controls below
@@ -2706,6 +2706,61 @@ python3 scripts/recover_deletion_followup.py "$scratch/followup"
 for name in purge_short purge_long award_309 award_310; do
   cmp "$scratch/followup/$name.json.gz" "internal/qbmaint/testdata/$name.json.gz"
 done
+go test ./internal/qbmaint -run TestDeletion
+```
+
+### November deletion clock prediction
+
+For November 5–8 at 00:00:02, 2,000,000 cycles/ms and a 60-byte mount,
+the eight November starts in `ReplayDeletionChain` use a running guest
+cycle estimate. The historical transition tables above are comparison
+data. No helper ordinal, trace or output file determines the tick.
+The October blocked-HQ case still uses its recorded transitions.
+
+Calibration used the 18 existing November days. The first port TIMER
+marks the end of setup and the player scan. Starting at 17,550,000
+cycles, charge 1,600 per mail read and retained write, 10 million per
+deletion including ownership release, and 285,000 per cloak expiry.
+Allow 18,780,000 cycles for the economy, subtract 80,000 per deletion
+and add 180,000 for the initial day-309 layout. These are fitted
+aggregate costs. The economy stays in the launch tick in these runs.
+
+The pursuit estimate follows the previous Wanderer sector, leader
+setup, revenge, candidate retries, first sector-table load, breadth-first
+search expansions, actual arrivals, ground encounters, ship combat rolls
+and deaths. Convert cumulative cycles to elapsed ticks by taking the
+floor of cycles × 1,193,182 / (65,536 × 2,000,000,000). The first advance
+from tick 36 to 37 occurs at cycle 109,850,803. The short hiring and
+lottery suffix uses the resulting tick. Profiles still supply the tail
+caller structure. Individual suffix positions are unmodelled.
+
+After fitting, six new day-309 DOS controls changed Q’s fighters in the
+jackpot start to 25, 2,000, 3,500, 5,000, 5,100 and 5,200. The last three
+also set R’s cloak to 0.01, emptied mail or repeated the first three
+messages, respectively. The first two runs made 454 and 238 helper calls
+versus 46 for the others. All use the same internal fleet profile.
+The public fingerprint check rejects all six.
+
+Across 24 pairs of clean and observed DOS executions, the six output
+files and four logs matched within every pair. The 18 original days
+also reproduced the retained DOS files. Go matched 144 output hashes
+and all 2,068 helper families and TIMER values. Maximum absolute errors
+were 25,662 cycles at the first port and 441,517 cycles across 1,986
+mobile helper positions. The closest observed helper was just 169,687
+cycles from rollover. Errors can exceed that margin elsewhere, so this
+does not establish safe prediction on arbitrary inputs.
+
+The pinned DOSBox Staging observer records DOS TIME (AH=2Ch) with
+guest SP and remaining CPU budget. SP 37670 includes startup then port
+one. SP 37644 and 37642 distinguish helper families here. The final
+score read shares the second depth and is retained separately.
+The compressed test fixture pins the canonical JSON containing input
+and output hashes, first port position, helper samples and score.
+Reproduce with the existing Frida module and a fresh scratch directory.
+
+```sh
+python3 scripts/recover_deletion_clock.py "$scratch/deletion-clocks" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_deletion_clock.py "$scratch/deletion_clock.json.gz" --pack "$scratch/deletion-clocks"
 go test ./internal/qbmaint -run TestDeletion
 ```
 
