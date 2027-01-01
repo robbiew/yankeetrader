@@ -16,7 +16,8 @@ CASES = [(n, 60) for n in (10000, 14000, 14750, 15000, 10250, 13750)] + [(14750,
 SCRIPTS = ROOT / 'scripts'
 
 
-def capture(host, module, rate, length, mode, *, observer="observe_november_cost.js", before=None):
+def capture(host, module, rate, length, mode, *, observer="observe_november_cost.js", before=None,
+            date="11/06/2026", clock="23:59:59"):
     # The mount command executes before TIME, and can change the PIT phase.
     with tempfile.TemporaryDirectory(dir='/private/tmp', prefix='t'*(length-21)) as folder:
         if len(folder) != length:
@@ -30,7 +31,7 @@ def capture(host, module, rate, length, mode, *, observer="observe_november_cost
                 raise ValueError(name)
             (path / name).write_bytes(data)
         commands = [
-            f'mount c "{path}"', 'c:', 'date 11/06/2026', 'time 23:59:59',
+            f'mount c "{path}"', 'c:', f'date {date}', f'time {clock}',
             'date > DOSDATE.LOG', 'time > DOSTIME.LOG', 'ytmaint > TRACE.BIN',
             'if errorlevel 1 echo PROGRAM_ERROR > ERROR.LOG',
             'if not errorlevel 1 echo PROGRAM_OK > OK.LOG',

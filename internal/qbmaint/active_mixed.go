@@ -17,10 +17,13 @@ func (ticks timerSeries) at(ordinal int, initial float32) float32 {
 	return initial
 }
 
-// Mixed profiles specify when each helper family's timer advances. Routing
+// November deletion profiles use a per-run cycle budget. Other mixed
+// profiles specify when each helper family's timer advances. Routing
 // determines the number and order of calls, including all candidate retries.
 // Explicit series take precedence over single-transition schedules.
 type mixedTiming struct {
+	forecast bool
+	budget   *deletionClock
 	midnight *midnightTiming
 	// The clock carries across all port slots and then occupied planets only.
 	economyTicks          timerSeries
@@ -50,18 +53,19 @@ func scanTiming(first int) mixedTiming {
 }
 
 var mixedSchedules = map[mixedDay]mixedTiming{
-	{activeDeferredDelete, 312}: {firstLate: 34, secondLate: 9, moves: 4, mineAfter: 4, selection: true},
-	{activeDeleteAward, 309}:    {firstLate: 95, secondLate: 2, moves: 3, selection: true, award: true},
-	{activeDeleteAward, 310}:    {firstLate: 41, moves: 4, selection: true},
+	{activeDelete, 310}:         {forecast: true, moves: 3},
+	{activeDeferredDelete, 312}: {forecast: true, moves: 4, mineAfter: 4, selection: true},
+	{activeDeleteAward, 309}:    {forecast: true, moves: 3, selection: true, award: true},
+	{activeDeleteAward, 310}:    {forecast: true, moves: 4, selection: true},
 
-	{activeDeleteFleet, 309}:    {firstLate: 31, moves: 2},
-	{activeDeleteFleet, 310}:    {firstLate: 37, secondLate: 18, moves: 3, mineAfter: 3, selection: true},
-	{activeDeferredDelete, 310}: {firstLate: 34, moves: 3},
-	{activeDeferredDelete, 311}: {firstLate: 27, secondLate: 4, moves: 2},
-	{activeDeletePair, 309}:     {firstLate: 25, secondLate: 2, moves: 3},
-	{activeDeletePair, 310}:     {firstLate: 42, moves: 3},
+	{activeDeleteFleet, 309}:    {forecast: true, moves: 2},
+	{activeDeleteFleet, 310}:    {forecast: true, moves: 3, mineAfter: 3, selection: true},
+	{activeDeferredDelete, 310}: {forecast: true, moves: 3},
+	{activeDeferredDelete, 311}: {forecast: true, moves: 2},
+	{activeDeletePair, 309}:     {forecast: true, moves: 3},
+	{activeDeletePair, 310}:     {forecast: true, moves: 3},
 
-	{activeDelete, 311}:        {firstLate: 29, secondLate: 5, moves: 2},
+	{activeDelete, 311}:        {forecast: true, moves: 2},
 	{activeHuntSix, 310}:       {second: 6, firstLate: 38, moves: 1},
 	{activeHuntQuiet, 310}:     {firstLate: 38, moves: 1},
 	{activeHuntThree, 310}:     {second: 3, firstLate: 40, moves: 4},
@@ -267,7 +271,12 @@ func (t mixedTiming) tail(day int, seeds []ContinuationSeed) []ContinuationClock
 	// Continue each counter across the mobile and hiring phases.
 	// Earlier single-tick profiles specify a uniformly late tail.
 	// Days 311 and 312 can advance partway through Mercenary movement.
-	if len(t.helperTicks[0]) > 0 || day >= 311 || t.timedTail {
+	if t.budget != nil {
+		// After the mobile scan these short tails fit in a single PIT tick.
+		for i := range clocks {
+			clocks[i].Timer = t.budget.read()
+		}
+	} else if len(t.helperTicks[0]) > 0 || day >= 311 || t.timedTail {
 		var calls [3]int
 		for _, seed := range seeds {
 			calls[seed.Clock.Family]++

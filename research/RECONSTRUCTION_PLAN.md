@@ -712,10 +712,14 @@ purge and Mercenary mine survival. Another two-day control combines
 deletion, combat and a winning draw. The four additional days match
 24 files and 510 helper calls. [Radio timing holdouts](yt-maint/ACTIVE_CHAIN.md#radio-timing-holdouts)
 extend the standard November forecast to 504 template masks with
-eight new DOS checks. Next measure whether changes to the deletion
-world shift the player scan and pursuit helper clocks independently
-of mail compression. Predict those transitions before admitting
-unseen deletion schedules.
+eight new DOS checks.
+[November deletion clock prediction](yt-maint/ACTIVE_CHAIN.md#november-deletion-clock-prediction)
+replaces recorded pursuit transitions on 18 days. Six new fleet, cloak
+and mail variants verify the same model. All 144 output hashes and
+2,068 helper readings agree with DOS. Next isolate individual player
+record costs, vary deletions and ownership independently, and qualify
+calls closer to rollover. Derive hiring and lottery timing across a
+tick before extending to other launches or the October award.
 Derive the shorter message paths independently of their measured
 instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.
