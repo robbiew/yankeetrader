@@ -4,34 +4,23 @@ package qbmaint
 // 2,000,000 cycles/ms launch. The budget follows the simulated path.
 // No helper ordinal, observed clock value or after file selects a tick.
 type deletionClock struct {
-	firstPort, cycles int64
-	previous          uint16
-	loaded            bool
-	positions         []int64
+	players   playerScanCost
+	cycles    int64
+	previous  uint16
+	loaded    bool
+	positions []int64
 }
 
 func newDeletionClock(before map[string][]byte, players []byte, deleted [52]bool, day int) *deletionClock {
-	// Fixed shell, loader and player setup, followed by one charge per
-	// read and per surviving write. A deletion includes a full ownership scan.
-	c := &deletionClock{firstPort: 17_550_000}
+	c := &deletionClock{players: estimatePlayers(before["YTDATA.DAT"], before["YTRMSG.DAT"], players, deleted)}
 	scan := int64(18_780_000)
-	for mail := before["YTRMSG.DAT"]; len(mail) >= 86; mail = mail[86:] {
-		c.firstPort += 1600
-		if mail[3] != 0 {
-			c.firstPort += 1600
-		}
-	}
-	for id := 2; id <= 51; id++ {
-		if deleted[id] {
-			c.firstPort += 10_000_000
+	for _, removed := range deleted {
+		if removed {
 			scan -= 80_000
-		}
-		if cloakExpired(before["YTDATA.DAT"][(id-1)*RecordSize:], players[(id-2)*RecordSize:]) {
-			c.firstPort += 285_000
 		}
 	}
 	// November 5 starts on the initial stock layout.
-	c.cycles = c.firstPort + scan
+	c.cycles = c.players.firstPort() + scan
 	if day == 309 {
 		c.cycles += 180_000
 	}
@@ -69,8 +58,10 @@ func (c *deletionClock) travel(expanded, entered int) {
 	// route short. Only actual arrivals incur the interception scan.
 	c.cycles += 260_000 + 1370*int64(expanded) + 34_500*int64(entered)
 	// The first route includes the one-time sector table load.
+	// This aggregate also absorbs 27k of accumulated drift on the
+	// award path. It is not an isolated measurement of the loader.
 	if !c.loaded {
-		c.cycles += 10_600_000
+		c.cycles += 10_627_000
 		c.loaded = true
 	}
 	c.previous = 0

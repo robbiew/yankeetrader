@@ -2717,10 +2717,10 @@ cycle estimate. The historical transition tables above are comparison
 data. No helper ordinal, trace or output file determines the tick.
 The October blocked-HQ case still uses its recorded transitions.
 
-Calibration used the 18 existing November days. The first port TIMER
-marks the end of setup and the player scan. Starting at 17,550,000
-cycles, charge 1,600 per mail read and retained write, 10 million per
-deletion including ownership release, and 285,000 per cloak expiry.
+Initial calibration used the 18 existing November days. The first port
+TIMER marks the end of setup and the player scan. The per-record model
+[below](#player-costs-and-rollover) supersedes the original flat charge
+of ten million cycles per deletion.
 Allow 18,780,000 cycles for the economy, subtract 80,000 per deletion
 and add 180,000 for the initial day-309 layout. These are fitted
 aggregate costs. The economy stays in the launch tick in these runs.
@@ -2745,7 +2745,7 @@ Across 24 pairs of clean and observed DOS executions, the six output
 files and four logs matched within every pair. The 18 original days
 also reproduced the retained DOS files. Go matched 144 output hashes
 and all 2,068 helper families and TIMER values. Maximum absolute errors
-were 25,662 cycles at the first port and 441,517 cycles across 1,986
+are now 3,121 cycles at the first port and 420,469 cycles across 1,986
 mobile helper positions. The closest observed helper was just 169,687
 cycles from rollover. Errors can exceed that margin elsewhere, so this
 does not establish safe prediction on arbitrary inputs.
@@ -2762,6 +2762,68 @@ Reproduce with the existing Frida module and a fresh scratch directory.
 python3 scripts/recover_deletion_clock.py "$scratch/deletion-clocks" --frida-module "$FRIDA_MODULE"
 python3 scripts/recover_deletion_clock.py "$scratch/deletion_clock.json.gz" --pack "$scratch/deletion-clocks"
 go test ./internal/qbmaint -run TestDeletion
+```
+
+### Player costs and rollover
+
+The same launch now has 40 player traces. These cover the original 18
+days, ten controlled edits to the day-309 jackpot start and twelve edits
+to the day-309 award start. The six fleet experiments above remain
+separate. The observer collects DOS reads, writes, seeks and TIME calls.
+It checks the 50 outer seeks (137-byte records 2–51, SP 37652), then
+measures from each read to the next. Slot 51 ends at the first port
+TIMER and includes closing overhead. SP 37626 identifies nested reads.
+For all 18 overlapping days the tests also compare the complete helper
+samples and output hashes to the prior observer.
+
+The fitted startup estimate is 17,202,575 cycles plus 2,849 per incoming
+message and 1,316 per retained write. Ordinary empty slots cost about
+3,087 cycles, occupied slots about 3,964 plus 700 for an active cloak.
+Expiry includes the notice and costs about 290,600. Varying S alone
+produced 3,087 cycles empty, 4,664 live or recently dead, and 289,957
+at expiry. Slot 2 has an 84-cycle entry adjustment. These are guest
+budget estimates including DOS service effects, not instruction counts.
+
+Deletion rereads the player before each of the planet and sector passes.
+The model splits the rest into four intervals. The last sector read
+starts the mail interval and the last reference includes returning to
+the outer scan. The extra write costs come from controlled differences.
+
+| Interval | Baseline cycles | Changed input and observed effect |
+| --- | ---: | --- |
+| 100 planets | 325,245 | Assigning the Wanderer to S added 1,261 |
+| Sector scan to last of 3,000 | 9,293,000 | First matching garrison added 1,272 locally, each adjacent match 1,104 |
+| Last sector through radio cleanup | 10,160 | About 2,940 per retained message plus 780 for a matching participant |
+| 50 player references and return | 174,155 | Changing R’s killer to S added 1,090 |
+
+Six garrisons belonging to R triggered no ownership writes when S was
+deleted. One matching sector or planet caused a write but no net shift
+at the next outer read. Six sectors plus the planet shifted it 6,200
+cycles. Thirteen sectors and the killer reference shifted it 13,490.
+Individual costs do not always add exactly. Across the 40 scans the
+largest absolute errors were 2,262 cycles for a slot and 1,983 at port
+one. The ten jackpot edits qualify scan timing and write counts only.
+
+For pursuit, the first route budget includes a 27,000-cycle adjustment
+for accumulated error on the original award route. The extended mail
+cases append copies of message D without changing its participants.
+Initial sweeps used 10, 20, 30, 40 and 50 copies. After calibration,
+21 through 27 tested the transition. At 24 copies, call 94 reached DOS
+TIME at cycle 109,849,608, just 1,195 cycles before the first integer
+cycle of tick 37. Call 95 landed after rollover. The estimate still
+returned 1.97 there. The same early estimate occurs at call 94 for
+25, 26 and 27 copies and call 90 for 40 copies. Each of the five misses
+is on a retry. The tests pin the misses independently of the 72 matching
+output hashes and 4,051 matching readings. All 22 new starts remain
+outside the public allowlist. No observed transition is fed into Go.
+
+Reproduce paired clean and instrumented runs with the pinned host.
+Packing checks the canonical JSON digest. Use a new output directory.
+
+```sh
+python3 scripts/recover_player_cost.py "$scratch/players" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_player_cost.py "$scratch/player_cost.json.gz" --pack "$scratch/players"
+go test -count=1 ./internal/qbmaint -run TestDeletionClockDOS
 ```
 
 ### Radio timing holdouts
