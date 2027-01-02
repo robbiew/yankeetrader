@@ -40,21 +40,10 @@ func checkCandidateWork(t *testing.T, n int, path []awardService, control candid
 	}
 	// Compare the inferred append and travel costs with each run's
 	// independent foreground work before advancing the scheduler.
+	aPath := a.path
 	inferred := slices.Clone(a.path)
 	if err := awardAppends(inferred, n); err != nil {
 		t.Fatal(err)
-	}
-	if n == 50 {
-		for i := range 29 {
-			if int(exits[travelFirst+4*i]) != (travelRestarts>>i)&1 {
-				t.Fatal("travel restart", i)
-			}
-		}
-	}
-	if n >= 24 {
-		if err := lateAwardTravel(inferred[18003:]); err != nil {
-			t.Fatal(err)
-		}
 	}
 	if !slices.Equal(inferred, a.path) {
 		t.Fatal("mail append or travel work", n)
@@ -66,6 +55,17 @@ func checkCandidateWork(t *testing.T, n int, path []awardService, control candid
 	if err != nil {
 		t.Fatal(err)
 	}
+	native := travelControls(t)["mail0"]
+	routes := native.Routes
+	// Erase all measured travel costs before regenerating them.
+	for i, e := range inferred {
+		if e.Stack == 37602 && e.Function == 66 {
+			for k := range 4 {
+				inferred[i+k].Core = 0
+			}
+		}
+	}
+	var travel awardExecution
 	dispatch := control.Dispatch
 	helper, candidates := 0, 0
 	for len(a.path) > 0 {
@@ -80,6 +80,21 @@ func checkCandidateWork(t *testing.T, n int, path []awardService, control candid
 			group, attempt := candidates+1, 1
 			if candidates >= 7 {
 				group, attempt = 8+(candidates-7)/25, 1+(candidates-7)%25
+			}
+			if group < 8 || attempt == 25 {
+				if group >= 8 {
+					for range 50 {
+						rng.Float32()
+					}
+				}
+				travel.path = inferred[len(inferred)-len(a.path)+3:]
+				force := 2 // only group 14 has a single fighter
+				if group == 14 {
+					force = 1
+				}
+				if err := travel.travel(group, force, routes[group-1], rng.State()); err != nil {
+					t.Fatal(err)
+				}
 			}
 			costs := candidateCosts(state, candidate, group, attempt, seed.Clock.Timer == portSingleBytes(tickSeconds(37)), [2]float32{.2, .2})
 			for k, want := range costs {
@@ -111,6 +126,31 @@ func checkCandidateWork(t *testing.T, n int, path []awardService, control candid
 		}
 		h.Write(binary.LittleEndian.AppendUint32(nil, uint32(a.at)))
 		a.step()
+	}
+	// The last group travels after the clock forecast ends. Check it
+	// separately from helper 331 through the leader encounter seek.
+	rng := qbrng.New(day.Seeds[330].SeededState)
+	for range 51 {
+		rng.Float32()
+	}
+	tail, err := travelWork(19, 16, routes[18], rng.State())
+	if err != nil || len(tail) != 25 {
+		t.Fatal("last travel", err)
+	}
+	for j, row := range tail {
+		for k, cost := range row {
+			if cost != native.Tail[4*j+k] {
+				t.Fatal("last travel cost", j, k, cost, native.Tail[4*j+k])
+			}
+		}
+	}
+	if travel.travelSteps != 457 || travel.travelGroups != 18 {
+		t.Fatal("incomplete travel")
+	}
+	for j, e := range inferred {
+		if e != aPath[j] {
+			t.Fatalf("mail%d travel service %d got %v want %v", n, j, e, aPath[j])
+		}
 	}
 	// Finish the retained post-mobile services with their original work.
 	a.mobile = false

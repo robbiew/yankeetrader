@@ -58,7 +58,7 @@ func TestAwardPathGuards(t *testing.T) {
 	if awardAppends([]awardService{{Function: 66, Stack: 37580}}, 0) == nil || awardAppends(nil, 0) == nil {
 		t.Fatal("accepted incomplete appends")
 	}
-	if lateAwardTravel(nil) == nil || lateAwardTravel(make([]awardService, 154)) == nil {
+	if new(awardExecution).travel(1, 1, []int{712}, 1) == nil {
 		t.Fatal("accepted invalid travel scan")
 	}
 }

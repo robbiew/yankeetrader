@@ -174,11 +174,6 @@ func (a *awardExecution) candidate(state uint32, candidate, group, attempt int, 
 		}
 		a.mobileStep(e)
 	}
-	if group == 10 && attempt == 25 && late {
-		if err := lateAwardTravel(a.path); err != nil {
-			return err
-		}
-	}
 	a.pending = false
 	a.candidates++
 	if retry {
@@ -233,7 +228,7 @@ func (a *awardExecution) beginMobile(exits []byte) error {
 }
 
 func (a *awardExecution) complete() bool {
-	return !a.pending && len(a.path) == 0 && a.candidates == 306 && a.retries == 288 && a.interrupts == 1
+	return !a.pending && len(a.path) == 0 && a.candidates == 306 && a.retries == 288 && a.interrupts == 1 && a.travelGroups == 18 && a.travelSteps == 457
 }
 
 func (a *awardExecution) runCore(work uint32) {

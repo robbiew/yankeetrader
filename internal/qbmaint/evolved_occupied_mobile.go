@@ -571,6 +571,11 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 			if !ok {
 				return fail("unreachable route")
 			}
+			if budget != nil && budget.award != nil && g < 19 {
+				if err := budget.award.travel(g, strength, route[1:], rng.State()); err != nil {
+					return fail(err.Error())
+				}
+			}
 			scans := 0
 			entered := []int{}
 			for _, s := range route[1:] {
