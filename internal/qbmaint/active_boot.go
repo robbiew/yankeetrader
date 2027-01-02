@@ -43,6 +43,11 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	if n < 6000 || n > 15000 || length < 36 || length > 67 {
 		return p, fmt.Errorf("invalid November launch")
 	}
+	return launchNovember(n, length), nil
+}
+
+func launchNovember(n int64, length int) bootPositions {
+	var p bootPositions
 	w, r := n/1365, n/1024
 	// Initial host I/O has zero budget. The first guest writes begin
 	// two cycles into the next tick. A group cannot replenish mid-write.
@@ -82,7 +87,12 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	charge(2647, r+104)
 	charge(30, r+96)
 	p.read = at + 68
-	p.seek = (p.read/n+2)*n + 23
+	// The short second read ends at EOF. At ordinary rates both
+	// debits exhaust the millisecond. At the award rate neither does.
+	at = p.read
+	charge(0, r+4*65024)
+	charge(31, r+4*5144)
+	p.seek = at + 23
 	// The loader reaches DOS call 102 after 71 variable read
 	// delays. Slow launches cross the pending end-of-frame callbacks
 	// during the final copy and display setup. A failed cycle check at
@@ -116,7 +126,7 @@ func novemberBoot(n int64, length int) (bootPositions, error) {
 	videoWrite(18, w)
 	videoWrite(2, w)
 	p.timer = advance(at, 326)
-	return p, nil
+	return p
 }
 
 // Handler 209dc4 is queued five milliseconds after shell+13.

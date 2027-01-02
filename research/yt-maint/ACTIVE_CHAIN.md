@@ -2986,7 +2986,7 @@ All 2,448 sectors and 7,344 foreground costs agree. With each control's
 other measured work, replacing the triples and rescheduling the mobile
 span reproduces all 338,452 service positions across the eight runs.
 
-With shared work across the original 57 cases, all report entries,
+In the candidate-only baseline across 57 cases, all report entries,
 19,266 helper readings and 342 output hashes agree. Of 16,416 retry
 intervals, 16,319 are exact and 20 more differ by one cycle. The worst
 interval error is 1,933 cycles and the largest mobile position error is
@@ -3002,6 +3002,57 @@ mkdir -p "$scratch/packed"
 python3 scripts/recover_candidate_paths.py "$scratch/candidates" --frida-module "$FRIDA_MODULE"
 python3 scripts/recover_candidate_paths.py "$scratch/candidates" --pack "$scratch/packed"
 go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestDeletionClock'
+```
+
+### Award launch and retries
+
+This supersedes the two fixed launch positions and the 97 retry
+differences above for the November 5 day-309 award route at 2,000,000
+cycles/ms and a 60-byte mount.
+
+**Boot.** Reuse the November shell cursor groups, command costs, EXEC
+and two short reads. The shell starts at 11,560,349. The callback
+queued 13 cycles later has a five-millisecond delay. Rolling the
+binary64 deadline forward and truncating gives 21,560,361. At DOS
+call 23 (15,150,816) the loader reads 65,024 bytes. At call 24
+(15,412,896) only 5,144 of 6,224 requested bytes remain. Charge
+rate/1024 plus four cycles per returned byte, clipped to the remaining
+millisecond, then 31 and 23 dispatches respectively. Both reads fit
+this time. Seek starts at 15,435,448. The existing loader and video
+paths reach the first application TIMER at 15,735,898. The public
+November boot estimator retains its original rate limits.
+
+**Two causes of retry drift.** The eight mobile appends start with
+four retained records plus the extra copies. Each EOF seek uses the
+bit width of 86 times the current record count. The next seek includes
+the same division normalization as retention, two dispatches per bit
+of the next ordinal and 135 extra dispatches on the first append.
+These small differences move the first retry scan relative to I/O
+clipping. Later, group 10's final candidate can land on tick 36 or
+37. Select the corresponding zero- or 50-copy path for the 29 travel
+reads, removing the source decoder decrements before rescheduling.
+The travel costs themselves are still measured. No per-case retry
+corrections or recorded clock schedule enter prediction.
+
+**Checks.** The new launch observer compares clean and observed files
+and logs, checks the six retained output hashes, and captures calls
+0–122 and the pending queue deadline. The eight existing controls check
+the normalized append and travel work. Additional clean/observed runs
+with 2, 31 and 46 copies agreed on all 24 append pairs and 87 travel
+reads. Those three exploratory traces are local only.
+
+Across the retained 57 cases, all 16,416 retry intervals, report entries
+and mobile positions from helper 3 through 331 agree exactly. Six
+first helpers are one cycle early (1, 10, 19, 28, 37 and 46 copies).
+With two copies, helpers 1 and 2 are 8,060 and 9,388 cycles late.
+All 19,266 clock readings and 342 output hashes still agree. Setup and
+economy use shared work, and the seven tail samples still assume the
+final mobile tick. Gameplay, saves and admission are unchanged.
+
+```sh
+python3 scripts/recover_award_boot.py --frida-module "$FRIDA_MODULE" > "$scratch/award_boot.json"
+cmp "$scratch/award_boot.json" internal/qbmaint/testdata/award_boot.json
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestNovember'
 ```
 
 ### Radio timing holdouts
