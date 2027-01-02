@@ -110,6 +110,16 @@ func (s Store) load() (*game.World, error) {
 	}
 	return &w, nil
 }
+
+// removeAbandoned deletes staged saves left by a door that was killed before it
+// replaced the world. The caller holds the store lock, so none is in use. A
+// leftover that cannot be deleted never blocks a save.
+func (s Store) removeAbandoned() {
+	names, _ := filepath.Glob(filepath.Join(s.Dir, ".world-*"))
+	for _, name := range names {
+		_ = os.Remove(name)
+	}
+}
 func (s Store) save(w *game.World) error {
 	if e := w.Validate(); e != nil {
 		return e
@@ -118,6 +128,7 @@ func (s Store) save(w *game.World) error {
 	if e != nil {
 		return e
 	}
+	s.removeAbandoned()
 	f, e := os.CreateTemp(s.Dir, ".world-*")
 	if e != nil {
 		return e

@@ -1,8 +1,11 @@
 package store
 
 import (
-	"golang.org/x/sys/windows"
+	"errors"
 	"os"
+	"time"
+
+	"golang.org/x/sys/windows"
 )
 
 func lock(f *os.File) error {
@@ -13,8 +16,13 @@ func unlock(f *os.File) {
 }
 func syncDir(string) error { return nil }
 
+// A backup, indexer or virus scanner that has world.json open makes Windows
+// refuse the replacement. Such readers are brief, so wait this long for them.
+var replaceWait = 2 * time.Second
+
 // Both names are in the same directory. Request write-through replacement
-// without a delete window or a cross-volume copy fallback.
+// without a delete window or a cross-volume copy fallback. The caller holds the
+// store lock, so nothing else can save while this retries.
 func replaceWorld(source, target string) error {
 	from, err := windows.UTF16PtrFromString(source)
 	if err != nil {
@@ -24,8 +32,16 @@ func replaceWorld(source, target string) error {
 	if err != nil {
 		return err
 	}
-	if err = windows.MoveFileEx(from, to, windows.MOVEFILE_REPLACE_EXISTING|windows.MOVEFILE_WRITE_THROUGH); err != nil {
-		return &os.LinkError{Op: "replace world", Old: source, New: target, Err: err}
+	deadline := time.Now().Add(replaceWait)
+	for delay := 5 * time.Millisecond; ; delay = min(2*delay, 100*time.Millisecond) {
+		err = windows.MoveFileEx(from, to, windows.MOVEFILE_REPLACE_EXISTING|windows.MOVEFILE_WRITE_THROUGH)
+		if err == nil {
+			return nil
+		}
+		busy := errors.Is(err, windows.ERROR_ACCESS_DENIED) || errors.Is(err, windows.ERROR_SHARING_VIOLATION)
+		if !busy || !time.Now().Before(deadline) {
+			return &os.LinkError{Op: "replace world", Old: source, New: target, Err: err}
+		}
+		time.Sleep(delay)
 	}
-	return nil
 }

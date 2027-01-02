@@ -117,8 +117,9 @@ reject stale logins after player-ID reuse. Evidence verification binds reset
 watermarks to the counted UTC days and reconciles every session input with the
 action trail, trade/equipment receipts and summary counts. This is production session/store
 acceptance with simulated terminal input and an injected game clock. The separate
-Door32 TCP/PTY campaign covers transport/concurrent callers; live BBS and native
-Windows acceptance remain outstanding.
+Door32 TCP/PTY campaign covers transport/concurrent callers. The
+[native Windows campaign](evidence/WINDOWS_DOOR_CAMPAIGN.md) covers inherited sockets,
+concurrent callers and killed doors; live BBS acceptance remains outstanding.
 
 
 **DOS warp-generation rules are available for new worlds:** `-dos-warps` enables
@@ -594,8 +595,9 @@ Door sessions never depend on cursor save/restore (neither `ESC 7`/`ESC 8` nor `
 
 Native macOS PTY and simulated BBS Door32 stdio sessions over localhost TCP were
 exercised, including multiple concurrent callers through victory. This is not
-acceptance under a production BBS or a native Windows inherited socket.
-[Campaign results and limits](evidence/MULTICALLER_DOOR_CAMPAIGN.md). Test the
+acceptance under a production BBS.
+[Campaign results and limits](evidence/MULTICALLER_DOOR_CAMPAIGN.md). The same
+campaign also passes over [native Windows inherited sockets](evidence/WINDOWS_DOOR_CAMPAIGN.md). Test the
 target BBS transport before deployment.
 
 ## Daily maintenance
@@ -876,7 +878,7 @@ Version 25 introduced The Wanderer's explicit identity in reserved planet slot 1
 
 `world.json` is the versioned authoritative save. `world.lock` is a persistent lock-file name backed by an OS lock: process death releases the lock without deleting it. All processes must use the same data directory on a local filesystem. Network filesystems are not supported or tested.
 
-Updates serialize through the lock, validate the complete world, write and sync a temporary file, then replace the save atomically on macOS/Linux. The containing directory is also synced there. Windows uses its file lock and replacement APIs but has not received native crash/durability acceptance. Orphan `.world-*` files are never treated as committed saves. Existing/corrupt saves are never silently reinitialized. Back up the data directory while the door is stopped, or take a filesystem snapshot.
+Updates serialize through the lock, validate the complete world, write and sync a temporary file, then replace the save atomically on macOS/Linux. The containing directory is also synced there. Windows uses its file lock and replacement APIs. If a backup or virus scanner has the save open there, a save retries for up to two seconds before it reports an error. Doors killed while playing lost no acknowledged move in the [native Windows campaign](evidence/WINDOWS_DOOR_CAMPAIGN.md); power loss is untested. Orphan `.world-*` files from killed doors are never treated as committed saves, and the next save deletes them. Existing/corrupt saves are never silently reinitialized. Back up the data directory while the door is stopped, or take a filesystem snapshot.
 
 If a save error occurs, stop and inspect the filesystem before retrying a purchase: an error syncing the directory after replacement can mean the new state is visible even though durability was not confirmed.
 

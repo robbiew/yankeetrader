@@ -673,11 +673,17 @@ jobs:
           go-version: '1.23.x'
           cache-dependency-path: yankeetrader/go.sum
       - name: Exercise Windows store locking and process restart
-        run: go test -count=1 -run 'TestMaintenanceProcessExit|TestDailyCloakMaintenanceAtomic|TestQBDailyCloakSeasonContinuity' ./internal/store
+        run: go test -count=1 -run 'TestMaintenanceProcessExit|TestSaveWaitsForReader|TestSaveRemovesAbandonedStagedFiles|TestDailyCloakMaintenanceAtomic|TestQBDailyCloakSeasonContinuity' ./internal/store
       - name: Build Windows game
         run: go build -buildvcs=false -o "$env:RUNNER_TEMP/yt.exe" ./cmd/yt
       - name: Check inherited socket and return to host
         run: python scripts/check_door32_host.py "$env:RUNNER_TEMP/yt.exe"
+      - name: Run the multi-caller victory campaign over inherited sockets
+        run: |
+          go build -buildvcs=false -o bin/yt.exe ./cmd/yt
+          python scripts/simulate_bbs_campaign.py --out "$env:RUNNER_TEMP/yt-multicaller" --seed 146
+      - name: Kill playing doors while another program reads the save
+        run: python scripts/check_door_kills.py --out "$env:RUNNER_TEMP/yt-kills"
 
   multicaller:
     name: Multi-caller Door32 victory campaign

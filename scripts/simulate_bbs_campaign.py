@@ -11,17 +11,21 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import pty
 import re
 import select
 import socket
 import subprocess
 import threading
 import time
+if os.name=='nt':
+    import msvcrt
+else:
+    import pty
 
 ROOT=Path(__file__).resolve().parents[1]
 ANSI=re.compile(rb'\x1b(?:\[[0-?]*[ -/]*[@-~]|[@-_])')
 MAIN=rb'(?:Main Command \(\?=Help\)\? |Sector \d+ \| \d+ credits \| \d+ turns > )'
+WINDOWS=os.name=='nt'
 PAGER=rb'More (?:news|messages)\? \[Enter=more, Q=stop\] '
 
 class CampaignExhausted(Exception):
@@ -55,14 +59,10 @@ class Caller:
             self.client=socket.create_connection(self.endpoint)
             try:
                 self.server,_=listener.accept()
-                self.master,slave=pty.openpty()
-                try:
-                    options=[] if classic else ['-compact']
-                    if not emulation:options.append('-ascii')
-                    with (self.node/'stderr.txt').open('wb') as diagnostic:
-                        self.proc=subprocess.Popen([str(campaign.binary),*options,'-data',str(campaign.data),'-drop',str(self.node),'-system','campaign-bbs'],stdin=slave,stdout=slave,stderr=diagnostic,env={**os.environ,'GORACE':f'halt_on_error=1 log_path={self.node}/race'})
-                finally:
-                    os.close(slave)
+                options=[] if classic else ['-compact']
+                if not emulation:options.append('-ascii')
+                if WINDOWS:self.launch_windows(options,minutes,emulation)
+                else:self.launch_pty(options)
             except BaseException:
                 self.client.close()
                 if hasattr(self,'server'):self.server.close()
@@ -70,11 +70,31 @@ class Caller:
                 raise
         self.probes=0;self.raw=bytearray();self.clean=b'';self.cursor=0;self.inputs=[];self.closed=False
         self.bridge_error=None;self.expected_exit=0;self.forced_stop=False
-        self.thread=threading.Thread(target=self.bridge,daemon=True);self.thread.start()
+        self.thread=None if WINDOWS else threading.Thread(target=self.bridge,daemon=True)
+        if self.thread:self.thread.start()
         with campaign.lock:
             campaign.callers.append(self)
             campaign.peak_processes=max(campaign.peak_processes,sum(c.proc.poll() is None for c in campaign.callers))
         self.login()
+    def launch_pty(self,options):
+        self.master,slave=pty.openpty()
+        try:
+            with (self.node/'stderr.txt').open('wb') as diagnostic:
+                self.proc=subprocess.Popen([str(self.campaign.binary),*options,'-data',str(self.campaign.data),'-drop',str(self.node),'-system','campaign-bbs'],stdin=slave,stdout=slave,stderr=diagnostic,env={**os.environ,'GORACE':f'halt_on_error=1 log_path={self.node}/race'})
+        finally:
+            os.close(slave)
+    def launch_windows(self,options,minutes,emulation):
+        # A Windows board hands the accepted socket itself to the door. Only that
+        # handle is inherited, and the board closes its own copy after launch.
+        handle=self.server.fileno()
+        (self.node/'DOOR32.SYS').write_text(f'2\n{handle}\n38400\nSimulated TCP BBS\n{self.uid}\n{self.alias}\n{self.alias}\n10\n{minutes}\n{emulation}\n{self.index}\n')
+        info=subprocess.STARTUPINFO();info.lpAttributeList={'handle_list':[handle]}
+        self.server.set_inheritable(True)
+        try:
+            with (self.node/'stderr.txt').open('wb') as diagnostic:
+                self.proc=subprocess.Popen([str(self.campaign.binary),*options,'-data',str(self.campaign.data),'-drop',str(self.node),'-system','campaign-bbs'],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=diagnostic,startupinfo=info,close_fds=True)
+        finally:
+            self.server.close()
     def bridge(self):
         try:
             while True:
@@ -106,7 +126,8 @@ class Caller:
         self.client.sendall(data)
     def read(self, timeout=.2):
         if select.select([self.client],[],[],timeout)[0]:
-            chunk=self.client.recv(65536)
+            try:chunk=self.client.recv(65536)
+            except ConnectionResetError:chunk=b''
             if not chunk:return False
             self.raw.extend(chunk);self.clean=ANSI.sub(b'',bytes(self.raw)).replace(b'\r',b'')
             probes=bytes(self.raw).count(b'\x1b[c')
@@ -158,7 +179,8 @@ class Caller:
             try:self.proc.wait(timeout=2)
             except subprocess.TimeoutExpired:self.proc.kill();self.proc.wait()
         finally:
-            self.client.close();self.thread.join(timeout=3)
+            self.client.close()
+            if self.thread:self.thread.join(timeout=3)
             self.save()
     def disconnect(self):
         self.expected_exit="carrier-loss"
@@ -172,15 +194,16 @@ class Caller:
                 raise AssertionError('door failed to exit naturally after carrier loss') from error
             assert carrier_exit_ok(code,self.stderr_text()),('unexpected carrier loss exit',code,self.stderr_text())
         finally:
-            self.thread.join(timeout=2);self.save()
+            if self.thread:self.thread.join(timeout=2)
+            self.save()
     def expect_error_exit(self,message,timeout=3):
         code=self.proc.wait(timeout=timeout);self.expected_exit=1
         assert code==1 and self.stderr_text().strip()==message,(code,self.stderr_text())
     def stderr_text(self):
-        return (self.node/'stderr.txt').read_text(errors='replace')
+        return (self.node/'stderr.txt').read_text(encoding='utf-8',errors='replace')
     def save(self):
         (self.node/'terminal.bin').write_bytes(self.raw)
-        (self.node/'terminal.txt').write_text(self.clean.decode('ascii',errors='replace'))
+        (self.node/'terminal.txt').write_text(self.clean.decode('ascii',errors='replace'),encoding='utf-8')
         (self.node/'inputs.json').write_text(json.dumps(self.inputs,indent=2)+'\n')
 
 class Campaign:
@@ -193,8 +216,20 @@ class Campaign:
         (root/'build-metadata.txt').write_bytes(subprocess.check_output(['go','version','-m',str(binary)]))
         subprocess.run([str(binary),'-data',str(self.data),'-init','-seed',str(seed),'-sectors',str(sectors),'-genesis-ports',str(threshold)],check=True,capture_output=True)
         self.initial=(self.data/'world.json').read_bytes();(root/'initial-world.json').write_bytes(self.initial)
+    def saved_bytes(self):
+        path=self.data/'world.json'
+        if not WINDOWS:return path.read_bytes()
+        # An ordinary Windows reader blocks replacement of the open file, so
+        # audits take the store lock and never overlap a save.
+        with (self.data/'world.lock').open('r+b') as guard:
+            while True:
+                try:msvcrt.locking(guard.fileno(),msvcrt.LK_LOCK,1);break
+                except OSError as error:
+                    if error.errno!=errno.EDEADLK:raise
+            try:return path.read_bytes()
+            finally:guard.seek(0);msvcrt.locking(guard.fileno(),msvcrt.LK_UNLCK,1)
     def world(self):
-        w=json.loads((self.data/'world.json').read_text())
+        w=json.loads(self.saved_bytes())
         with self.lock:self.snapshots_checked+=1
         for key,p in w['Players'].items():
             assert p['ID']==int(key) and 0<=p['Credits']<=9_000_000_000_000_000 and 0<=p['Turns']<=500,p
@@ -221,7 +256,7 @@ class Campaign:
             assert p['Turns']==0 and p['Sector']==int(depleted[1]),('inconsistent exhaustion receipt',p,out)
             raise CampaignExhausted(f'{caller.alias}: committed black-hole arrival exhausted turns')
     def checkpoint(self,name):
-        raw=(self.data/'world.json').read_bytes();(self.root/(name+'-world.json')).write_bytes(raw)
+        raw=self.saved_bytes();(self.root/(name+'-world.json')).write_bytes(raw)
         return json.loads(raw)
     def goto(self,caller,target):
         for _ in range(128):
@@ -418,5 +453,5 @@ def run_campaigns(root,binary,seed,attempts=3,make_campaign=Campaign,play=run):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,required=True);parser.add_argument('--seed',type=int,default=36);args=parser.parse_args()
-    print(json.dumps(run_campaigns(args.out,ROOT/'bin/yt',args.seed)))
+    print(json.dumps(run_campaigns(args.out,ROOT/('bin/yt.exe' if WINDOWS else 'bin/yt'),args.seed)))
 if __name__=='__main__':main()
