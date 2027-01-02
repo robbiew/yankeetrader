@@ -10,7 +10,8 @@ from pathlib import Path
 from recover_pursuit_work import cases, capture, SHA, HOST, ROOT, DIGEST, SCRIPTS
 
 
-def observe(module):
+def observe(module, boundary):
+    rate, length = (10858, 36) if boundary else (2000000, 60)
     host = shutil.which('dosbox-staging')
     if not host or SHA(Path(host).read_bytes()) != HOST:
         raise ValueError('requires pinned DOSBox Staging')
@@ -35,16 +36,20 @@ if (CONFIG.observe) Interceptor.attach(address(0xdb690), {
         raise ValueError('changed observations')
     prior = json.loads(raw)['mail0']
     before = next(b for k, _, b, _ in cases() if k == 'mail0')
-    args = dict(before=before, date='11/05/2026', clock='00:00:02')
+    args = {} if boundary else dict(before=before, date='11/05/2026', clock='00:00:02')
     with tempfile.TemporaryDirectory() as tmp:
         observer = Path(tmp)/'boot.js'
         observer.write_text(js[:js.index('// Read the host cycle')] + nodes + probe + js[js.index('function flush'):])
-        clean, logs, _ = capture(host, None, 2000000, 60, 'clean', **args)
-        after, output, events = capture(host, module, 2000000, 60, 'frida', observer=observer, **args)
-    if clean != after or logs != output or {k: SHA(v) for k, v in after.items()} != prior['after']:
+        clean, logs, _ = capture(host, None, rate, length, 'clean', **args)
+        after, output, events = capture(host, module, rate, length, 'frida', observer=observer, **args)
+    if clean != after or logs != output or (not boundary and {k: SHA(v) for k, v in after.items()} != prior['after']):
         raise ValueError('changed output')
-    if len(events) != 123 or events[122][0] != 44 or any(e[4] != 2000000 for e in events):
+    if len(events) != 123 or events[122][0] != 44 or any(e[4] != rate for e in events):
         raise ValueError('unexpected launch')
+    result = dict(positions=[(e[1]+1)*rate-e[2]-e[3] for e in events],
+                  reads=[e[5:] for e in events[23:25]])
+    if boundary:
+        return result
     handler, _, bits = events[122][6][0]
     if handler != 0x209dc4:
         raise ValueError('missing loader callback')
@@ -53,12 +58,13 @@ if (CONFIG.observe) Interceptor.attach(address(0xdb690), {
     while delay >= 1:
         delay -= 1
         ticks += 1
-    return dict(positions=[(e[1]+1)*e[4]-e[2]-e[3] for e in events],
-                reads=[e[5:] for e in events[23:25]], deadline=ticks*2000000+int(delay*2000000))
+    result['deadline'] = ticks*rate+int(delay*rate)
+    return result
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--frida-module', type=Path, required=True)
+    parser.add_argument('--boundary', action='store_true', help='November 6 exact-tick loader control')
     args = parser.parse_args()
-    print(json.dumps(observe(args.frida_module.resolve())))
+    print(json.dumps(observe(args.frida_module.resolve(), args.boundary)))

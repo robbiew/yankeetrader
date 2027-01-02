@@ -636,3 +636,4 @@
 
 # The award launch test pins the complete observer JSON including its newline.
 /internal/qbmaint/testdata/award_boot.json text eol=lf
+/internal/qbmaint/testdata/loader_boundary.json text eol=lf

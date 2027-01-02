@@ -3022,6 +3022,11 @@ this time. Seek starts at 15,435,448. The existing loader and video
 paths reach the first application TIMER at 15,735,898. The public
 November boot estimator retains its original rate limits.
 
+The November 6 control at 10,858 cycles/ms and 36 mount bytes reaches
+call 23 exactly at 86,864 with no grant left. DOS enters call 24 at
+86,895 and seeks at 97,745. The earlier whole-tick formula predicted
+108,603. Both fixtures check the modeled second read directly.
+
 **Two causes of retry drift.** The eight mobile appends start with
 four retained records plus the extra copies. Each EOF seek uses the
 bit width of 86 times the current record count. The next seek includes
@@ -3052,7 +3057,9 @@ final mobile tick. Gameplay, saves and admission are unchanged.
 ```sh
 python3 scripts/recover_award_boot.py --frida-module "$FRIDA_MODULE" > "$scratch/award_boot.json"
 cmp "$scratch/award_boot.json" internal/qbmaint/testdata/award_boot.json
-go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestNovember'
+python3 scripts/recover_award_boot.py --boundary --frida-module "$FRIDA_MODULE" > "$scratch/boundary.json"
+cmp "$scratch/boundary.json" internal/qbmaint/testdata/loader_boundary.json
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestNovember|TestLoaderBoundary'
 ```
 
 ### Radio timing holdouts

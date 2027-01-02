@@ -14,7 +14,7 @@ func EstimateNovemberBoot(rate, length int) (int64, error) {
 }
 
 type bootPositions struct {
-	shell, mount, exit, date, exec, loader, read, seek, copyStart, video, timer int64
+	shell, mount, exit, date, exec, loader, read, secondRead, seek, copyStart, video, timer int64
 }
 
 // Calls 25..101. Each of 71 four-byte reads uses 26 dispatches,
@@ -89,8 +89,11 @@ func launchNovember(n int64, length int) bootPositions {
 	p.read = at + 68
 	// The short second read ends at EOF. At ordinary rates both
 	// debits exhaust the millisecond. At the award rate neither does.
+	// A read entered exactly at the end of the grant has no budget
+	// until execution resumes (call 23 at 10858 cycles/ms, 36 bytes).
 	at = p.read
 	charge(0, r+4*65024)
+	p.secondRead = at + 31
 	charge(31, r+4*5144)
 	p.seek = at + 23
 	// The loader reaches DOS call 102 after 71 variable read

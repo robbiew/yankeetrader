@@ -3430,7 +3430,9 @@ sector and player-reference cleanup. The [day-309 pursuit replay](research/yt-ma
 uses the chosen sector and RNG state to calculate candidate work and
 reschedules mobile interrupts and decoder restarts. Across eight DOS
 controls, all 2,448 candidate paths match. The [award launch and retries](research/yt-maint/ACTIVE_CHAIN.md#award-launch-and-retries)
-now derive the first TIMER and loader deadline. All 16,416 retry intervals,
+now derive the first TIMER and loader deadline. DOS controls also check
+the second read directly, including a first read with zero budget at
+10,858 cycles/ms. All 16,416 retry intervals,
 57 report entries, 19,266 helper readings and 342 output hashes match DOS.
 Eight earlier mobile positions still differ by up to 9,388 cycles. The
 replay still uses two measured paths for setup, economy and travel.
