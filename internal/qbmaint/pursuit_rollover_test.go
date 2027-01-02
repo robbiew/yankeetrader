@@ -57,6 +57,18 @@ func TestPursuitRolloverDOS(t *testing.T) {
 		if day.forecast == nil || day.forecast.reportStart == 0 || len(day.forecast.positions) != 331 {
 			t.Fatal(key, "missing pursuit estimate")
 		}
+		if day.arrival.id != 0 {
+			t.Fatal(key, "unexpected live leader target")
+		}
+		checkSearchAndCombat(t, day.forecast.award)
+		if len(day.forecast.award.tailPositions) != 7 {
+			t.Fatal(key, "incomplete hiring and lottery")
+		}
+		for i, pos := range day.forecast.award.tailPositions {
+			if pos != trace.Samples[i+331][1] {
+				t.Fatalf("%s tail %d drift %d", key, i, pos-trace.Samples[i+331][1])
+			}
+		}
 		for i, pos := range day.forecast.positions {
 			peak = max(peak, delta(pos, trace.Samples[i][1]))
 			if pos != trace.Samples[i][1] {
@@ -138,4 +150,49 @@ func awardReportWrites(start int64) [43]int64 {
 		}
 	}
 	return writes
+}
+
+// Compare each derived interval with the original DOS foreground work,
+// separately from the scheduler's accumulated position.
+func checkSearchAndCombat(t *testing.T, got *awardExecution) {
+	t.Helper()
+	path, err := awardPath(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exits, err := mobileExits()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ref := awardExecution{path: path[16617:]}
+	if err := ref.beginMobile(exits); err != nil {
+		t.Fatal(err)
+	}
+	tail, err := leaderProgram()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := append(ref.path[:len(ref.path)-1], tail...)
+	for j, index := range []int{6995, 7359, 7655, 8034, 8437, 8815, 9188, 17626, 17858, 18040, 18272, 18489, 18681, 18931, 19090, 19302, 19536, 19764, 19987} {
+		if got.searches[j] != rows[index].Core {
+			t.Fatalf("route %d got %d want %d", j+1, got.searches[j], rows[index].Core)
+		}
+	}
+	for j, index := range []int{7105, 7397, 7777, 8180, 8559, 8933, 9282} {
+		if got.battles[j] != rows[index].Core {
+			t.Fatalf("combat %d got %d want %d", j+1, got.battles[j], rows[index].Core)
+		}
+	}
+}
+
+func TestAwardLeaderBounds(t *testing.T) {
+	for _, v := range [][2]int{{0, 1}, {500, 1}, {1, 1001}, {1, 0}} {
+		if _, _, err := fighterWork(v[0], v[1], 1); err == nil {
+			t.Fatal(v)
+		}
+	}
+	a := awardExecution{}
+	if a.scheduleTail(make([]ContinuationClock, 7)) == nil || a.search(1, 1, 1, 2, 1, 1) == nil || a.combat(8, 1, 1, 1) == nil {
+		t.Fatal("accepted incomplete award")
+	}
 }

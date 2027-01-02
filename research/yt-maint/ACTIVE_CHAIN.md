@@ -3094,13 +3094,11 @@ draw at 712. The model includes cold entry, single-fighter and sector
 1 comparisons, and route-specific exit work. Fixed branch costs were
 inferred for this fleet. The formulas do not read stored travel costs.
 
-The forecast replaces 1,828 foreground costs for 457 visits in groups
+The original travel forecast replaced 1,828 foreground costs for 457 visits in groups
 1–18 before applying the scheduler. The test clears those costs before
 regenerating them and compares every service against eight normalized
 DOS paths. Group 19 travels after helper 331. Its 25 visits and 100
-costs are checked separately up to the leader encounter. This leaves
-pathfinding, combat, setup and other service work dependent on the
-retained templates. Hiring and lottery still assume the last mobile tick.
+costs are checked separately up to the leader encounter. The following milestone extends that boundary.
 
 **Controls.** Clean and observed DOS runs with 0, 1, 2 and 50 extra
 messages must agree on files and logs. Verify the retained output
@@ -3119,6 +3117,61 @@ python3 scripts/recover_award_travel.py --frida-module "$FRIDA_MODULE" "$scratch
 cmp "$scratch/travel.gz" internal/qbmaint/testdata/award_travel.json.gz
 go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestNovember'
 ```
+
+### Award search, combat and lottery
+
+For the November 5 day-309 deletion award at 2,000,000 cycles/ms and
+60 mount bytes, the forecast now advances through helper 338. No
+helper positions or BIOS ticks from the reference traces are inputs.
+
+* Count each FIFO expansion as it happens. The fixed 531 dispatches
+  exclude the head increment, six warp conversions and visits, and
+  extra word comparisons. A vacant slot costs 68. A nonzero slot pays
+  for integer normalization and either 66 dispatches on a revisit or
+  172 plus a tail increment on discovery. Finish the entire row on
+  discovery of the target. Count 174 per predecessor and charge the
+  first sector address. The initial table load and subsequent clears
+  have different fixed entry costs.
+* Seven player-2 interceptions at sector 712 have 9, 247, 938, 202,
+  587, 11 and 104 rounds. Replay a copy of the post-detection RNG.
+  Count both evaluations of the remaining strengths, the below-500
+  branch, draw normalization and the appropriate loss increment.
+  The word comparison with 500 costs one extra cycle for 501 and
+  three for 500. Cold binding, string work and decimal conversion of
+  the seven observed casualty counts are bounded measurements.
+  Other combat strengths, shields and batch paths remain unqualified.
+* Replace the old terminal timestamp with the last candidate triple,
+  all 25 final visits and the remaining foreground services. The
+  leader arrives at 712 with no selected live ship. Carry the same
+  interrupt queue through hiring, three Mercenary moves, selection
+  and both award draws. Stop on entry to the last call. The retained
+  suffix includes measured Mercenary route and reporting work.
+
+**Evidence.** Three paired clean and instrumented runs with 0, 2 and 50
+extra messages agree on logs and files within each pair. Check each
+against the original 338 observations and six hashes. After removing
+decoder restarts, the 18,144 service rows from the last retry through
+the last lottery call match across layouts. The packed data contains
+service identities, byte counts, foreground work and cursor offsets.
+Its uncompressed SHA-256 is
+`3f95810254cb708e220ba26d1a9bb21157519adc90fdcece1cd794174c7f4270`.
+
+Use a fresh scratch directory with the pinned observer. Omit
+`--frida-module` to repack existing raw observations in a directory
+without an output file.
+
+```sh
+python3 scripts/recover_award_leader.py "$scratch/leader" --frida-module "$FRIDA_MODULE"
+cmp "$scratch/leader/award_leader.gz" internal/qbmaint/award_leader.gz
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover'
+```
+
+Check each search and combat service against normalized DOS work
+before relying on cumulative positions. Across 57 retained starts
+the 18,867 mobile positions and 399 later positions agree exactly.
+All seven later calls remain on tick 37. A rollover during hiring or
+lottery, a surviving target and other launch rates need new controls.
+These results leave playable maintenance and save formats unchanged.
 
 ### Radio timing holdouts
 

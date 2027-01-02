@@ -272,7 +272,11 @@ func (t mixedTiming) tail(day int, seeds []ContinuationSeed) []ContinuationClock
 	// Earlier single-tick profiles specify a uniformly late tail.
 	// Days 311 and 312 can advance partway through Mercenary movement.
 	if t.budget != nil {
-		// After the mobile scan these short tails fit in a single PIT tick.
+		// The award execution schedules its seven calls in activeDay.
+		if t.budget.award != nil {
+			return clocks
+		}
+		// Other short tails fit in a single PIT tick.
 		for i := range clocks {
 			clocks[i].Timer = t.budget.read()
 		}

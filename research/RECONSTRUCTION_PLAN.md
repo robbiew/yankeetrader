@@ -731,13 +731,14 @@ covers the launch TIMER, loader deadline and eight message appends.
 [Award heap and travel](yt-maint/ACTIVE_CHAIN.md#award-heap-and-travel)
 resolves all eight early differences. All 18,867 mobile positions,
 16,416 retries and 57 report entries agree exactly. The 482 travel
-quartets per run have independent costs, including 25 tested beyond
-the last mobile helper. Next derive route-search and combat work,
-then carry scheduling through the final leader encounter. Test
-other fleet layouts and rates
-before extending the public fingerprint list. Derive hiring and
-lottery timing across a tick before extending to other launches or the
-October award.
+quartets per run have independent costs, including all 25 final visits.
+[Award search, combat and lottery](yt-maint/ACTIVE_CHAIN.md#award-search-combat-and-lottery)
+derives search and fighter-loop work and schedules all 338 calls
+through the lottery. All 57 runs agree at every position. Next isolate
+casualty formatting, derive hiring and Mercenary movement costs,
+and qualify a live leader strike and a tail crossing a tick. Test
+other fleet layouts, rates and the October award before extending the
+public fingerprint list.
 Derive the shorter message paths independently of their measured
 instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.

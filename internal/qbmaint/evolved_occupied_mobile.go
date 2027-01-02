@@ -456,18 +456,30 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "revenge", news: " *** Xannor REVENGE! ***\a"})
 	}
 	expanded := 0
+	var searchWork int64
+	timed := budget != nil && budget.award != nil
 	path := func(origin, target int) ([]int, bool) {
 		expanded = 0
+		searchWork = 0
 		var prev [3001]int
 		prev[origin] = -1
 		q := []int{origin}
 		for i := 0; i < len(q) && prev[target] == 0; i++ {
 			expanded++
+			if timed {
+				searchWork += 531 + queueIncrement(i+1)
+			}
 			for _, n := range warps[q[i]] {
+				if timed {
+					searchWork += searchSlot(n, n != 0 && prev[n] == 0, len(q))
+				}
 				if n != 0 && prev[n] == 0 {
 					prev[n] = q[i]
 					q = append(q, n)
 				}
+			}
+			if timed {
+				searchWork += travelCompare(i+2, len(q))
 			}
 		}
 		if prev[target] == 0 {
@@ -571,7 +583,13 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 			if !ok {
 				return fail("unreachable route")
 			}
-			if budget != nil && budget.award != nil && g < 19 {
+			if timed {
+				if len(route) < 2 {
+					return fail("empty award route")
+				}
+				if err := budget.award.search(g, origin, strength, route[1], len(route)-1, searchWork); err != nil {
+					return fail(err.Error())
+				}
 				if err := budget.award.travel(g, strength, route[1:], rng.State()); err != nil {
 					return fail(err.Error())
 				}
@@ -702,9 +720,18 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 					stream := activeStream{rng: rng}
 					result := ActiveResult{WorldFields: make(map[int][4]byte)}
 					old := strength
+					fighters := get(2, 61)
 					var transferred []int
 					var news []string
 					strength = result.encounterShips(work, work[RecordSize:51*RecordSize], &stream, s, strength, &transferred, &news, strike)
+					if timed && result.BeforeFighters != 0 {
+						if g > 7 {
+							return fail("unexpected fight")
+						}
+						if err := budget.award.combat(g, old, fighters, result.BeforeFighters); err != nil {
+							return fail(err.Error())
+						}
+					}
 					for _, line := range news {
 						stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "ship", Group: g + 1, Sector: s, news: line})
 					}
