@@ -50,15 +50,28 @@ func candidateSelection(state uint32, candidate int, late bool) int64 {
 
 // Shared draw, multiply and INT(product)+1 before caller-specific addressing.
 func targetWork(state uint32, candidate int) int64 {
-	work := drawWork(state)
-	// Multiply the 24-bit draw by 3000. Only odd normalized mantissas
-	// leave the low product nonzero at 9b705 (3000 normalized ends in 8000h).
-	product := uint64(state) * 3000
-	shift := bits.Len64(product) - 24
-	if shift+bits.LeadingZeros32(state)-8 < 12 {
+	work := scaledDrawWork(state, 3000)
+	a, b := bits.Len(uint(candidate-1)), bits.Len(uint(candidate))
+	work += candidateAlignment(a - 1)
+	if a < 8 {
 		work++
 	}
-	if state >= 1<<23 && state&1 != 0 {
+	if a != b {
+		work += 4
+	}
+	return work
+}
+
+func scaledDrawWork(state uint32, bound uint64) int64 {
+	work := drawWork(state)
+	// Test the low word of the normalized mantissa product at 9b705.
+	// The callers scale the 24-bit draw by 100, 2999 or 3000.
+	product := uint64(state) * bound
+	shift := bits.Len64(product) - 24
+	if shift+bits.LeadingZeros32(state)-8 < bits.Len64(bound) {
+		work++
+	}
+	if (state<<(bits.LeadingZeros32(state)-8))*uint32(bound<<(24-bits.Len64(bound)))&0xffff != 0 {
 		work++
 	}
 	if shift > 0 {
@@ -70,14 +83,6 @@ func targetWork(state uint32, candidate int) int64 {
 		if remainder == half {
 			work += 3
 		}
-	}
-	a, b := bits.Len(uint(candidate-1)), bits.Len(uint(candidate))
-	work += candidateAlignment(a - 1)
-	if a < 8 {
-		work++
-	}
-	if a != b {
-		work += 4
 	}
 	return work
 }

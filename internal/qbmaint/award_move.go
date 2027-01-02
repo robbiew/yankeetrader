@@ -57,6 +57,7 @@ func (a *awardExecution) move(route []int, work int64, force int, state uint32) 
 		return fmt.Errorf("short movement path")
 	}
 	path := a.path[:end+4]
+	a.scan.index += len(path)
 	path[0].Core = uint32(work)
 	path[0].Cursor = uint32(work - 62)
 	for j := 1; j < start; j++ {
