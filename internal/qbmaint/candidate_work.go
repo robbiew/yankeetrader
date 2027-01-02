@@ -174,6 +174,11 @@ func (a *awardExecution) candidate(state uint32, candidate, group, attempt int, 
 		}
 		a.mobileStep(e)
 	}
+	if group == 10 && attempt == 25 && late {
+		if err := lateAwardTravel(a.path); err != nil {
+			return err
+		}
+	}
 	a.pending = false
 	a.candidates++
 	if retry {

@@ -160,11 +160,7 @@ func messageDelta(i, added int) int64 {
 		// 256 bytes and normalizes one bit per seven instructions.
 		return 7*int64(16-bits.Len(uint(86*count))) - 13
 	case 350:
-		// The quotient shifts once more at 9b164 when the normalized
-		// file length is smaller than the normalized record size.
-		if count*86 < 86<<(bits.Len(uint(count*86))-bits.Len(86)) {
-			return 4
-		}
+		return messageQuotient(count)
 	case 354:
 		return -1 // the next ordinal is no longer the last
 	}
@@ -187,6 +183,15 @@ func messageDelta(i, added int) int64 {
 func boolCycle(b bool) int64 {
 	if b {
 		return 1
+	}
+	return 0
+}
+
+// The quotient shifts once more at 9b164 when the normalized
+// file length is smaller than the normalized record size.
+func messageQuotient(count int) int64 {
+	if count*86 < 86<<(bits.Len(uint(count*86))-bits.Len(86)) {
+		return 4
 	}
 	return 0
 }

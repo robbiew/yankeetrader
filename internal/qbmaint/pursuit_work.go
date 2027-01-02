@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
+	"math/bits"
 	"sync"
 )
 
@@ -106,15 +107,16 @@ type awardExecution struct {
 	report                          int64
 	last                            uint8
 	mobile, pending                 bool
+	extra                           int
 	candidates, retries, interrupts int
 }
 
 func startAward(path []awardService) *awardExecution {
+	b := launchNovember(awardRate, 60)
 	p := novemberVideoQueue()
-	// The loader callback is still pending at the observed startup TIMER.
-	// Both boundaries are fixed for the November 60-byte launch.
-	p.nodes = append([]NovemberEvent{{0x209dc4, float64(21_560_361)/float64(awardRate) - float64(p.tick)}}, p.nodes...)
-	return &awardExecution{queue: p, at: 15_735_898, path: path}
+	// The loader callback remains pending at the first application TIMER.
+	p.nodes = append([]NovemberEvent{{0x209dc4, float64(loaderDeadline(awardRate, b.shell))/float64(awardRate) - float64(p.tick)}}, p.nodes...)
+	return &awardExecution{queue: p, at: b.timer, path: path, extra: (len(path) - 42146) / 6}
 }
 
 // Debit actual transfer bytes and independently clip external port I/O
@@ -176,6 +178,9 @@ func (a *awardExecution) next(family int, caller uint16) (int64, error) {
 			if err := a.beginMobile(exits); err != nil {
 				return 0, err
 			}
+			if err := awardAppends(a.path, a.extra); err != nil {
+				return 0, err
+			}
 		}
 		if f != 0 && caller == 0x3284 && len(a.path) > 1 {
 			if family != 1 || !candidatePath(a.path) {
@@ -193,4 +198,59 @@ func (a *awardExecution) next(family int, caller uint16) (int64, error) {
 		}
 	}
 	return 0, fmt.Errorf("award service path exhausted")
+}
+
+// Four records remain after retention. Each of the eight mobile appends
+// seeks to EOF, converts the byte length and divides by 86. The second
+// seek includes two dispatches per bit of the new ordinal and the same
+// quotient normalization as the retention loop. The first open is cold.
+func awardAppends(path []awardService, extra int) error {
+	appends := 0
+	for i, e := range path {
+		if e.Function != 66 || e.Stack != 37580 {
+			continue
+		}
+		if i+3 >= len(path) || path[i+1].Function != 66 || path[i+2].Function != 66 || path[i+3].Function != 64 || path[i+3].Size != 86 {
+			return fmt.Errorf("unexpected award append")
+		}
+		count := 4 + extra + appends
+		path[i].Core = uint32(88 + 7*(16-bits.Len(uint(count*86))))
+		path[i+1].Core = uint32(605+2*bits.Len(uint(count+1))) + uint32(messageQuotient(count))
+		if appends == 0 {
+			path[i+1].Core += 135
+		}
+		appends++
+	}
+	if appends != 8 {
+		return fmt.Errorf("expected eight award appends, got %d", appends)
+	}
+	return nil
+}
+
+// Group 10 can end its search on either tick. For tick 37 reuse the
+// 50-copy route's 29 travel reads. Each set bit identifies one failed
+// decoder decrement in that source read (checked against candidate_paths).
+const travelRestarts = 0b10100101010101001010101010100
+const travelFirst = 18044 // mobile service offset of the first second-sector read
+
+func lateAwardTravel(afterCandidate []awardService) error {
+	programs, err := awardPrograms()
+	if err != nil {
+		return err
+	}
+	const longMobile = 42146 + 16917 // short program followed by long setup
+	// 41 services between the candidate triple and the first travel read.
+	for i := range 29 {
+		j := 41 + 4*i
+		src := programs[longMobile+travelFirst+4*i]
+		if j >= len(afterCandidate) || !travelRead(src) || !travelRead(afterCandidate[j]) {
+			return fmt.Errorf("unexpected late award travel read %d", i)
+		}
+		afterCandidate[j].Core = src.Core - uint32((travelRestarts>>i)&1)
+	}
+	return nil
+}
+
+func travelRead(e awardService) bool {
+	return e.Function == 63 && e.Size == 137 && e.Stack == 37614 && e.Cursor == 0
 }

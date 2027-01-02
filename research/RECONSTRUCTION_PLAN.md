@@ -726,11 +726,13 @@ replaces report-entry interpolation and the fixed post-death retry cost
 on this route. Eight direct work replays reproduce 338,452 DOS service
 positions. [Candidate execution](yt-maint/ACTIVE_CHAIN.md#candidate-execution-and-interrupts)
 now derives 306 service triples per run from sector and RNG state and
-reschedules mobile IRQ0 and decoder restarts. Across 57 cases, report
-entry is exact and 16,339 of 16,416 retry intervals agree within one
-cycle. Next isolate the first divergence in shared setup, economy and
-non-candidate mobile work, including its effect on clipped I/O. Derive
-the two fixed launch boundaries and test other fleet layouts and rates
+reschedules mobile IRQ0 and decoder restarts. [Award launch and retries](yt-maint/ACTIVE_CHAIN.md#award-launch-and-retries)
+derives the launch TIMER and loader deadline, accounts for eight message
+appends and selects travel work by tick. All 16,416 retries and 57
+report entries agree exactly. Next trace the eight early position
+differences at mobile helpers 1–2, starting with the two-copy case.
+Derive the travel reads independently of the two captured paths.
+Test other fleet layouts and rates
 before extending the public fingerprint list. Derive hiring and
 lottery timing across a tick before extending to other launches or the
 October award.

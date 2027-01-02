@@ -3429,10 +3429,13 @@ now cover 2,000 player intervals across 40 DOS scans, including planet,
 sector and player-reference cleanup. The [day-309 pursuit replay](research/yt-maint/ACTIVE_CHAIN.md#candidate-execution-and-interrupts)
 uses the chosen sector and RNG state to calculate candidate work and
 reschedules mobile interrupts and decoder restarts. Across eight DOS
-controls, all 2,448 candidate paths match. Across 57 cases, report entry,
-19,266 helper readings and 342 output hashes match DOS. Of 16,416 retry
-intervals, 16,319 match exactly. The largest error is 1,933 cycles.
-Other work still uses two captured paths and fixed launch boundaries.
+controls, all 2,448 candidate paths match. The [award launch and retries](research/yt-maint/ACTIVE_CHAIN.md#award-launch-and-retries)
+now derive the first TIMER and loader deadline. DOS controls also check
+the second read directly, including a first read with zero budget at
+10,858 cycles/ms. All 16,416 retry intervals,
+57 report entries, 19,266 helper readings and 342 output hashes match DOS.
+Eight earlier mobile positions still differ by up to 9,388 cycles. The
+replay still uses two measured paths for setup, economy and travel.
 The 56 modified starts remain test-only. Playable maintenance, saves and
 the public replay allowlist are unchanged.
 

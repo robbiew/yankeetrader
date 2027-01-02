@@ -59,6 +59,9 @@ func TestPursuitRolloverDOS(t *testing.T) {
 		}
 		for i, pos := range day.forecast.positions {
 			peak = max(peak, delta(pos, trace.Samples[i][1]))
+			if i >= 2 && pos != trace.Samples[i][1] {
+				t.Fatalf("%s mobile helper %d drift %d", key, i+1, pos-trace.Samples[i][1])
+			}
 			if i > 0 && day.Seeds[i-1].Clock.Caller == 0x3284 && day.Seeds[i].Clock.Caller == 0x3284 {
 				predicted := pos - day.forecast.positions[i-1]
 				observed := trace.Samples[i][1] - trace.Samples[i-1][1]
@@ -95,10 +98,10 @@ func TestPursuitRolloverDOS(t *testing.T) {
 	}
 	t.Log("maximum entry and pursuit drift", burstDrift, peak)
 	t.Log("retries, exact, within one cycle, maximum error", retries, exact, within, retryDrift)
-	if retries != 57*288 || exact < 16319 || within < 16339 || retryDrift > 1953 {
+	if retries != 57*288 || exact != retries || within != retries || retryDrift != 0 {
 		t.Fatal("retry accuracy regression")
 	}
-	if peak > 9_400 {
+	if peak > 9_388 {
 		t.Fatal("excessive pursuit drift")
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"hash"
+	"slices"
 	"testing"
 
 	"github.com/robbiew/yankeetrader/internal/qbrng"
@@ -36,6 +37,27 @@ func checkCandidateWork(t *testing.T, n int, path []awardService, control candid
 	startIndex := len(path) - len(a.path)
 	if err := a.beginMobile(exits); err != nil {
 		t.Fatal(err)
+	}
+	// Compare the inferred append and travel costs with each run's
+	// independent foreground work before advancing the scheduler.
+	inferred := slices.Clone(a.path)
+	if err := awardAppends(inferred, n); err != nil {
+		t.Fatal(err)
+	}
+	if n == 50 {
+		for i := range 29 {
+			if int(exits[travelFirst+4*i]) != (travelRestarts>>i)&1 {
+				t.Fatal("travel restart", i)
+			}
+		}
+	}
+	if n >= 24 {
+		if err := lateAwardTravel(inferred[18003:]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !slices.Equal(inferred, a.path) {
+		t.Fatal("mail append or travel work", n)
 	}
 	base := readObservations(t, "award_309", "7042b1b78bcc782899f9a141e7e76cb58daf888f54ca5b19c75dfd9ac5d9cc8a")["309"].Before
 	mail := base["YTRMSG.DAT"]
