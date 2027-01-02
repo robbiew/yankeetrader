@@ -3442,7 +3442,8 @@ fleet-specific branches. All 482 visits now feed the
 It counts 19 breadth-first searches and seven fighter battles, then
 schedules the final leader’s empty arrival, hiring, three Mercenary
 moves and lottery. All 19,266 helper positions match DOS, including
-399 after pursuit. These tails stay on tick 37. Report formatting,
+399 after pursuit. These tails stay on tick 37. The timing model
+rejects a continuing fight once defender losses reach 512. Report formatting,
 setup, economy and later service paths still use measured work.
 The 56 modified starts remain test-only. Playable maintenance, saves and
 the public replay allowlist are unchanged.

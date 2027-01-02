@@ -186,6 +186,10 @@ func checkSearchAndCombat(t *testing.T, got *awardExecution) {
 }
 
 func TestAwardLeaderBounds(t *testing.T) {
+	// The defenders lose 512 fighters while the battle is still active.
+	if _, _, err := fighterWork(499, 1000, 1); err == nil {
+		t.Fatal("accepted ten-bit loss count")
+	}
 	for _, v := range [][2]int{{0, 1}, {500, 1}, {1, 1001}, {1, 0}} {
 		if _, _, err := fighterWork(v[0], v[1], 1); err == nil {
 			t.Fatal(v)

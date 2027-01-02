@@ -108,6 +108,11 @@ func fighterWork(force, fighters int, state uint32) (int64, int, error) {
 	var work int64
 	a, b := 0, 0
 	for a < force && b < fighters {
+		// Force stays below 500, but the defender can exceed the
+		// nine-bit loss increment table before the battle ends.
+		if b >= 512 {
+			return 0, 0, fmt.Errorf("unsupported ten-bit fighter losses")
+		}
 		roll := rng.Float32()
 		work += 284 + boolCycle(fighters-b < 500) + 68 + 4*boolCycle(a > 0) + 4*boolCycle(b > 0)
 		// A repeated word comparison continues past matching high
