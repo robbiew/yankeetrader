@@ -29,6 +29,7 @@ func TestAwardWorkDOS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	controls := deletionTraces[candidateObservation](t, "candidate_paths", "135321285c196b6997650e755ef567f308dde6284dd9a4133947a1b46487b3a1", 8)
 	total, retries := 0, 0
 	for _, n := range []int{0, 50, 10, 24, 39, 11, 37, 43} {
 		var path []awardService
@@ -63,6 +64,11 @@ func TestAwardWorkDOS(t *testing.T) {
 		if helpers != 331 || local != 288 || !bytes.Equal(h.Sum(nil), raw[:32]) {
 			t.Errorf("mail%d service positions, helpers %d, retries %d", n, helpers, local)
 		}
+		h.Reset()
+		checkCandidateWork(t, n, path, controls[fmt.Sprintf("mail%d", n)], h)
+		if !bytes.Equal(h.Sum(nil), raw[:32]) {
+			t.Errorf("mail%d rescheduled positions", n)
+		}
 		raw = raw[32:]
 		total += len(path)
 		retries += local
@@ -70,7 +76,7 @@ func TestAwardWorkDOS(t *testing.T) {
 	if len(raw) != 0 {
 		t.Fatal("unused checks")
 	}
-	t.Log(total, "service positions,", retries, "candidate intervals")
+	t.Log(total, "service positions,", retries, "retry intervals")
 }
 
 func TestAwardWorkGuard(t *testing.T) {
@@ -78,7 +84,7 @@ func TestAwardWorkGuard(t *testing.T) {
 		t.Fatal("partial row accepted")
 	}
 	for _, path := range [][]awardService{nil, {{Function: 44, Stack: 37642, Core: 1}}} {
-		if _, err := startAward(path).next(1); err == nil {
+		if _, err := startAward(path).next(1, 0); err == nil {
 			t.Fatal("missing or mismatched helper")
 		}
 	}

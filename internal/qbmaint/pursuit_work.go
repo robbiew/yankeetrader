@@ -100,11 +100,13 @@ func awardPath(extra int) ([]awardService, error) {
 const awardRate int64 = 2_000_000
 
 type awardExecution struct {
-	queue  novemberPIC
-	at     int64
-	path   []awardService
-	report int64
-	last   uint8
+	queue                           novemberPIC
+	at                              int64
+	path                            []awardService
+	report                          int64
+	last                            uint8
+	mobile, pending                 bool
+	candidates, retries, interrupts int
 }
 
 func startAward(path []awardService) *awardExecution {
@@ -121,6 +123,19 @@ func startAward(path []awardService) *awardExecution {
 func (a *awardExecution) step() {
 	e := a.path[0]
 	a.path = a.path[1:]
+	if a.mobile {
+		a.mobileStep(e)
+		return
+	}
+	a.transfer(e)
+	if e.Cursor != 0 {
+		_, left := a.queue.enter(awardRate, a.at+int64(e.Cursor))
+		a.at += min(left, 4*(awardRate/1365))
+	}
+	a.at += int64(e.Core)
+}
+
+func (a *awardExecution) transfer(e awardService) {
 	if a.last == 62 && e.Function == 64 && e.Size == 1 && e.Stack == 37598 {
 		a.report = a.at
 	}
@@ -133,11 +148,6 @@ func (a *awardExecution) step() {
 		}
 		a.at += min(awardRate-used, debit)
 	}
-	if e.Cursor != 0 {
-		_, left := a.queue.enter(awardRate, a.at+int64(e.Cursor))
-		a.at += min(left, 4*(awardRate/1365))
-	}
-	a.at += int64(e.Core)
 }
 
 func (e awardService) family() int {
@@ -152,9 +162,28 @@ func (e awardService) family() int {
 	return 0
 }
 
-func (a *awardExecution) next(family int) (int64, error) {
+func (a *awardExecution) next(family int, caller uint16) (int64, error) {
+	if a.pending {
+		return 0, fmt.Errorf("unconsumed pursuit retry")
+	}
 	for len(a.path) > 0 {
 		f, at := a.path[0].family(), a.at
+		if f != 0 && !a.mobile {
+			exits, err := mobileExits()
+			if err != nil {
+				return 0, err
+			}
+			if err := a.beginMobile(exits); err != nil {
+				return 0, err
+			}
+		}
+		if f != 0 && caller == 0x3284 && len(a.path) > 1 {
+			if family != 1 || !candidatePath(a.path) {
+				return 0, fmt.Errorf("candidate retry family")
+			}
+			a.pending = true
+			return at, nil
+		}
 		a.step()
 		if f != 0 {
 			if f != family {
