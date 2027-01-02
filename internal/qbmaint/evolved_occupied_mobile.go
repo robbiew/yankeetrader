@@ -88,7 +88,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		}
 	}
 	for r := 3052; r <= 4051; r++ {
-		if number(r, 89) != 0 && !((mode == hiringChild || mode == activeChild) && r == 3053 && validHiringBalance(day, number(r, 89))) {
+		if number(r, 89) != 0 && !((mode == hiringChild || mode == activeChild) && r == 3053 && (validHiringBalance(day, number(r, 89)) || timing.hireControl && controlBalance(day, number(r, 89)))) {
 			return fail("tax-funded hiring")
 		}
 	}
@@ -176,7 +176,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 	for s := 1; s <= 3000; s++ {
 		r := 51 + s
 		force, owner, link, mine := get(r, 81), get(r, 85), get(r, 93), get(r, 129)
-		deployment := mode == activeChild && activeDeployment(s, owner, force)
+		deployment := mode == activeChild && (s != 2999 || timing.hireControl) && activeDeployment(s, owner, force)
 		unknownOwner := owner != -1 && owner != -2 && owner != 0 && !deployment
 		unknownNeutral := owner == 0 && force != 37 && !(profile != nil && s == 3000 && force == profile.guard)
 		if force < 0 || force > 100000 && !(largeGarrison && s == 554) || force > 0 && (unknownOwner || unknownNeutral) {

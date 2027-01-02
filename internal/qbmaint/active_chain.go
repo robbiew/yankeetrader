@@ -101,6 +101,7 @@ const (
 	activeDeleteLottery
 	activeDeleteFleet
 	activeDeleteAward
+	activeHireControl
 )
 
 // ReplayActiveChain accepts only the qualified October and November controls. Clocks
@@ -330,6 +331,17 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	w := bytes.Clone(before["YTDATA.DAT"])
 	// BRUN starts with low byte 05. Startup negates TIMER, unlike helpers.
 	timing, mixed := mixedSchedules[mixedDay{profile, day}]
+	if profile == activeHireControl {
+		if day != 309 || len(w) != WorldRecords*RecordSize {
+			return row, fmt.Errorf("unsupported hire control")
+		}
+		balance, bok := integer([4]byte(w[treasuryOffset:]))
+		force, fok := integer([4]byte(w[3049*RecordSize+81:]))
+		owner, ook := integer([4]byte(w[3049*RecordSize+85:]))
+		if !bok || !fok || !ook || !(controlBalance(day, float64(balance)) && force == 0 && owner == 0 || balance == 100 && activeDeployment(2999, owner, force)) {
+			return row, fmt.Errorf("unsupported hire control")
+		}
+	}
 	early, _ := timing.seconds()
 	startup := qbrng.New(5)
 	startup.RandomizeMBF(portSingleBytes(-early))
@@ -340,7 +352,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		ports.Days = append(ports.Days, stamp)
 		ports.TimerMinutes = append(ports.TimerMinutes, minute)
 	}
-	block, _, err := portEconomy(w, ports, portProfile{survivor: true, hiring: true, titled: true, midnight: timing.midnight})
+	block, _, err := portEconomy(w, ports, portProfile{survivor: true, hiring: true, titled: true, midnight: timing.midnight, hireControl: timing.hireControl})
 	if err != nil {
 		return row, err
 	}
@@ -364,7 +376,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	}
 	if timing.forecast {
 		timing.budget = newDeletionClock(before, players, deleted, day)
-		if profile == activeDeleteAward && day == 309 {
+		if (profile == activeDeleteAward || profile == activeHireControl) && day == 309 {
 			// Five original messages plus retained copies in diagnostic runs.
 			mail := before["YTRMSG.DAT"]
 			if len(mail)%86 != 0 {
@@ -380,6 +392,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	copy(w[RecordSize:], players)
 
 	var execution *awardExecution
+	var singleTick *[4]byte
 	var home, tail []ContinuationClock
 	if !mixed {
 		home, tail = activeClocks(day, profile)
@@ -392,15 +405,23 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		tail = timing.tail(day, m.Seeds)
 		if timing.budget != nil {
 			row.forecast = timing.budget
-			execution = timing.budget.award
+			// These controls use the same predicted mobile clocks. Their
+			// alternative tails are qualified only at the single late tick.
+			if profile == activeHireControl {
+				timer := timing.budget.read()
+				singleTick = &timer
+				tail = nil
+			} else {
+				execution = timing.budget.award
+			}
 		}
 	}
 	award := ActiveResult{Players: w[RecordSize : 51*RecordSize]}
-	l, candidate, err := hiringTail(w, EvolvedTailInputs{State: m.FinalState, Helpers: tail}, &award, execution)
+	l, candidate, err := hiringTail(w, EvolvedTailInputs{State: m.FinalState, Helpers: tail}, &award, execution, singleTick)
 	if err != nil {
 		return row, err
 	}
-	if (award.Winner != 0) != (profile == activeJackpot && day == 309 || timing.award) {
+	if singleTick == nil && (award.Winner != 0) != (profile == activeJackpot && day == 309 || timing.award) {
 		return row, fmt.Errorf("unexpected award outcome")
 	}
 	scorePlayers(w, w[RecordSize:51*RecordSize], deleted)
@@ -489,6 +510,8 @@ func activeDeployment(sector, owner, force int) bool {
 		return owner == 3 && force == 100
 	}
 	switch sector {
+	case 2999:
+		return owner == 44 && (force == 1 || force == 10 || force == 50 || force == 100)
 	case 2364:
 		return owner == 3 && (force == 100 || force == 97437 || force == 350 || force == 90)
 	case 250:

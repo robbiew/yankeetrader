@@ -118,7 +118,7 @@ func checkFollow(t *testing.T, key string, d observation, row ActiveDay) {
 				t.Fatalf("live strike arrival %+v", row.arrival)
 			}
 			stops.check(t, "5a25", row.arrival.state)
-			checkLiveStrike(t, key, d.Before["YTDATA.DAT"], row.arrival, seed)
+			checkLiveStrike(t, key, d.Before["YTDATA.DAT"], row.arrival, row.Seeds)
 			if stream.State() != row.BeforeFighters {
 				t.Fatal("leader strike order")
 			}

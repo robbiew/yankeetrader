@@ -3267,9 +3267,67 @@ cmp "$scratch/live_strike.json" internal/qbmaint/testdata/live_strike.json
 go test -count=1 ./internal/qbmaint -run 'TestAward|TestActiveFollow|TestPursuitRollover'
 ```
 
-These checks establish exact positions relative to the shared write.
-Predicting it from launch, timing subsequent mail processing and
-crossing a tick in the lottery remain open.
+### Strike launch and hiring controls
+
+The private strike replay starts at the November launch with a 60-byte
+mount and 2,000,000 cycles/ms. Move player 3 to sector 2322 for the
+separate foreground observation. Store DOS call identity, returned byte
+count, stack, core work and cursor offset. Core work includes the
+observed interrupts and decoder restarts. Neither strike supplies a
+starting position. The scheduler computes the first TIMER, loader
+deadline, transfer debits and cursor waits, then carries the same event
+queue into the route search.
+
+Both sector 2321 and 2559 match hashes covering 22,176 positions each
+before the report write. The test checks all 39 helper clocks and reseeds
+per run against the active replay and uses the final computed seed for
+travel. Cycle 112474843 is now a result. The original instruction and
+service observations still check the fights and first mail calls. This
+does not predict arbitrary foreground work or other rates.
+
+**November 5 hiring.** Start with the unmodified six-file day-309 award
+input at 00:00:02. Change only the balance in record 3053 at offset 89,
+or keep 100 credits and place T’s fighters in sector 2999. Go uses
+the last mobile tick for the remaining draws. The number of calls follows
+placement, movement, mine and lottery decisions. Compare the resulting
+helper families and timers against DOS. All 66 calls across these eight
+controls land on BIOS tick 37, including the two-draw mine helper.
+
+| Balance | Sector 2999 | Observed result |
+| ---: | --- | --- |
+| 90 | Empty | Tax 9, no hire |
+| 200 | Empty | Tax 20, one group of 2 |
+| 900 | Empty | Tax 90, one group of 9 |
+| 1,000 | Empty | Tax 100, ten groups of 1 |
+| 100 | 1 or 10 | T’s fighters desert and activate in the descending scan |
+| 100 | 50 or 100 | T keeps the garrison |
+
+The ten-group run includes a pickup of 4,287,577 fighters from
+Mercenary Base and a fatal mine at 712. The printed score is
+438,492,290 with rank 1630082.86%. The observed result is consistent
+with adding sector points in ascending order in SINGLE precision,
+using the accumulator for the percentage and printing eight significant
+digits in the nine-digit score field. Six additional controls change
+the initial patrol in sector 2368 from 97,337 to 97,338 through 97,343.
+These distinguish per-sector rounding from a single conversion of the
+total. All 14 controls match all six final file hashes. The six patrol
+controls use repeated clean DOS runs. The other eight compare clean
+and service-observed runs. Exact cycle positions for these alternative
+tails remain unqualified. The original 57 award schedules are separate.
+
+Use fresh filenames with the pinned host and Frida setup above.
+
+```sh
+python3 scripts/recover_strike_launch.py --frida-module "$FRIDA_MODULE" "$scratch/strike_launch.gz"
+gzip -dc "$scratch/strike_launch.gz" | shasum -a 256
+python3 scripts/recover_hiring_controls.py --frida-module "$FRIDA_MODULE" "$scratch/hiring_controls.json"
+cmp "$scratch/hiring_controls.json" internal/qbmaint/testdata/hiring_controls.json
+go test -count=1 ./internal/qbmaint -run 'TestActiveFollow/hunt|TestStrikeLaunch|TestAwardHiring'
+```
+
+The launch digest covers the decompressed work and two position hashes.
+Both fixture digests are pinned in the tests. No new public fingerprints
+or save fields are added.
 
 ### Radio timing holdouts
 

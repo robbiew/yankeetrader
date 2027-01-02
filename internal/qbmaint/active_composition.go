@@ -266,11 +266,17 @@ func rankBoard(board, p []byte, x, merc int, teams []byte) []byte {
 		rows = append(rows, fmt.Sprintf("%3d  %6.2f%%  %15s   %s%7d    %-30s", i+1, percent(v.score), comma(v.score), label, v.ports, v.name))
 	}
 	lines := strings.Split(string(board), "\r\n")
+	// The nine-digit Mercenary field prints eight significant digits.
+	// The percentage still uses the unformatted SINGLE score.
+	printedMerc := merc
+	if merc >= 100000000 && merc < 1000000000 {
+		printedMerc = (merc + 5) / 10 * 10
+	}
 	mercPercent := fmt.Sprintf("%6.2f", percent(merc))
 	if len(mercPercent) > 6 {
 		mercPercent = "%" + mercPercent
 	}
-	lines[len(lines)-3] = fmt.Sprintf("  %15s  %7.2f%%    %15s  %s%%", comma(x), percent(x), comma(merc), mercPercent)
+	lines[len(lines)-3] = fmt.Sprintf("  %15s  %7.2f%%    %15s  %s%%", comma(x), percent(x), comma(printedMerc), mercPercent)
 	// Only two team slots are admitted. Their percentages use the leading
 	// team total, independently of the player and faction percentages.
 	ids := []int{1, 2}

@@ -22,9 +22,10 @@ func (ticks timerSeries) at(ordinal int, initial float32) float32 {
 // determines the number and order of calls, including all candidate retries.
 // Explicit series take precedence over single-transition schedules.
 type mixedTiming struct {
-	forecast bool
-	budget   *deletionClock
-	midnight *midnightTiming
+	hireControl bool
+	forecast    bool
+	budget      *deletionClock
+	midnight    *midnightTiming
 	// The clock carries across all port slots and then occupied planets only.
 	economyTicks          timerSeries
 	helperTicks           [2]timerSeries
@@ -55,6 +56,7 @@ func scanTiming(first int) mixedTiming {
 var mixedSchedules = map[mixedDay]mixedTiming{
 	{activeDelete, 310}:         {forecast: true, moves: 3},
 	{activeDeferredDelete, 312}: {forecast: true, moves: 4, mineAfter: 4, selection: true},
+	{activeHireControl, 309}:    {forecast: true, hireControl: true},
 	{activeDeleteAward, 309}:    {forecast: true, moves: 3, selection: true, award: true},
 	{activeDeleteAward, 310}:    {forecast: true, moves: 4, selection: true},
 

@@ -738,10 +738,15 @@ through the lottery. All 57 runs agree at every position. [Formatting and moveme
 now cover seven casualty counts, 301 movement services and two separate
 live leader controls for arrival RNG and file equality.
 [Award scans and strike timing](yt-maint/ACTIVE_CHAIN.md#award-scans-and-live-strike-timing)
-rebuild the 15,093 remaining scan services and match both live fights
-from the measured pre-search write to the first mail call. Next derive
-that write position from launch, vary the hire balance and desertion
-outcome, derive lottery work and qualify a lottery crossing a tick. Test
+rebuild the 15,093 remaining scan services.
+[Launch and hiring controls](yt-maint/ACTIVE_CHAIN.md#strike-launch-and-hiring-controls)
+now predict the pre-search write from launch with a third hunt’s
+measured work. Both fights agree through the first mail service.
+Four alternate balances, two defections, two retained garrisons and
+six score variations match all six files. Next derive the pre-search
+work from world state, time the alternate hiring and defection paths
+across tick boundaries, extend the mail path and qualify a lottery
+crossing a tick. Test
 other fleet layouts, rates and the October award before extending the
 public fingerprint list.
 Derive the shorter message paths independently of their measured
