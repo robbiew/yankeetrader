@@ -724,11 +724,14 @@ five early readings on the November award route. All 57 cases match
 sender/body controls excluded from calibration. [Award service work](yt-maint/ACTIVE_CHAIN.md#award-service-work)
 replaces report-entry interpolation and the fixed post-death retry cost
 on this route. Eight direct work replays reproduce 338,452 DOS service
-positions. With two shared paths, 16,133 of 16,416 retry intervals agree
-within one cycle. Next derive the guest path from candidate and RNG state,
-move interrupt and decoder restart charges to the predicted deadlines,
-and derive the two fixed launch boundaries. Test other fleet layouts
-and rates before extending the public fingerprint list. Derive hiring and
+positions. [Candidate execution](yt-maint/ACTIVE_CHAIN.md#candidate-execution-and-interrupts)
+now derives 306 service triples per run from sector and RNG state and
+reschedules mobile IRQ0 and decoder restarts. Across 57 cases, report
+entry is exact and 16,339 of 16,416 retry intervals agree within one
+cycle. Next isolate the first divergence in shared setup, economy and
+non-candidate mobile work, including its effect on clipped I/O. Derive
+the two fixed launch boundaries and test other fleet layouts and rates
+before extending the public fingerprint list. Derive hiring and
 lottery timing across a tick before extending to other launches or the
 October award.
 Derive the shorter message paths independently of their measured

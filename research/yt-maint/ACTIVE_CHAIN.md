@@ -2925,7 +2925,7 @@ original mobile path. The other six paths never enter prediction.
 The 57 cases include the two source cases and six sender/body variants.
 They were already observed before this work.
 
-All 57 report entries agree within one cycle. Of 16,416 retry intervals,
+In the original shared-path baseline, all 57 report entries agree within one cycle. Of 16,416 retry intervals,
 8,971 are exact and 16,133 agree within one cycle. The largest interval
 error is 1,933 cycles and the largest mobile position error is 13,171.
 All 19,266 clock readings and 342 output hashes agree. Decoder restarts
@@ -2940,6 +2940,68 @@ mkdir -p "$scratch/packed"
 python3 scripts/recover_pursuit_work.py "$scratch/work" --frida-module "$FRIDA_MODULE"
 python3 scripts/recover_pursuit_work.py "$scratch/work" --pack "$scratch/packed"
 go test -count=1 ./internal/qbmaint -run 'TestAward|TestPursuitRollover|TestDeletionClock'
+```
+
+### Candidate execution and interrupts
+
+The November 5 day-309 forecast now replaces the candidate work in the
+shared mobile path. The scope remains 2,000,000 cycles/ms, a 60-byte
+mount and the award fleet at ticks 36 and 37. The baseline above is
+retained for comparison.
+
+**Guest work.** Defer advancing TIME at caller 3284h until the draw
+selects a sector. Use the post-draw 24-bit state to count normalization
+shifts (five dispatches per leading zero with a byte shortcut), the
+3000 multiplier's low product, rounding and alignment for adding one
+and then 51. The later TIMER path adds 38 dispatches. Seek through
+read entry takes 27 dispatches plus 136 extra REP iterations.
+
+Groups 1–7 already have targets. After the death, groups 8–19 exhaust
+25 attempts each. Count the scan of players 2–51 on a private copy of
+the RNG. Each slot contributes 332 instructions plus index width,
+carry and draw-dependent work. Account for cold entry, the two cloak
+comparisons at slots 3 and 44 (including a matching high word), and
+the attempt limit. The terminal paths use route-specific dispatch
+counts for travel and overrides. The last TIME closes the observation
+before its seek. This gives seven preferred paths, 288 retries and
+11 transitions to travel per run. Fixed dispatch counts describe this
+route only.
+
+**Scheduling.** Remove the original mobile decoder overhead before
+moving work. In `mobile_exits.gz` the low six bits count failed grant
+decrements, bit six marks one before the cursor writes and bit seven
+marks IRQ0 (vector 8 nesting 1Ch, 1,480 cycles). Only the zero-copy
+mask enters prediction. Advance the PIC queue through foreground work
+on each side of cursor I/O, scheduling the interrupt and decoder exits
+where the new grants expire. A clipped cursor write leaves a one-cycle
+failed check only while the millisecond still has budget.
+
+**DOS checks.** Eight paired clean and instrumented runs reuse the
+inputs above. Three more pairs sample instruction dispatch and REP
+counts in 52 service intervals. Acquisition requires identical files
+and logs. Packing checks the original service work and position digests,
+helper observations and six output hashes. The test projection retains
+sector numbers from DOS seek offsets, decoder masks and dispatch summaries.
+All 2,448 sectors and 7,344 foreground costs agree. With each control's
+other measured work, replacing the triples and rescheduling the mobile
+span reproduces all 338,452 service positions across the eight runs.
+
+With shared work across the original 57 cases, all report entries,
+19,266 helper readings and 342 output hashes agree. Of 16,416 retry
+intervals, 16,319 are exact and 20 more differ by one cycle. The worst
+interval error is 1,933 cycles and the largest mobile position error is
+9,388 cycles. The remaining 77 larger interval differences are open.
+Setup, economy and other mobile paths still reuse observed work. The two
+launch boundaries and the final-tick assumption for the seven hiring
+and lottery samples remain. No new public starts are admitted.
+
+Use fresh scratch directories and the same pinned observer as above.
+
+```sh
+mkdir -p "$scratch/packed"
+python3 scripts/recover_candidate_paths.py "$scratch/candidates" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_candidate_paths.py "$scratch/candidates" --pack "$scratch/packed"
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestDeletionClock'
 ```
 
 ### Radio timing holdouts

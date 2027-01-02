@@ -331,7 +331,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		}
 		var c ContinuationClock
 		if budget != nil && budget.award != nil {
-			at, err := budget.award.next(family)
+			at, err := budget.award.next(family, caller)
 			if err != nil {
 				return 0, err
 			}
@@ -521,11 +521,12 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 				attempts = 25
 			}
 			candidate, candidateDraws := 0, 0
-			for range attempts {
+			for attempt := 1; attempt <= attempts; attempt++ {
 				candidate, e = helper(1, 0x3284, 3000)
 				if e != nil {
 					return fail(e.Error())
 				}
+				candidateState := rng.State()
 				if get(51+candidate, 81) > 1 && get(51+candidate, 85) != -1 || get(51+candidate, 93) > 1 {
 					preferred = candidate
 				}
@@ -541,6 +542,15 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 							preferred = candidate
 							break
 						}
+					}
+				}
+				if budget != nil && budget.award != nil && budget.award.pending {
+					if !revenge || (g >= 8 && (preferred != 0 || candidateDraws != attempt*50)) || (g < 8 && candidateDraws != 0) {
+						return fail("incomplete candidate scan")
+					}
+					cloak := [2]float32{float32(number(3, 125)), float32(number(44, 125))}
+					if err := budget.award.candidate(candidateState, candidate, g, attempt, cloak); err != nil {
+						return fail(err.Error())
 					}
 				}
 				if preferred != 0 {
@@ -782,7 +792,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		return fail("unconsumed phase helper clocks")
 	}
 	stats.FinalState = rng.State()
-	if budget != nil && budget.award != nil && len(budget.positions) != 331 {
+	if budget != nil && budget.award != nil && (len(budget.positions) != 331 || !budget.award.complete()) {
 		return fail("incomplete award pursuit")
 	}
 	return work, stats, nil

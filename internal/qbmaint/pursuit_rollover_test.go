@@ -88,17 +88,17 @@ func TestPursuitRolloverDOS(t *testing.T) {
 		if delta(burst[42]+7664, trace.Message) > 12 {
 			t.Error(key, "message position")
 		}
-		if delta(day.forecast.reportStart, trace.Burst[0][0]) > 1 {
-			t.Error(key, "entry error exceeds one cycle")
+		if day.forecast.reportStart != trace.Burst[0][0] {
+			t.Error(key, "entry mismatch")
 		}
 		burstDrift = max(burstDrift, delta(day.forecast.reportStart, trace.Burst[0][0]))
 	}
 	t.Log("maximum entry and pursuit drift", burstDrift, peak)
 	t.Log("retries, exact, within one cycle, maximum error", retries, exact, within, retryDrift)
-	if retries != 57*288 || exact < 8971 || within < 16133 || retryDrift > 1953 {
+	if retries != 57*288 || exact < 16319 || within < 16339 || retryDrift > 1953 {
 		t.Fatal("retry accuracy regression")
 	}
-	if peak > 14_000 {
+	if peak > 9_400 {
 		t.Fatal("excessive pursuit drift")
 	}
 }
