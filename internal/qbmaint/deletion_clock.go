@@ -4,13 +4,13 @@ package qbmaint
 // 2,000,000 cycles/ms launch. The budget follows the simulated path.
 // No helper ordinal, observed clock value or after file selects a tick.
 type deletionClock struct {
-	players              playerScanCost
-	cycles               int64
-	previous             uint16
-	loaded               bool
-	positions            []int64
-	award, reportPending bool
-	reportStart          int64
+	players     playerScanCost
+	cycles      int64
+	previous    uint16
+	loaded      bool
+	positions   []int64
+	award       *awardExecution
+	reportStart int64
 }
 
 func newDeletionClock(before map[string][]byte, players []byte, deleted [52]bool, day int) *deletionClock {
@@ -39,12 +39,7 @@ func (c *deletionClock) timer(caller uint16) [4]byte {
 		c.cycles += 760_000
 	case 0x3284:
 		if caller == 0x3284 {
-			if c.reportStart != 0 {
-				// The post-death candidate search follows the shorter retry path.
-				c.cycles += 22_100
-			} else {
-				c.cycles += 22_200
-			}
+			c.cycles += 22_200
 		}
 	case 0x320a, 0x31a3:
 		c.cycles += 1_700
@@ -65,18 +60,10 @@ func (c *deletionClock) travel(expanded, entered int) {
 	// route short. Only actual arrivals incur the interception scan.
 	c.cycles += 260_000 + 1370*int64(expanded) + 34_500*int64(entered)
 	// The first route includes the one-time sector table load.
-	// This aggregate also absorbs 27k of accumulated drift on the
-	// award path. It is not an isolated measurement of the loader.
+	// This aggregate includes other accumulated drift.
 	if !c.loaded {
 		c.cycles += 10_627_000
 		c.loaded = true
-	}
-	if c.reportPending {
-		c.reportPending = false
-		c.reportStart = awardReportStart(c.cycles)
-		if c.reportStart != 0 {
-			c.cycles = awardReportEnd(c.reportStart)
-		}
 	}
 	c.previous = 0
 }
@@ -94,6 +81,5 @@ func (c *deletionClock) ship(rounds int, killed bool) {
 	c.cycles += 365_000 + 1060*int64(rounds)
 	if killed {
 		c.cycles += 12_250_000
-		c.reportPending = c.award
 	}
 }

@@ -56,6 +56,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		return nil, EvolvedOccupiedMobileStats{}, fmt.Errorf("%s: %s", context, s)
 	}
 	budget := timing.budget
+	aggregate := budget != nil && budget.award == nil
 	mixed := mode == activeChild && (budget != nil || timing.firstLate > 0 || len(timing.helperTicks[0]) > 0)
 	if len(before) != WorldRecords*RecordSize || in.State > 0xffffff || len(in.Helpers) > 256 || mixed != (len(in.Helpers) == 0) {
 		return fail("world/state/clock extent")
@@ -329,7 +330,16 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 			return 0, fmt.Errorf("helper exhaustion or bound")
 		}
 		var c ContinuationClock
-		if budget != nil {
+		if budget != nil && budget.award != nil {
+			at, err := budget.award.next(family)
+			if err != nil {
+				return 0, err
+			}
+			budget.cycles = at
+			budget.positions = append(budget.positions, at)
+			budget.reportStart = budget.award.report
+			c = ContinuationClock{family, caller, budget.read()}
+		} else if budget != nil {
 			c = ContinuationClock{family, caller, budget.timer(caller)}
 		} else if mixed {
 			calls[family]++
@@ -352,7 +362,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		}
 		return n, nil
 	}
-	if budget != nil {
+	if aggregate {
 		budget.cycles += 3090 * int64(links[1][0])
 	}
 	put(51+links[1][0], 93, 0)
@@ -435,7 +445,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 	var e error
 	preferred := 0
 	if revenge {
-		if budget != nil {
+		if aggregate {
 			budget.cycles += 185_000
 		}
 		preferred = get(2, 57)
@@ -648,7 +658,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 					if stats.damageRounds == 0 && event.damageRounds > 0 {
 						stats.firstDamage = event.firstDamage
 					}
-					if budget != nil {
+					if aggregate {
 						budget.ground(event.destroyed)
 					}
 					stats.rounds += event.rounds
@@ -683,7 +693,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 					for _, line := range news {
 						stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "ship", Group: g + 1, Sector: s, news: line})
 					}
-					if budget != nil && len(news) > 0 {
+					if aggregate && len(news) > 0 {
 						// Ordinary scans include one detection draw per player.
 						rounds := stream.draws
 						if strike == 0 {
@@ -721,7 +731,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 				}
 				scans += 50
 			}
-			if budget != nil {
+			if aggregate {
 				budget.travel(expanded, len(entered))
 			}
 			stats.Entered = append(stats.Entered, entered)
@@ -772,5 +782,8 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		return fail("unconsumed phase helper clocks")
 	}
 	stats.FinalState = rng.State()
+	if budget != nil && budget.award != nil && len(budget.positions) != 331 {
+		return fail("incomplete award pursuit")
+	}
 	return work, stats, nil
 }

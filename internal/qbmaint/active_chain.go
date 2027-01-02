@@ -364,7 +364,18 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	}
 	if timing.forecast {
 		timing.budget = newDeletionClock(before, players, deleted, day)
-		timing.budget.award = profile == activeDeleteAward && day == 309
+		if profile == activeDeleteAward && day == 309 {
+			// Five original messages plus retained copies in diagnostic runs.
+			mail := before["YTRMSG.DAT"]
+			if len(mail)%86 != 0 {
+				return row, fmt.Errorf("partial award message")
+			}
+			path, err := awardPath(len(mail)/86 - 5)
+			if err != nil {
+				return row, err
+			}
+			timing.budget.award = startAward(path)
+		}
 	}
 	copy(w[RecordSize:], players)
 

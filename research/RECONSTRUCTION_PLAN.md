@@ -721,10 +721,14 @@ now separate 50 player slots and four cleanup intervals per deletion.
 [Pursuit rollover](yt-maint/ACTIVE_CHAIN.md#pursuit-rollover) resolves the
 five early readings on the November award route. All 57 cases match
 19,266 helper readings and 342 output hashes, including six changed
-sender/body controls excluded from calibration. Next derive the earlier
-combat paths that determine report entry and replace the fitted retry
-charge with per-candidate costs. Test new work offsets and launch phases
-before extending the public fingerprint list. Derive hiring and
+sender/body controls excluded from calibration. [Award service work](yt-maint/ACTIVE_CHAIN.md#award-service-work)
+replaces report-entry interpolation and the fixed post-death retry cost
+on this route. Eight direct work replays reproduce 338,452 DOS service
+positions. With two shared paths, 16,133 of 16,416 retry intervals agree
+within one cycle. Next derive the guest path from candidate and RNG state,
+move interrupt and decoder restart charges to the predicted deadlines,
+and derive the two fixed launch boundaries. Test other fleet layouts
+and rates before extending the public fingerprint list. Derive hiring and
 lottery timing across a tick before extending to other launches or the
 October award.
 Derive the shorter message paths independently of their measured

@@ -2804,7 +2804,7 @@ Individual costs do not always add exactly. Across the 40 scans the
 largest absolute errors were 2,262 cycles for a slot and 1,983 at port
 one. The ten jackpot edits qualify scan timing and write counts only.
 
-For pursuit, the first route budget includes a 27,000-cycle adjustment
+For pursuit, the original first route budget included a 27,000-cycle adjustment
 for accumulated error on the original award route. The extended mail
 cases append copies of message D without changing its participants.
 Initial sweeps used 10, 20, 30, 40 and 50 copies. After calibration,
@@ -2827,6 +2827,10 @@ go test -count=1 ./internal/qbmaint -run TestDeletionClockDOS
 ```
 
 ### Pursuit rollover
+
+This section records the earlier calibration and its regression controls.
+[Award service work](#award-service-work) supersedes the interpolation
+and flat retry charge. The isolated write-burst comparison remains a test.
 
 For the November 5 day-309 award route at 00:00:02, 2,000,000 cycles/ms
 and 60 mount bytes, the last fatal encounter prints a report before
@@ -2874,6 +2878,68 @@ accuracy guarantee. Only the unmodified start is publicly admitted.
 python3 scripts/recover_pursuit_rollover.py "$scratch/rollover" --frida-module "$FRIDA_MODULE"
 python3 scripts/recover_pursuit_rollover.py "$scratch/pursuit_rollover.json.gz" --pack "$scratch/rollover"
 go test -count=1 ./internal/qbmaint -run 'TestDeletionClock|TestPursuitRollover|TestAwardReport'
+```
+
+### Award service work
+
+**Scope.** The November 5 award replay now derives report entry and
+each retry interval from work between DOS services. This removes the
+26-point entry curve and the 22,100-cycle charge for this route.
+The normal-core counts still come from native execution. Two fixed
+boundaries remain at 2,000,000 cycles/ms and 60 mount bytes, the first
+startup TIMER at 15,735,898 and the pending loader callback at 21,560,361.
+Other deletion profiles retain their existing timing models.
+
+**Acquisition.** Reuse the day-309 inputs from the rollover sweep.
+Repeat eight controls with the pinned DOSBox Staging observer. Require
+identical files and logs between clean and observed runs, then compare
+the six hashes and 331 mobile samples against the retained control.
+For each DOS service record AH, actual returned bytes, stack site,
+outer normal-core cycles including nested execution, and the core offset
+of any four external VGA cursor writes. The observer excludes external
+I/O from core work. The 12-byte little-endian rows in `pursuit_work.gz`
+contain no service positions, tick values or measured I/O delays.
+The test archive holds the six additional paths and a digest of every
+run's sequence of absolute DOS positions as little-endian uint32 values.
+
+**Accounting.** Advance the existing PIC queue through text-mode lines,
+frame changes, PIT and loader events. A read charges at most 1,953 cycles
+for port 33, limited by the available slice. Each transferred byte costs
+four cycles up to the end of the millisecond. At the cursor offset,
+charge four writes of 1,465 cycles each, clipped together to that slice.
+Add the remaining core work. The last close followed by a one-byte
+write at SP 37598 marks report entry. A candidate retry runs from
+one mobile TIME service through a seek and a 137-byte read to the next
+TIME service. Its cost varies with the execution path and available
+I/O budget. The seven hiring and lottery tail samples still use the
+final mobile tick.
+
+**Two different checks.** With each run's own work, all 338,452 DOS
+positions agree exactly, including 2,304 candidate intervals across
+0, 10, 11, 24, 37, 39, 43 and 50 extra messages. These are reconstructions
+from observed core work. To predict the full sweep, Go uses only the
+zero and 50-copy paths. Repeat the mail-retention quartet and ownership
+cleanup pair for each extra message, keeping the final loop exits
+separate. Use the nearer endpoint's port and economy work and the
+original mobile path. The other six paths never enter prediction.
+The 57 cases include the two source cases and six sender/body variants.
+They were already observed before this work.
+
+All 57 report entries agree within one cycle. Of 16,416 retry intervals,
+8,971 are exact and 16,133 agree within one cycle. The largest interval
+error is 1,933 cycles and the largest mobile position error is 13,171.
+All 19,266 clock readings and 342 output hashes agree. Decoder restarts
+and interrupt service remain in their original core intervals when work
+is reused. Predicting those paths independently and validating other
+routes and launch rates remain open. Public admission stays unchanged.
+
+Use empty scratch directories for the raw captures and packed output.
+
+```sh
+mkdir -p "$scratch/packed"
+python3 scripts/recover_pursuit_work.py "$scratch/work" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_pursuit_work.py "$scratch/work" --pack "$scratch/packed"
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestPursuitRollover|TestDeletionClock'
 ```
 
 ### Radio timing holdouts
