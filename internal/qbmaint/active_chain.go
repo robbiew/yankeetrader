@@ -379,6 +379,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	}
 	copy(w[RecordSize:], players)
 
+	var execution *awardExecution
 	var home, tail []ContinuationClock
 	if !mixed {
 		home, tail = activeClocks(day, profile)
@@ -391,15 +392,11 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		tail = timing.tail(day, m.Seeds)
 		if timing.budget != nil {
 			row.forecast = timing.budget
-			if a := timing.budget.award; a != nil {
-				if err := a.scheduleTail(tail); err != nil {
-					return row, err
-				}
-			}
+			execution = timing.budget.award
 		}
 	}
 	award := ActiveResult{Players: w[RecordSize : 51*RecordSize]}
-	l, candidate, err := hiringTail(w, EvolvedTailInputs{State: m.FinalState, Helpers: tail}, &award)
+	l, candidate, err := hiringTail(w, EvolvedTailInputs{State: m.FinalState, Helpers: tail}, &award, execution)
 	if err != nil {
 		return row, err
 	}

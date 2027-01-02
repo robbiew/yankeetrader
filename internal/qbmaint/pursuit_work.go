@@ -269,27 +269,25 @@ func awardAppends(path []awardService, extra int) error {
 	return nil
 }
 
-// Schedule from the final retry, including the last travel scan. Only
-// the entry to the last lottery helper is inside the observed interval.
-func (a *awardExecution) scheduleTail(clocks []ContinuationClock) error {
+// Keep the current TIME service pending until its draw has supplied
+// the target and the mutable world has supplied the movement route.
+func (a *awardExecution) nextTail(clocks []ContinuationClock, i int) error {
 	callers := [...]uint16{0x4546, 0x48cf, 0x48cf, 0x48cf, 0x53b4, 0x5442, 0x549f}
-	if !a.complete() || len(clocks) != len(callers) {
+	if len(clocks) != len(callers) || i != len(a.tailPositions) || i >= len(clocks) || len(a.path) == 0 || i == 0 && !a.complete() {
 		return fmt.Errorf("incomplete award tail")
 	}
-	for i := range clocks {
-		for len(a.path) > 0 && a.path[0].family() == 0 {
-			a.step()
-		}
-		if len(a.path) == 0 || clocks[i].Caller != callers[i] || clocks[i].Family != 1 || a.path[0].family() != 1 {
-			return fmt.Errorf("missing award tail helper %d", i)
-		}
-		a.tailPositions = append(a.tailPositions, a.at)
-		clocks[i].Timer = (&deletionClock{cycles: a.at}).read()
-		if i+1 < len(clocks) {
-			a.step()
-		}
+	if i > 0 {
+		a.step()
 	}
-	if len(a.path) != 1 || a.interrupts != 1 {
+	for len(a.path) > 0 && a.path[0].family() == 0 {
+		a.step()
+	}
+	if len(a.path) == 0 || clocks[i].Caller != callers[i] || clocks[i].Family != 1 || a.path[0].family() != 1 {
+		return fmt.Errorf("missing award tail helper %d", i)
+	}
+	a.tailPositions = append(a.tailPositions, a.at)
+	clocks[i].Timer = (&deletionClock{cycles: a.at}).read()
+	if i == len(clocks)-1 && (len(a.path) != 1 || a.interrupts != 1) {
 		return fmt.Errorf("unexpected lottery boundary")
 	}
 	return nil

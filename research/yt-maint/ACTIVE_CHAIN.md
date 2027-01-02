@@ -3137,15 +3137,14 @@ helper positions or BIOS ticks from the reference traces are inputs.
   Count both evaluations of the remaining strengths, the below-500
   branch, draw normalization and the appropriate loss increment.
   The word comparison with 500 costs one extra cycle for 501 and
-  three for 500. Cold binding, string work and decimal conversion of
-  the seven observed casualty counts are bounded measurements.
+  three for 500. The following milestone derives decimal conversion of the
+  seven observed casualty counts.
   Other combat strengths, shields and batch paths remain unqualified.
 * Replace the old terminal timestamp with the last candidate triple,
   all 25 final visits and the remaining foreground services. The
   leader arrives at 712 with no selected live ship. Carry the same
   interrupt queue through hiring, three Mercenary moves, selection
-  and both award draws. Stop on entry to the last call. The retained
-  suffix includes measured Mercenary route and reporting work.
+  and both award draws. Stop on entry to the last call. The following milestone replaces the measured movement costs.
 
 **Evidence.** Three paired clean and instrumented runs with 0, 2 and 50
 extra messages agree on logs and files within each pair. Check each
@@ -3170,8 +3169,55 @@ Check each search and combat service against normalized DOS work
 before relying on cumulative positions. Across 57 retained starts
 the 18,867 mobile positions and 399 later positions agree exactly.
 All seven later calls remain on tick 37. A rollover during hiring or
-lottery, a surviving target and other launch rates need new controls.
+lottery, live strike timing and other launch rates need new controls.
 These results leave playable maintenance and save formats unchanged.
+
+### Casualty formatting and Mercenary movement
+
+The day-309 award forecast now counts decimal conversion from the
+integer. The DOS runtime selects a power of ten by binary width.
+For the observed DOUBLE path, count six dispatches per remaining
+shift, six per subtraction (digit sum plus eleven final borrows)
+and three per printed digit. The first use adds 30 binding dispatches.
+The movement line also uses a shorter SINGLE path for the origin.
+Its high decimal group runs for 1139. The observer counts these loops
+directly in seven casualty reports and six movement fields.
+
+The scheduler waits for each target draw before charging its TIME
+service. The same FIFO search now serves both fleets. Compute the
+announcement, seek/read pairs and destination update from current
+force, origin, route, RNG state and cold entry. The final write resumes
+the descending scan at physical record origin + 50.
+
+| Origin | Target | Force | Visits | Services |
+| ---: | ---: | ---: | ---: | ---: |
+| 2368 | 426 | 97337 | 15 | 84 |
+| 1139 | 1789 | 1 | 35 | 120 |
+| 426 | 1865 | 97337 | 22 | 97 |
+
+The last movement reuses the first deposit. The test clears every
+foreground cost and cursor offset for these 301 services, preserves
+the DOS call identities and transfer sizes, then compares each rebuilt
+row to the retained normalized program. All 57 end-to-end controls
+still match at 19,266 helper positions and 342 output hashes. Fixed
+entry and string costs remain specific to these paths. Hiring,
+desertion, idle scans between movements and the lottery still depend
+on measured work. Other forces, layouts and clock crossings remain open.
+
+**Live strikes.** Two November 6 day-310 reruns use the original
+`hunt2321` and `hunt2559` inputs. Group 20 reaches player 3 after
+one and twelve hops respectively. In each case the selected sector
+equals the live position. Starting at the final candidate reseed,
+one draw plus 50 per candidate scan and 50 per visited sector gives
+fighter-entry states `742e68` and `f50da6`. The independent DOS
+`5a25` probes, all six output files and repeat controls agree. This
+verifies arrival and combat order separately from day-309 timing.
+The day-309 target remains dead. No save or playable change.
+
+```sh
+python3 scripts/verify_award_format.py --frida-module "$FRIDA_MODULE"
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestActiveFollow|TestPursuitRollover'
+```
 
 ### Radio timing holdouts
 

@@ -3443,8 +3443,13 @@ It counts 19 breadth-first searches and seven fighter battles, then
 schedules the final leader’s empty arrival, hiring, three Mercenary
 moves and lottery. All 19,266 helper positions match DOS, including
 399 after pursuit. These tails stay on tick 37. The timing model
-rejects a continuing fight once defender losses reach 512. Report formatting,
-setup, economy and later service paths still use measured work.
+rejects a continuing fight once defender losses reach 512.
+[Casualty formatting and Mercenary movement](research/yt-maint/ACTIVE_CHAIN.md#casualty-formatting-and-mercenary-movement)
+now calculate decimal conversion and all 301 services in three movements,
+including reactivation at sector 426. Fresh day-310 DOS checks confirm
+live leader strikes after one and twelve hops. Setup, economy, hiring,
+idle scans and lottery still use measured work. The live strikes have
+separate RNG and file checks, with cycle timing still open.
 The 56 modified starts remain test-only. Playable maintenance, saves and
 the public replay allowlist are unchanged.
 

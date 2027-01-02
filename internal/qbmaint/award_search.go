@@ -140,15 +140,11 @@ func (a *awardExecution) combat(group, force, fighters int, state uint32) error 
 	if err != nil {
 		return err
 	}
-	// Bounded entry, report formatting and string dispatches outside
-	// the fighter loop, including cold runtime binding on first use.
-	report := map[int]int64{3: 603, 125: 621, 444: 633, 104: 603, 272: 627, 4: 585, 48: 636}
-	if report[loss] == 0 {
-		return fmt.Errorf("unsupported casualty report")
+	// The first decimal conversion binds 30 additional dispatches.
+	if loss == 0 {
+		return fmt.Errorf("empty casualty report")
 	}
-	work += report[loss] + 1031 + 1243*boolCycle(group == 1)
-	// A two-digit loss copies one more word. The three-digit
-	// conversion also executes the short scan at 256 and above.
+	work += decimalWork(loss) + 1031 + 1273*boolCycle(group == 1)
 	work += boolCycle(loss >= 10 && loss < 100 || loss >= 256)
 	for i, e := range a.path {
 		if e.family() != 0 {

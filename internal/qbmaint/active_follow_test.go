@@ -113,6 +113,11 @@ func checkFollow(t *testing.T, key string, d observation, row ActiveDay) {
 			for range 1 + 50*(1+steps) {
 				stream.Float32()
 			}
+			target := map[string]int{"hunt2321": 2321, "hunt2559": 2559}[key]
+			if row.arrival != (leaderArrival{id: 3, target: target, current: target, state: stream.State()}) {
+				t.Fatalf("live strike arrival %+v", row.arrival)
+			}
+			stops.check(t, "5a25", row.arrival.state)
 			if stream.State() != row.BeforeFighters {
 				t.Fatal("leader strike order")
 			}

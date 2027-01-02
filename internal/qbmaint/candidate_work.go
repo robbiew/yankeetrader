@@ -41,10 +41,16 @@ func candidateAlignment(gap int) int64 {
 // TIME through the sector seek. The fixed dispatches include the three
 // extra string iterations. Only the November ticks 36 and 37 occur here.
 func candidateSelection(state uint32, candidate int, late bool) int64 {
-	work := int64(1618) + drawWork(state)
+	work := int64(1618) + targetWork(state, candidate) + travelAddress(candidate)
 	if late {
 		work += 38
 	}
+	return work
+}
+
+// Shared draw, multiply and INT(product)+1 before caller-specific addressing.
+func targetWork(state uint32, candidate int) int64 {
+	work := drawWork(state)
 	// Multiply the 24-bit draw by 3000. Only odd normalized mantissas
 	// leave the low product nonzero at 9b705 (3000 normalized ends in 8000h).
 	product := uint64(state) * 3000
@@ -65,17 +71,12 @@ func candidateSelection(state uint32, candidate int, late bool) int64 {
 			work += 3
 		}
 	}
-	// INT(product)+1, then +51 for the sector record. The final
-	// conversion shifts three instructions per unused mantissa bit.
-	a, b, c := bits.Len(uint(candidate-1)), bits.Len(uint(candidate)), bits.Len(uint(candidate+51))
-	work += candidateAlignment(a-1) + candidateAlignment(b-6) + 3*int64(24-c)
+	a, b := bits.Len(uint(candidate-1)), bits.Len(uint(candidate))
+	work += candidateAlignment(a - 1)
 	if a < 8 {
 		work++
 	}
 	if a != b {
-		work += 4
-	}
-	if max(b, 6) != c {
 		work += 4
 	}
 	return work
