@@ -3434,8 +3434,12 @@ now derive the first TIMER and loader deadline. DOS controls also check
 the second read directly, including a first read with zero budget at
 10,858 cycles/ms. All 16,416 retry intervals,
 57 report entries, 19,266 helper readings and 342 output hashes match DOS.
-Eight earlier mobile positions still differ by up to 9,388 cycles. The
-replay still uses two measured paths for setup, economy and travel.
+The [award heap and travel model](research/yt-maint/ACTIVE_CHAIN.md#award-heap-and-travel)
+matches all 18,867 mobile positions. It calculates the four DOS service
+costs for each of 482 sector visits from the route, force, RNG and
+fleet-specific branches. The first 457 visits feed the forecast. The
+last 25 are verified separately. Setup, economy, route searches and
+combat still use measured work.
 The 56 modified starts remain test-only. Playable maintenance, saves and
 the public replay allowlist are unchanged.
 

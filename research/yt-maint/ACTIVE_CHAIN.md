@@ -3062,6 +3062,64 @@ cmp "$scratch/boundary.json" internal/qbmaint/testdata/loader_boundary.json
 go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestNovember|TestLoaderBoundary'
 ```
 
+### Award heap and travel
+
+This replaces the travel path selection and resolves the eight early
+differences in the preceding day-309 forecast. It uses the same November
+5 award world, 60-byte mount and 2,000,000 cycles/ms.
+
+**Port heap and final cursor.** The two-copy case diverged during the
+port scan. Temporary string allocations wrap through seven usable
+spans. Each extra retained message adds three six-byte blocks to the
+third span and shifts the later live strings by 18 bytes. Run the same
+allocation walk as the November Base with the award layout and charge
+the change from the zero-copy layout at DATE, TIMER and the preceding
+read. This moves expensive coalescing work between DOS calls, changing
+the time available for disk I/O. The shared zero-copy service path
+still supplies the other work. Individual intermediate port service
+positions are not established as exact.
+
+The last cursor update before mobile entry can exhaust its grant.
+Rescheduling the write also charges the failed decoder decrement in
+the six cases that were one cycle early. Direct replay of a run's own
+work continues to use its recorded charge.
+
+**Travel.** Each sector visit contains two seek/read pairs. Each seek
+costs 27 dispatches and 136 additional REP iterations. The read paths
+include adding 51 to the sector, conversion to a physical record number,
+and comparisons of positive SINGLEs. Matching high words require another
+comparison. The second read normally scans 50 slots using a private
+copy of the RNG. The first seven groups intercept player 2 on the first
+draw at 712. The model includes cold entry, single-fighter and sector
+1 comparisons, and route-specific exit work. Fixed branch costs were
+inferred for this fleet. The formulas do not read stored travel costs.
+
+The forecast replaces 1,828 foreground costs for 457 visits in groups
+1–18 before applying the scheduler. The test clears those costs before
+regenerating them and compares every service against eight normalized
+DOS paths. Group 19 travels after helper 331. Its 25 visits and 100
+costs are checked separately up to the leader encounter. This leaves
+pathfinding, combat, setup and other service work dependent on the
+retained templates. Hiring and lottery still assume the last mobile tick.
+
+**Controls.** Clean and observed DOS runs with 0, 1, 2 and 50 extra
+messages must agree on files and logs. Verify the retained output
+hashes, mobile clocks and both original endpoint programs. Compare
+12,000 heap cursor positions (DATE, TIMER and seek at 1,000 ports in
+four worlds), the last cursor work, both sector seeks on all 19 routes
+and the final group's decoder-adjusted costs. Across all 57 retained
+cases, every mobile position (18,867), retry interval (16,416), report
+entry (57), clock reading (19,266) and output hash (342) matches.
+These controls do not extend the public allowlist.
+
+Use a new output file with the pinned observer.
+
+```sh
+python3 scripts/recover_award_travel.py --frida-module "$FRIDA_MODULE" "$scratch/travel.gz"
+cmp "$scratch/travel.gz" internal/qbmaint/testdata/award_travel.json.gz
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestCandidate|TestPursuitRollover|TestNovember'
+```
+
 ### Radio timing holdouts
 
 The November base launch at 14,750 cycles/ms and 60 mount bytes now

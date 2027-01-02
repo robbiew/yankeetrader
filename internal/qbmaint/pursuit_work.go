@@ -54,8 +54,8 @@ var awardPrograms = sync.OnceValues(func() ([]awardService, error) {
 })
 
 // Repeat the retained message quartet and the deletion scan pair. The
-// last record exits each loop through a different path. Use the nearer
-// endpoint for port work, then the original mobile path for every case.
+// last record exits each loop through a different path. Adjust the base port
+// scan for heap allocation work before replaying the mobile path.
 func awardPath(extra int) ([]awardService, error) {
 	if extra < 0 || extra > 50 {
 		return nil, fmt.Errorf("unsupported award mail workload")
@@ -69,10 +69,9 @@ func awardPath(extra int) ([]awardService, error) {
 		return base, nil
 	}
 	const (
-		retain  = 246   // write of last original message
-		cleanup = 6982  // write during ownership cleanup
-		port    = 7240  // first port TIMER
-		mobile  = 16617 // first mobile TIMER
+		retain  = 246  // write of last original message
+		cleanup = 6982 // write during ownership cleanup
+		port    = 7240 // first port TIMER
 		shift   = 4 * 50
 		total   = shift + 2*50
 	)
@@ -89,13 +88,27 @@ func awardPath(extra int) ([]awardService, error) {
 		out = append(out, long[first+2:first+4]...)
 	}
 	out = append(out, long[cleanup+total])
-	out = append(out, base[cleanup+1:port]...)
-	if extra <= 50-extra {
-		out = append(out, base[port:mobile]...)
-	} else {
-		out = append(out, long[port+total:mobile+total]...)
+	out = append(out, base[cleanup+1:]...)
+	original, changed := awardHeap(0), awardHeap(extra)
+	for j := range changed {
+		// Each port has DATE, TIMER, seek/write and seek/read. The
+		// next DATE buffer is allocated during the preceding read.
+		for k, cost := range changed[j].extra {
+			offset := 0
+			if k < 6 {
+				offset = -1
+			} else if k == 18 {
+				offset = 4
+			}
+			row := &out[port+6*extra+6*j+offset]
+			work := int64(row.Core) + cost - original[j].extra[k]
+			if work <= 0 {
+				return nil, fmt.Errorf("invalid port work at %d", j+1)
+			}
+			row.Core = uint32(work)
+		}
 	}
-	return append(out, base[mobile:]...), nil
+	return out, nil
 }
 
 const awardRate int64 = 2_000_000
@@ -109,6 +122,7 @@ type awardExecution struct {
 	mobile, pending                 bool
 	extra                           int
 	candidates, retries, interrupts int
+	travelGroups, travelSteps       int
 }
 
 func startAward(path []awardService) *awardExecution {
@@ -189,7 +203,15 @@ func (a *awardExecution) next(family int, caller uint16) (int64, error) {
 			a.pending = true
 			return at, nil
 		}
-		a.step()
+		// In the forecast only, reschedule the final cursor write.
+		// The zero-copy template has no restart here. Direct replays
+		// already include the original decoder charge.
+		if !a.mobile && len(a.path) > 3 && a.path[3].family() != 0 && a.path[0].Cursor != 0 {
+			a.mobileStep(a.path[0])
+			a.path = a.path[1:]
+		} else {
+			a.step()
+		}
 		if f != 0 {
 			if f != family {
 				return 0, fmt.Errorf("award helper family mismatch")
@@ -225,32 +247,4 @@ func awardAppends(path []awardService, extra int) error {
 		return fmt.Errorf("expected eight award appends, got %d", appends)
 	}
 	return nil
-}
-
-// Group 10 can end its search on either tick. For tick 37 reuse the
-// 50-copy route's 29 travel reads. Each set bit identifies one failed
-// decoder decrement in that source read (checked against candidate_paths).
-const travelRestarts = 0b10100101010101001010101010100
-const travelFirst = 18044 // mobile service offset of the first second-sector read
-
-func lateAwardTravel(afterCandidate []awardService) error {
-	programs, err := awardPrograms()
-	if err != nil {
-		return err
-	}
-	const longMobile = 42146 + 16917 // short program followed by long setup
-	// 41 services between the candidate triple and the first travel read.
-	for i := range 29 {
-		j := 41 + 4*i
-		src := programs[longMobile+travelFirst+4*i]
-		if j >= len(afterCandidate) || !travelRead(src) || !travelRead(afterCandidate[j]) {
-			return fmt.Errorf("unexpected late award travel read %d", i)
-		}
-		afterCandidate[j].Core = src.Core - uint32((travelRestarts>>i)&1)
-	}
-	return nil
-}
-
-func travelRead(e awardService) bool {
-	return e.Function == 63 && e.Size == 137 && e.Stack == 37614 && e.Cursor == 0
 }

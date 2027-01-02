@@ -727,12 +727,14 @@ on this route. Eight direct work replays reproduce 338,452 DOS service
 positions. [Candidate execution](yt-maint/ACTIVE_CHAIN.md#candidate-execution-and-interrupts)
 now derives 306 service triples per run from sector and RNG state and
 reschedules mobile IRQ0 and decoder restarts. [Award launch and retries](yt-maint/ACTIVE_CHAIN.md#award-launch-and-retries)
-derives the launch TIMER and loader deadline, accounts for eight message
-appends and selects travel work by tick. All 16,416 retries and 57
-report entries agree exactly. Next trace the eight early position
-differences at mobile helpers 1–2, starting with the two-copy case.
-Derive the travel reads independently of the two captured paths.
-Test other fleet layouts and rates
+covers the launch TIMER, loader deadline and eight message appends.
+[Award heap and travel](yt-maint/ACTIVE_CHAIN.md#award-heap-and-travel)
+resolves all eight early differences. All 18,867 mobile positions,
+16,416 retries and 57 report entries agree exactly. The 482 travel
+quartets per run have independent costs, including 25 tested beyond
+the last mobile helper. Next derive route-search and combat work,
+then carry scheduling through the final leader encounter. Test
+other fleet layouts and rates
 before extending the public fingerprint list. Derive hiring and
 lottery timing across a tick before extending to other launches or the
 October award.

@@ -51,14 +51,25 @@ func modelNovemberHeap(extraMessages int) heapScan {
 	spans[3][0] += shift
 	spans[3][1] += shift
 	spans[4][0] += shift
-	var scan heapScan
-	const last = len(spans) - 1
-	region, cursor := last, 0x9780+shift
-	// Counts from launch_io headers at the first TIMER, treating
-	// temporary strings as released. Only the initial three blocks in
-	// the last span precede this port's six DATE allocations.
 	blocks := novemberBlocks
 	blocks[2] += 3 * extraMessages
+	return scanPortHeap(spans[:], blocks[:], 0x9780+shift, false)
+}
+
+// Award mail and deletion leave two more free runs than the Base world.
+// Released date buffers count toward the last run on the next traversal.
+func awardHeap(extra int) heapScan {
+	shift := 18 * extra
+	spans := [][2]int{{0x9360, 0x95b6}, {0x95f6, 0x9620}, {0x9636, 0x9748 + shift},
+		{0x978a + shift, 0x97ac + shift}, {0x97c8 + shift, 0x9808 + shift},
+		{0x9828 + shift, 0x983e + shift}, {0x9842 + shift, 0xfc56}}
+	return scanPortHeap(spans, []int{23, 7, 32 + 3*extra, 6, 10, 2, 3}, 0x9854+shift, true)
+}
+
+func scanPortHeap(spans [][2]int, blocks []int, cursor int, award bool) heapScan {
+	var scan heapScan
+	last := len(spans) - 1
+	region := last
 	allocate := func(size int, cost, joins *int64) int {
 		walked := 0
 		if cursor+size > spans[region][1] {
@@ -70,19 +81,20 @@ func modelNovemberHeap(extraMessages int) heapScan {
 			if short {
 				*cost += 17
 			}
-			switch region {
-			case 0:
+			switch {
+			case region == 0:
 				*cost += 9 // two adjacent live descriptors
-			case 2:
+			case region == 2:
 				if size > spans[3][1]-spans[3][0] {
 					// A second live descriptor and another failed probe
 					// precede the last span (9f74 exit).
 					*cost += 9 + 13 + 2
 				}
-			case 3:
-				*cost += 2 // enter last span after using all four bytes
-			case last:
-				// Wrap without a free tail at 9f70.
+			case region == 3 && !award:
+				*cost += 2 // Base enters the last span
+			case region == 4 && award:
+				*cost += 3 * 9 // four consecutive live descriptors
+			case region == last:
 				if !short {
 					*cost += 5
 				}
