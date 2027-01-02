@@ -2,10 +2,11 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
+from checked_fixture import checked_fixture
 import export_initial_aux_fixture as e
 class AuxExport(unittest.TestCase):
  @classmethod
- def setUpClass(cls):cls.expected=e.build()
+ def setUpClass(cls):cls.expected=checked_fixture(e)
  def test_complete_six_file_inventory(self):
   self.assertEqual(json.loads(e.FIXTURE.read_text()),self.expected);self.assertEqual(len(self.expected['cases']),29)
   names={'YTDATA.DAT','YTNAME.DAT','YTNEWS.DAT','YTYNEWS.DAT','YTRMSG.DAT','YTSCORE.ASC'}

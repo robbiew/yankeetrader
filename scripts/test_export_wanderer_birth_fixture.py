@@ -2,11 +2,12 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
+from checked_fixture import checked_fixture
 import export_wanderer_birth_fixture as e
 
 class WandererBirthExport(unittest.TestCase):
  @classmethod
- def setUpClass(cls):cls.expected=e.build()
+ def setUpClass(cls):cls.expected=checked_fixture(e)
  def test_retained_fixture(self):
   self.assertEqual(json.loads(e.FIXTURE.read_text()),self.expected);self.assertEqual(len(self.expected['cases']),29)
   self.assertEqual(tuple(self.expected['excluded_later_encounters']),e.EXCLUDED)

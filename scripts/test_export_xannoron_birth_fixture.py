@@ -2,11 +2,12 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
+from checked_fixture import checked_fixture
 import export_xannoron_birth_fixture as e
 
 class XannoronExport(unittest.TestCase):
  @classmethod
- def setUpClass(cls):cls.expected=e.build()
+ def setUpClass(cls):cls.expected=checked_fixture(e)
  def test_complete_native_fixture(self):
   self.assertEqual(json.loads(e.FIXTURE.read_text()),self.expected);self.assertEqual(len(self.expected['cases']),32)
   for c in self.expected['cases']:self.assertEqual(len(bytes.fromhex(c['record_hex'])),137)

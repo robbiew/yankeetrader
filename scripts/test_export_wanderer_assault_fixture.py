@@ -2,10 +2,11 @@
 import base64,copy,gzip,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
+from checked_fixture import checked_fixture
 import export_wanderer_assault_fixture as e
 class AssaultExport(unittest.TestCase):
  @classmethod
- def setUpClass(cls):cls.expected=e.build()
+ def setUpClass(cls):cls.expected=checked_fixture(e)
  def test_native_chains_and_step_inventory(self):
   e.validate(json.loads(e.FIXTURE.read_text()),self.expected);self.assertEqual(len(self.expected['cases']),3)
   for c in self.expected['cases']:

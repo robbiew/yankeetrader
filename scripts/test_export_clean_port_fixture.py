@@ -1,11 +1,12 @@
 """Protect before-only inputs, complete native byte oracles and portable export."""
 import base64,copy,gzip,json,unittest
 from unittest.mock import patch
+from checked_fixture import checked_fixture
 import export_clean_port_fixture as e
 
 class CleanPortExport(unittest.TestCase):
  @classmethod
- def setUpClass(cls):cls.expected=e.build()
+ def setUpClass(cls):cls.expected=checked_fixture(e)
  def reject(self,change):
   d=copy.deepcopy(self.expected);change(d)
   with self.assertRaises(AssertionError):e.validate(d,self.expected)

@@ -1,11 +1,12 @@
 import base64, copy, gzip, unittest
 from unittest.mock import patch
 from pathlib import Path
+from checked_fixture import checked_fixture
 import export_evolved_port_fixture as e
 
 class PortableEvolvedPorts(unittest.TestCase):
     @classmethod
-    def setUpClass(cls): cls.expected=e.check()
+    def setUpClass(cls): cls.expected=checked_fixture(e)
     def reject(self,change):
         d=copy.deepcopy(self.expected);change(d)
         with self.assertRaises(AssertionError):e.validate(d,self.expected)
