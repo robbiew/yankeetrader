@@ -2,10 +2,11 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
+from checked_fixture import checked_fixture
 import export_late_clock_fixture as e
 class LateExport(unittest.TestCase):
  @classmethod
- def setUpClass(cls):cls.expected=e.build()
+ def setUpClass(cls):cls.expected=checked_fixture(e)
  def test_complete_six_file_and_encounter_inventory(self):
   self.assertEqual(json.loads(e.FIXTURE.read_text()),self.expected);self.assertEqual(len(self.expected['cases']),3)
   for c in self.expected['cases']:

@@ -10,8 +10,12 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Go tests, evidence and terminal smoke
+  validate-suites:
+    name: validate / ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [go, game-evidence, runtime-evidence, terminal-trade, terminal-combat]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
@@ -35,20 +39,32 @@ jobs:
         with:
           go-version: '1.23.x'
           cache-dependency-path: yankeetrader/go.sum
-      - name: Check formatting
-        run: test -z "$(gofmt -l cmd internal)"
-      - name: Run race-enabled tests and vet
+      - name: Check formatting, race-enabled tests and vet
+        if: matrix.suite == 'go'
         run: |
+          set -x
+          test -z "$(gofmt -l cmd internal)"
           go test -race -timeout 20m -count=1 ./...
           go vet ./...
       - name: Exercise season administration CLI
+        if: matrix.suite == 'go'
         run: |
+          set -x
           python3 scripts/smoke_season_admin.py
           python3 scripts/smoke_port_generation.py
           python3 scripts/smoke_warp_generation.py
           python3 scripts/smoke_qb_profile.py
-      - name: Verify preserved research evidence
+      - name: Build and verify release packages
+        if: matrix.suite == 'go'
         run: |
+          set -x
+          python3 -m unittest discover -s scripts -p test_build_release.py
+          python3 scripts/build_release.py --version 0.0.0-ci --out "$RUNNER_TEMP/yt-packages"
+          python3 scripts/verify_release_packages.py "$RUNNER_TEMP/yt-packages"
+      - name: Verify game evidence
+        if: matrix.suite == 'game-evidence'
+        run: |
+          set -x
           python3 scripts/verify_startup_evidence.py
           python3 scripts/verify_port_screens.py
           python3 scripts/verify_planet_screens.py
@@ -93,6 +109,10 @@ jobs:
           python3 scripts/test_spy_triggers_verifier.py
           python3 scripts/verify_spy_intelligence.py
           python3 scripts/test_spy_intelligence_verifier.py
+      - name: Verify runtime and archive evidence
+        if: matrix.suite == 'runtime-evidence'
+        run: |
+          set -x
           python3 scripts/verify_rng_clock.py
           python3 scripts/test_verify_rng_clock.py
           python3 scripts/verify_single_add_entries.py
@@ -223,8 +243,10 @@ jobs:
           python3 scripts/verify_team_evidence.py
           python3 scripts/verify_ownership_evidence.py
           python3 scripts/verify_archive.py
-      - name: Build and exercise real terminal sessions
+      - name: Exercise navigation, communications and trade
+        if: matrix.suite == 'terminal-trade'
         run: |
+          set -x
           go build -o bin/yt ./cmd/yt
           python3 scripts/smoke_startup.py
           python3 scripts/smoke_prompt_clock.py
@@ -252,6 +274,11 @@ jobs:
           python3 scripts/smoke_overcrowding.py
           python3 scripts/smoke_reports.py
           python3 scripts/smoke_trade_reports.py
+      - name: Exercise ownership, combat and equipment
+        if: matrix.suite == 'terminal-combat'
+        run: |
+          set -x
+          go build -o bin/yt ./cmd/yt
           python3 scripts/smoke.py
           python3 scripts/smoke_port_sale_notices.py
           python3 scripts/smoke_ownership.py
@@ -285,14 +312,22 @@ jobs:
           python3 scripts/smoke_genesis.py
           python3 scripts/smoke_cloak_equipment.py
           python3 scripts/smoke_planet_missiles.py
-      - name: Build and verify release packages
-        run: |
-          python3 -m unittest discover -s scripts -p test_build_release.py
-          python3 scripts/build_release.py --version 0.0.0-ci --out "$RUNNER_TEMP/yt-packages"
-          python3 scripts/verify_release_packages.py "$RUNNER_TEMP/yt-packages"
 
-  maintenance-evidence:
-    name: DOS maintenance evidence
+  validate:
+    name: Go tests, evidence and terminal smoke
+    needs: validate-suites
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all suites to pass
+        run: test "${{ needs.validate-suites.result }}" = success
+
+  maintenance-evidence-suites:
+    name: maintenance-evidence / ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [clocks, departure, stock, survivors]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
@@ -316,8 +351,10 @@ jobs:
         with:
           go-version: '1.23.x'
           cache-dependency-path: yankeetrader/go.sum
-      - name: Verify DOS maintenance evidence
+      - name: Verify clocks, placement and gateway
+        if: matrix.suite == 'clocks'
         run: |
+          set -x
           python3 scripts/verify_maintenance_runtime_streams.py
           python3 scripts/test_verify_maintenance_runtime_streams.py
           python3 scripts/verify_initial_maintenance.py
@@ -364,6 +401,10 @@ jobs:
           python3 scripts/test_replay_maintenance_gateway_mercenary.py
           python3 scripts/test_replay_maintenance_gateway_aux.py
           python3 scripts/test_replay_maintenance_gateway_records.py
+      - name: Verify departure and conversion
+        if: matrix.suite == 'departure'
+        run: |
+          set -x
           python3 scripts/replay_maintenance_departure_records.py
           python3 scripts/test_replay_maintenance_departure_ports.py
           python3 scripts/test_replay_maintenance_departure_planets.py
@@ -383,6 +424,10 @@ jobs:
           python3 scripts/test_replay_maintenance_stock_mercenary.py
           python3 scripts/test_replay_maintenance_stock_aux.py
           python3 scripts/test_replay_maintenance_stock_records.py
+      - name: Verify stock, hiring and defenders
+        if: matrix.suite == 'stock'
+        run: |
+          set -x
           python3 scripts/replay_maintenance_friendly_stock_records.py
           python3 scripts/test_replay_maintenance_friendly_stock_records.py
           python3 scripts/test_replay_maintenance_friendly_stock_mercenary.py
@@ -413,6 +458,10 @@ jobs:
           python3 scripts/test_replay_maintenance_departed_stock_records.py
           python3 scripts/test_replay_maintenance_departed_stock_mercenary.py
           python3 scripts/test_replay_maintenance_departed_stock_aux.py
+      - name: Verify evolved, survivor and active worlds
+        if: matrix.suite == 'survivors'
+        run: |
+          set -x
           python3 scripts/verify_maintenance_gateway_hazards.py
           python3 scripts/test_verify_maintenance_gateway_hazards.py
           python3 scripts/verify_maintenance_survivor_chains.py
@@ -457,8 +506,22 @@ jobs:
           python3 scripts/verify_plague_civil_war.py
           python3 scripts/test_plague_civil_war_verifier.py
 
-  replay-fixtures:
-    name: Go replay fixtures and CLI
+  maintenance-evidence:
+    name: DOS maintenance evidence
+    needs: maintenance-evidence-suites
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all suites to pass
+        run: test "${{ needs.maintenance-evidence-suites.result }}" = success
+
+  # Each paired test suite invokes the exporter CLI with --check in setUpClass.
+  replay-fixtures-suites:
+    name: replay-fixtures / ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ports, occupied, stock, gateway, initial]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
@@ -482,80 +545,75 @@ jobs:
         with:
           go-version: '1.23.x'
           cache-dependency-path: yankeetrader/go.sum
-      - name: Verify Go replay fixtures and CLI
+      - name: Verify ports and gateway phases
+        if: matrix.suite == 'ports'
         run: |
-          python3 scripts/export_clean_port_fixture.py --check
+          set -x
           python3 scripts/test_export_clean_port_fixture.py
-          python3 scripts/export_evolved_port_fixture.py --check
           python3 scripts/test_export_evolved_port_fixture.py
           python3 scripts/test_export_survivor_port_fixture.py
           python3 scripts/test_export_gateway_planet_fixture.py
           python3 scripts/test_export_gateway_mobile_fixture.py
-          python3 scripts/export_evolved_planet_fixture.py --check
           python3 scripts/test_export_evolved_planet_fixture.py
-          python3 scripts/export_evolved_occupied_planet_fixture.py --check
+      - name: Verify evolved and occupied encounters
+        if: matrix.suite == 'occupied'
+        run: |
+          set -x
           python3 scripts/test_export_evolved_occupied_planet_fixture.py
-          python3 scripts/export_evolved_occupied_mobile_fixture.py --check
           python3 scripts/test_export_evolved_occupied_mobile_fixture.py
-          python3 scripts/export_evolved_occupied_tail_fixture.py --check
           python3 scripts/test_export_evolved_occupied_tail_fixture.py
-          python3 scripts/export_evolved_occupied_chain_fixture.py --check
           python3 scripts/test_export_evolved_occupied_chain_fixture.py
-          python3 scripts/export_occupied_planet_fixture.py --check
           python3 scripts/test_export_occupied_planet_fixture.py
-          python3 scripts/export_foreign_defense_fixture.py --check
           python3 scripts/test_export_foreign_defense_fixture.py
-          python3 scripts/export_neutral_ground_fixture.py --check
+      - name: Verify routing, reports and stock
+        if: matrix.suite == 'stock'
+        run: |
+          set -x
           python3 scripts/test_export_neutral_ground_fixture.py
-          python3 scripts/export_occupied_routing_fixture.py --check
           python3 scripts/test_export_occupied_routing_fixture.py
-          python3 scripts/export_occupied_report_fixture.py --check
           python3 scripts/test_export_occupied_report_fixture.py
-          python3 scripts/export_occupied_records_fixture.py --check
           python3 scripts/test_export_occupied_records_fixture.py
-          python3 scripts/export_friendly_stock_fixture.py --check
           python3 scripts/test_export_friendly_stock_fixture.py
-          python3 scripts/export_departed_stock_fixture.py --check
           python3 scripts/test_export_departed_stock_fixture.py
-          python3 scripts/export_neutral_owner_stock_fixture.py --check
+      - name: Verify neutral, defender and gateway stock
+        if: matrix.suite == 'gateway'
+        run: |
+          set -x
           python3 scripts/test_export_neutral_owner_stock_fixture.py
-          python3 scripts/export_defender_stock_fixture.py --check
           python3 scripts/test_export_defender_stock_fixture.py
-          python3 scripts/export_gateway_victory_fixture.py --check
           python3 scripts/test_export_gateway_victory_fixture.py
-          python3 scripts/export_clear_gateway_stock_fixture.py --check
           python3 scripts/test_export_clear_gateway_stock_fixture.py
-          python3 scripts/export_evolved_continuation_fixture.py --check
+      - name: Verify continuation, initial worlds and replay CLI
+        if: matrix.suite == 'initial'
+        run: |
+          set -x
           python3 scripts/test_export_evolved_continuation_fixture.py
-          python3 scripts/export_evolved_tail_fixture.py --check
           python3 scripts/test_export_evolved_tail_fixture.py
-          python3 scripts/export_convergence_day_one_fixture.py --check
           python3 scripts/test_export_convergence_day_one_fixture.py
-          python3 scripts/export_evolved_aux_fixture.py --check
           python3 scripts/test_export_evolved_aux_fixture.py
-          python3 scripts/export_inactive_rank_fixture.py --check
           python3 scripts/test_export_inactive_rank_fixture.py
-          python3 scripts/export_wanderer_birth_fixture.py --check
           python3 scripts/test_export_wanderer_birth_fixture.py
-          python3 scripts/export_xannoron_birth_fixture.py --check
           python3 scripts/test_export_xannoron_birth_fixture.py
-          python3 scripts/export_mobile_groups_fixture.py --check
           python3 scripts/test_export_mobile_groups_fixture.py
-          python3 scripts/export_mercenary_base_fixture.py --check
           python3 scripts/test_export_mercenary_base_fixture.py
-          python3 scripts/export_npc_tail_fixture.py --check
           python3 scripts/test_export_npc_tail_fixture.py
-          python3 scripts/export_initial_aux_fixture.py --check
           python3 scripts/test_export_initial_aux_fixture.py
-          python3 scripts/export_wanderer_assault_fixture.py --check
           python3 scripts/test_export_wanderer_assault_fixture.py
-          python3 scripts/export_late_clock_fixture.py --check
           python3 scripts/test_export_late_clock_fixture.py
           python3 scripts/test_export_replay_cli_recipes.py
           python3 scripts/test_chain_cli_recipes.py
           python3 scripts/test_occupied_cli_recipes.py
           python3 scripts/test_evolved_chain_cli_recipes.py
           python3 scripts/smoke_replay_cli.py
+
+  replay-fixtures:
+    name: Go replay fixtures and CLI
+    needs: replay-fixtures-suites
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all suites to pass
+        run: test "${{ needs.replay-fixtures-suites.result }}" = success
 
   gateway-chains:
     name: Gateway chain evidence and research CLI

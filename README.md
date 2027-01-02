@@ -2,9 +2,10 @@
 
 Version **0.2.0**, with the original game by Alan Davenport, based on Yankee Trader Version 3.6. A reconstruction for local play and BBS doors, built with Go/GoDoors. The first playable milestone supports persistent players, sector navigation, cloak-aware adjacent-sector sensors, directed path finding and confirmed autopilot, cargo trading, Earth equipment purchases, automatic saves, and planet creation, production, transfers and banking, plus port buyouts, personal treasury collection, teams/shared planets, and daily port/planet production and turn maintenance. The original DOS distribution and research evidence are untouched. The app name, semantic version, original creator and version, and repository link come from [`internal/version`](internal/version/version.go); run `./bin/yt -version` to display the release identity.
 
-CI runs DOS maintenance evidence and Go replay fixture checks in parallel
-with the Go tests, remaining evidence, terminal and packaging job. Each
-of these three jobs has a 120-minute limit. All checks remain required.
+[CI](.github/workflows/ci.yml) splits validation, DOS maintenance evidence
+and Go replay checks into 14 parallel suites. Each original check
+requires all its suites to pass. See [Build and validate](#build-and-validate)
+for fixture verification and timing details.
 
 ## Start here
 
@@ -880,6 +881,20 @@ Updates serialize through the lock, validate the complete world, write and sync 
 If a save error occurs, stop and inspect the filesystem before retrying a purchase: an error syncing the directory after replacement can mean the new state is visible even though durability was not confirmed.
 
 ## Build and validate
+
+CI runs five validation suites, four DOS maintenance suites and five
+replay suites. Each has an isolated checkout and a 120-minute limit.
+A failed suite leaves its siblings running so their results are available.
+Windows, gateway chains and both campaigns remain separate jobs.
+
+The 32 paired replay tests run the exporter’s `--check` CLI during class
+setup and reuse the verified baseline in that process. Corruption and
+provenance tests still perform their own instrumented builds. For example,
+run `python3 scripts/test_export_clear_gateway_stock_fixture.py` to check
+the retained fixture and exercise its negative controls. No generated
+fixture passes between runners. To compare runs, use the interval from
+the first job start to the last completion for elapsed time and sum all
+job durations for runner usage. The logs show commands with timestamps.
 
 Wanderer-aware maintenance fixtures isolate unrelated production and
 random encounters while retaining their resource, replay and durability checks.
