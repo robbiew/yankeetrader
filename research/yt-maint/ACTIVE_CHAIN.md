@@ -3169,7 +3169,7 @@ Check each search and combat service against normalized DOS work
 before relying on cumulative positions. Across 57 retained starts
 the 18,867 mobile positions and 399 later positions agree exactly.
 All seven later calls remain on tick 37. A rollover during hiring or
-lottery, live strike timing and other launch rates need new controls.
+lottery and other launch rates need new controls.
 These results leave playable maintenance and save formats unchanged.
 
 ### Casualty formatting and Mercenary movement
@@ -3200,9 +3200,7 @@ foreground cost and cursor offset for these 301 services, preserves
 the DOS call identities and transfer sizes, then compares each rebuilt
 row to the retained normalized program. All 57 end-to-end controls
 still match at 19,266 helper positions and 342 output hashes. Fixed
-entry and string costs remain specific to these paths. Hiring,
-desertion, idle scans between movements and the lottery still depend
-on measured work. Other forces, layouts and clock crossings remain open.
+entry and string costs remain specific to these paths. The lottery still depends on measured work. Other forces, layouts and clock crossings remain open.
 
 **Live strikes.** Two November 6 day-310 reruns use the original
 `hunt2321` and `hunt2559` inputs. Group 20 reaches player 3 after
@@ -3218,6 +3216,60 @@ The day-309 target remains dead. No save or playable change.
 python3 scripts/verify_award_format.py --frida-module "$FRIDA_MODULE"
 go test -count=1 ./internal/qbmaint -run 'TestAward|TestActiveFollow|TestPursuitRollover'
 ```
+
+### Award scans and live strike timing
+
+For the November day-309 award, clear all foreground costs and cursor
+offsets in services 22657 through 38050 before scheduling. Keep the
+function, width and stack of each DOS call. Compare every regenerated
+row with the original normalized program on all 57 starts.
+
+| Stage | Services | Work checked |
+| --- | ---: | --- |
+| Base search | 2,872 | 1,434 sector probes, reread and write |
+| Hire | 215 | One fighter at 1139, report and EOF search |
+| Desertion | 6,000 | Ascending pass with eager draws for occupied sectors |
+| Idle | 6,006 | Descending pass and three activation writes with seeks |
+| Movement | 301 | The three routes above |
+
+The ascending passes use the physical record width, carry on increment
+and comparison with record 3051. The reverse pass normalizes an extra
+bit at powers of two and reads the mutable garrisons. The hire and
+desertion draws share the normalized product and rounding paths with
+candidate selection, scaled by 2999 and 100 respectively. Fixed block
+counts cover the observed cold entries, tax of 10 on 100, 69-byte
+announcement before CRLF and final 128-byte text block. These controls
+exercise the check for desertion without a defection. They do not
+qualify other balances, report sizes or a patrol holding position.
+
+On November 6 at 00:00:02, 2,000,000 cycles/ms and a 60-byte mount,
+both hunts share a measured final report write at cycle 112474843.
+From there the test traverses the warp graph, advances the event queue,
+charges 50 player draws per hop, then follows losses for 500 attackers
+against 18 defenders. The roll comparison includes the high-word tie
+path at half scale. Entry, settlement and mail overhead are bounded
+dispatch counts for this layout.
+
+| World | Hops | First fighter draw | Draws | First mail call | Samples | Services |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hunt2321 | 1 | 112530007 | 33 | 112566179 | 68 | 8 |
+| hunt2559 | 12 | 113249333 | 42 | 113294461 | 86 | 52 |
+
+The observer checks clean DOS output against all six retained files,
+then compares files and logs with both instrumented runs. The service
+trace must agree with the instruction hook removed. Samples record PC,
+cycle and RNG state at the loop test, draw and settlement. Use the pinned
+DOSBox Staging host, Frida module and a fresh output path.
+
+```sh
+python3 scripts/recover_live_strike.py --frida-module "$FRIDA_MODULE" "$scratch/live_strike.json"
+cmp "$scratch/live_strike.json" internal/qbmaint/testdata/live_strike.json
+go test -count=1 ./internal/qbmaint -run 'TestAward|TestActiveFollow|TestPursuitRollover'
+```
+
+These checks establish exact positions relative to the shared write.
+Predicting it from launch, timing subsequent mail processing and
+crossing a tick in the lottery remain open.
 
 ### Radio timing holdouts
 

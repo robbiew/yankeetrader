@@ -61,6 +61,17 @@ func TestPursuitRolloverDOS(t *testing.T) {
 			t.Fatal(key, "unexpected live leader target")
 		}
 		checkSearchAndCombat(t, day.forecast.award)
+		scan := day.forecast.award.scan
+		native, err := leaderProgram()
+		if err != nil || scan.index != 38051-22657 {
+			t.Fatal(key, scan.index, err)
+		}
+		for j, got := range scan.rows[:scan.index] {
+			if want := native[22657-19946+j]; got != want {
+				t.Fatalf("%s scan %d got %v want %v", key, j+22657, got, want)
+			}
+		}
+
 		if len(day.forecast.award.tailPositions) != 7 {
 			t.Fatal(key, "incomplete hiring and lottery")
 		}
@@ -198,5 +209,24 @@ func TestAwardLeaderBounds(t *testing.T) {
 	a := awardExecution{}
 	if a.nextTail(make([]ContinuationClock, 7), 0) == nil || a.search(1, 1, 1, 2, 1, 1) == nil || a.combat(8, 1, 1, 1) == nil {
 		t.Fatal("accepted incomplete award")
+	}
+}
+
+func TestAwardScanGuards(t *testing.T) {
+	a := awardExecution{}
+	if a.baseScan(100, nil) == nil {
+		t.Fatal("accepted short path")
+	}
+	a.path = make([]awardService, 22657-19949+scanCount+1)
+	if a.baseScan(99, nil) == nil {
+		t.Fatal("accepted different tax path")
+	}
+	row := awardService{63, 137, 37652, 100, 0}
+	for _, bad := range []awardService{{64, 137, 37652, 100, 0}, {63, 128, 37652, 100, 0}, {63, 137, 37644, 100, 0}, {63, 137, 37652, 100, 100}} {
+		s := awardScan{rows: []awardService{row}}
+		s.emit(bad)
+		if !s.invalid || s.index != 0 || s.rows[0] != row {
+			t.Fatal("accepted changed service", bad)
+		}
 	}
 }

@@ -124,6 +124,7 @@ func awardPath(extra int) ([]awardService, error) {
 const awardRate int64 = 2_000_000
 
 type awardExecution struct {
+	scan                            awardScan
 	tailPositions                   []int64
 	searches                        [19]uint32
 	battles                         [7]uint32
@@ -276,6 +277,9 @@ func (a *awardExecution) nextTail(clocks []ContinuationClock, i int) error {
 	if len(clocks) != len(callers) || i != len(a.tailPositions) || i >= len(clocks) || len(a.path) == 0 || i == 0 && !a.complete() {
 		return fmt.Errorf("incomplete award tail")
 	}
+	if i <= 4 && (a.scan.invalid || a.scan.index == 0 || i < 4 && a.scan.index >= len(a.scan.rows) || i == 4 && a.scan.index != scanCount) {
+		return fmt.Errorf("invalid scan at %d", i)
+	}
 	if i > 0 {
 		a.step()
 	}
@@ -284,6 +288,9 @@ func (a *awardExecution) nextTail(clocks []ContinuationClock, i int) error {
 	}
 	if len(a.path) == 0 || clocks[i].Caller != callers[i] || clocks[i].Family != 1 || a.path[0].family() != 1 {
 		return fmt.Errorf("missing award tail helper %d", i)
+	}
+	if i < 4 && &a.scan.rows[a.scan.index] != &a.path[0] {
+		return fmt.Errorf("scan drift at helper %d", i)
 	}
 	a.tailPositions = append(a.tailPositions, a.at)
 	clocks[i].Timer = (&deletionClock{cycles: a.at}).read()

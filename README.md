@@ -3446,10 +3446,13 @@ moves and lottery. All 19,266 helper positions match DOS, including
 rejects a continuing fight once defender losses reach 512.
 [Casualty formatting and Mercenary movement](research/yt-maint/ACTIVE_CHAIN.md#casualty-formatting-and-mercenary-movement)
 now calculate decimal conversion and all 301 services in three movements,
-including reactivation at sector 426. Fresh day-310 DOS checks confirm
-live leader strikes after one and twelve hops. Setup, economy, hiring,
-idle scans and lottery still use measured work. The live strikes have
-separate RNG and file checks, with cycle timing still open.
+including reactivation at sector 426. The private
+[award scan and live strike tests](research/yt-maint/ACTIVE_CHAIN.md#award-scans-and-live-strike-timing)
+rebuild another 15,093 service costs for the base search, hiring,
+desertion checks and idle patrols. Both day-310 leader strikes match
+DOS at 154 instruction samples and 60 service positions from a shared
+measured report write through the first mail call. Setup, economy,
+lottery and the live entry position still depend on measured work.
 The 56 modified starts remain test-only. Playable maintenance, saves and
 the public replay allowlist are unchanged.
 

@@ -72,6 +72,11 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 	raw := func(r, o int, b [4]byte) { copy(w[(r-1)*RecordSize+o:], b[:]) }
 	put := func(r, o, n int) { raw(r, o, encode(n)) }
 	balance := get(3053, 89)
+	if execution != nil {
+		if err := execution.baseScan(balance, get); err != nil {
+			return fail(err.Error())
+		}
+	}
 	h.tax = hiringTax(balance)
 	put(3053, 89, balance-h.tax)
 	rng := qbrng.New(in.State)
@@ -121,6 +126,11 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 			}
 			r := 52 + n
 			if get(r, 81) == 0 {
+				if execution != nil {
+					if err := execution.scan.hire(rng.State(), r-51, h.lines[0]); err != nil {
+						return fail(err.Error())
+					}
+				}
 				put(r, 81, size)
 				put(r, 85, -2)
 				placed = true
@@ -133,6 +143,7 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 	}
 	h.beforeDesertion = rng.State()
 	var warps [3001][6]int
+	firstForce := true
 	for sector := 1; sector <= 3000; sector++ {
 		r := 51 + sector
 		if force := get(r, 81); force > 0 {
@@ -141,6 +152,13 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 				put(r, 85, -2)
 				h.deserted += force
 				h.lines = append(h.lines, fmt.Sprintf("  -  %d fighters in sector %d belonging to %s joined the mercs!", force, sector, slotName(w[(owner-1)*RecordSize:])))
+			}
+		}
+		if execution != nil {
+			force := get(r, 81)
+			execution.scan.desert(sector, force, rng.State(), firstForce)
+			if force > 0 {
+				firstForce = false
 			}
 		}
 		for j := range warps[sector] {
@@ -157,6 +175,9 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 		r := 51 + origin
 		force := get(r, 81)
 		if force <= 0 || get(r, 85) != -2 {
+			if execution != nil {
+				execution.scan.idle(origin, force, get(r, 85), 0, false)
+			}
 			continue
 		}
 		moves++
@@ -164,7 +185,13 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 			return fail("activation limit")
 		}
 		if draw() < .66 && get(r, 93) > 0 {
+			if execution != nil {
+				return fail("unsupported timed hold")
+			}
 			continue
+		}
+		if execution != nil {
+			execution.scan.idle(origin, force, -2, rng.State(), moves == 1)
 		}
 		for _, o := range []int{81, 85} {
 			raw(r, o, [4]byte{0, 0, 0x28, 0})
@@ -247,6 +274,9 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 			}
 			if owner == -2 {
 				force += defenders
+				if execution != nil {
+					return fail("unsupported timed pickup")
+				}
 				for _, o := range []int{81, 85} {
 					raw(r, o, [4]byte{0, 0, 0x80, 0})
 				}

@@ -736,9 +736,12 @@ quartets per run have independent costs, including all 25 final visits.
 derives search and fighter-loop work and schedules all 338 calls
 through the lottery. All 57 runs agree at every position. [Formatting and movement](yt-maint/ACTIVE_CHAIN.md#casualty-formatting-and-mercenary-movement)
 now cover seven casualty counts, 301 movement services and two separate
-live leader controls for arrival RNG and file equality. Next derive
-hiring, desertion and idle scan costs, time the live strikes and
-qualify a lottery crossing a tick. Test
+live leader controls for arrival RNG and file equality.
+[Award scans and strike timing](yt-maint/ACTIVE_CHAIN.md#award-scans-and-live-strike-timing)
+rebuild the 15,093 remaining scan services and match both live fights
+from the measured pre-search write to the first mail call. Next derive
+that write position from launch, vary the hire balance and desertion
+outcome, derive lottery work and qualify a lottery crossing a tick. Test
 other fleet layouts, rates and the October award before extending the
 public fingerprint list.
 Derive the shorter message paths independently of their measured
