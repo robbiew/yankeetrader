@@ -89,7 +89,7 @@ def extract(events, before, after):
                 before={k: SHA(v) for k, v in before.items()}, after=after)
 
 
-def acquire(folder, module):
+def acquire(folder, module, *, controls=cases, project=extract):
     host = shutil.which('dosbox-staging')
     if not host or SHA(Path(host).read_bytes()) != HOST:
         raise ValueError('requires pinned DOSBox Staging')
@@ -101,7 +101,7 @@ def acquire(folder, module):
     with tempfile.TemporaryDirectory() as tmp:
         observer = Path(tmp)/'all.js'
         observer.write_text(js)
-        for key, day, before, expected in cases():
+        for key, day, before, expected in controls():
             args = dict(before=before, date=f'11/{day-304:02d}/2026', clock='00:00:02')
             clean, logs, _ = capture(host, None, 2000000, 60, 'clean', **args)
             if expected is not None and clean != expected:
@@ -109,7 +109,7 @@ def acquire(folder, module):
             after, output, events = capture(host, module, 2000000, 60, 'frida', observer=observer, **args)
             if clean != after or logs != output:
                 raise ValueError(key, 'observer changed DOS output')
-            row = extract(events, before, {k: SHA(v) for k, v in after.items()})
+            row = project(events, before, {k: SHA(v) for k, v in after.items()})
             with (folder/f'{key}.json').open('x') as f:
                 json.dump(row, f)
             print(key, flush=True)

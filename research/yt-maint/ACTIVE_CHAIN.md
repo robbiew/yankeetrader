@@ -2810,12 +2810,12 @@ cases append copies of message D without changing its participants.
 Initial sweeps used 10, 20, 30, 40 and 50 copies. After calibration,
 21 through 27 tested the transition. At 24 copies, call 94 reached DOS
 TIME at cycle 109,849,608, just 1,195 cycles before the first integer
-cycle of tick 37. Call 95 landed after rollover. The estimate still
-returned 1.97 there. The same early estimate occurs at call 94 for
-25, 26 and 27 copies and call 90 for 40 copies. Each of the five misses
-is on a retry. The tests pin the misses independently of the 72 matching
-output hashes and 4,051 matching readings. All 22 new starts remain
-outside the public allowlist. No observed transition is fed into Go.
+cycle of tick 37. Call 95 landed after rollover. The linear estimate
+returned 1.97 there and was also early at call 94 for 25, 26 and 27
+copies and call 90 for 40 copies. All five were retries. The correction
+below brings all 4,056 readings into agreement with DOS and preserves
+the 72 output hashes. All 22 experimental starts remain outside the
+public allowlist.
 
 Reproduce paired clean and instrumented runs with the pinned host.
 Packing checks the canonical JSON digest. Use a new output directory.
@@ -2824,6 +2824,56 @@ Packing checks the canonical JSON digest. Use a new output directory.
 python3 scripts/recover_player_cost.py "$scratch/players" --frida-module "$FRIDA_MODULE"
 python3 scripts/recover_player_cost.py "$scratch/player_cost.json.gz" --pack "$scratch/players"
 go test -count=1 ./internal/qbmaint -run TestDeletionClockDOS
+```
+
+### Pursuit rollover
+
+For the November 5 day-309 award route at 00:00:02, 2,000,000 cycles/ms
+and 60 mount bytes, the last fatal encounter prints a report before
+candidate search resumes. A linear cost misses changes in the remaining
+CPU slice. In particular, the first character lands at cycle 102,234,068
+for 21 through 23 extra copies of D despite different player scan costs.
+
+**Calibration.** Reuse the original launch and twelve extended mail
+traces. Complete the sweep from zero through 50 with 38 more paired
+DOS runs. For each extra retained D the model charges 2,849 + 1,316 +
+2,940 cycles. Subtract the unextended route estimate (102,335,072)
+from the simulated budget after travel. Map that extra work to the first
+one-byte write after the last ship report file close (AH=40h, SP 37598).
+The capture script recursively splits the line at the largest absolute
+entry error until each segment fits within one ordinary character
+(6,054 cycles). This gives 26 anchors from write positions alone.
+Outside the measured interval the original aggregate estimate remains.
+The origin of the earlier plateaus still needs instruction-level study.
+
+**Report and retries.** Advance the text-mode draw deadline from cycle
+102,281,644 at about 63,555 cycles per line. For 41 transitions consume
+the smaller of 5,991 cycles and the remaining slice, then add 63.
+The final transition takes at most 6,169 cycles and ends no later than
+71 cycles past the deadline. From the terminator allow 7,664 cycles
+to the 86-byte message append and 27,879 more for dispatch. Consecutive
+post-report candidate retries use a fitted 22,100 cycles. Other paths
+keep their previous charge. Go selects ticks from elapsed cycles without
+reading a clock schedule or the DOS output.
+
+**Checks.** Six additional DOS pairs change both sender and body at
+23, 24, 25, 26, 27 and 40 copies. They test content independence at
+known workloads and are excluded from the fit. Clean and instrumented
+runs must agree on all six files and four logs. The pinned projection
+keeps input and output hashes, write positions, remaining slices,
+message position and helper samples. From the measured first write,
+the isolated report model matches all 2,451 write positions within
+one cycle. From the input files alone, maximum entry error is 5,686
+cycles and maximum mobile helper error is 78,549 cycles. All 19,266
+helper families and TIMER values and all 342 output hashes agree.
+The closest sample, call 88 at 43 extra copies, was just 1,147 cycles
+before tick 37. The larger position errors elsewhere preclude a general
+accuracy guarantee. Only the unmodified start is publicly admitted.
+
+```sh
+python3 scripts/recover_pursuit_rollover.py "$scratch/rollover" --frida-module "$FRIDA_MODULE"
+python3 scripts/recover_pursuit_rollover.py "$scratch/pursuit_rollover.json.gz" --pack "$scratch/rollover"
+go test -count=1 ./internal/qbmaint -run 'TestDeletionClock|TestPursuitRollover|TestAwardReport'
 ```
 
 ### Radio timing holdouts

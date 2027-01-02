@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"maps"
-	"slices"
 	"testing"
 )
 
@@ -108,9 +107,6 @@ func checkPlayerVariants(t *testing.T, traces map[string]playerTrace, base, awar
 		checkPlayerScan(t, key, traces[key], b, estimatePlayers(w, b["YTRMSG.DAT"], next, deleted))
 		delete(traces, key)
 	}
-	// One-based calls on which the linear estimate is early. Keep these
-	// discrepancies explicit even when the final six files agree.
-	misses := map[int][]int{24: {95}, 25: {94}, 26: {94}, 27: {94}, 40: {90}}
 	for _, count := range []int{10, 20, 21, 22, 23, 24, 25, 26, 27, 30, 40, 50} {
 		key := fmt.Sprintf("mail%d", count)
 		b := maps.Clone(award)
@@ -126,37 +122,28 @@ func checkPlayerVariants(t *testing.T, traces map[string]playerTrace, base, awar
 		trace := traces[key]
 		checkPlayerScan(t, key, trace, b, day.forecast.players)
 		delete(traces, key)
-		if len(day.Files) != 6 || len(day.Seeds) != 338 || len(trace.Samples) != len(day.Seeds) {
-			t.Fatal(key, "incomplete replay")
-		}
-		for name, v := range day.Files {
-			if fmt.Sprintf("%x", sha256.Sum256(v)) != trace.After[name] {
-				t.Errorf("%s changed %s", key, name)
-			}
-		}
-		// A wrong tick far from rollover would be a new failure even at
-		// the same ordinal. Check estimated and observed distance.
-		const rollover = 109_850_803
-		var wrong []int
-		for i, s := range trace.Samples {
-			c := day.Seeds[i].Clock
-			if int64(c.Family) != s[0] {
-				t.Fatal(key, "helper family", i+1)
-			}
-			if c.Timer != portSingleBytes(tickSeconds(s[2])) {
-				if i >= len(day.forecast.positions) || day.forecast.positions[i] < rollover-25_000 ||
-					s[1] < rollover || s[1] > rollover+25_000 ||
-					s[2] != 37 || c.Timer != portSingleBytes(1.97) {
-					t.Fatal(key, "unexpected transition", i+1)
-				}
-				wrong = append(wrong, i+1)
-			}
-		}
-		if !slices.Equal(wrong, misses[count]) {
-			t.Errorf("%s clock differences %v want %v", key, wrong, misses[count])
-		}
+		checkAwardClocks(t, key, day, trace.deletionTrace)
 	}
 	if len(traces) != 0 {
 		t.Fatal("unverified scan controls")
+	}
+}
+
+func checkAwardClocks(t *testing.T, key string, day ActiveDay, trace deletionTrace) {
+	t.Helper()
+	if len(day.Files) != 6 || len(day.Seeds) != 338 || len(trace.Samples) != len(day.Seeds) {
+		t.Fatal(key, "incomplete replay")
+	}
+	for name, v := range day.Files {
+		if fmt.Sprintf("%x", sha256.Sum256(v)) != trace.After[name] {
+			t.Errorf("%s changed %s", key, name)
+		}
+	}
+
+	for i, s := range trace.Samples {
+		c := day.Seeds[i].Clock
+		if int64(c.Family) != s[0] || c.Timer != portSingleBytes(tickSeconds(s[2])) {
+			t.Errorf("%s helper %d: got family %d TIMER %x, DOS family %d tick %d", key, i+1, c.Family, c.Timer, s[0], s[2])
+		}
 	}
 }

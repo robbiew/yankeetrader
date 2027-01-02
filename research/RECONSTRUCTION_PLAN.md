@@ -718,10 +718,13 @@ replaces recorded pursuit transitions on 18 days. Six new fleet, cloak
 and mail variants verify the same model. All 144 output hashes and
 2,068 helper readings agree with DOS. [Player costs and rollover](yt-maint/ACTIVE_CHAIN.md#player-costs-and-rollover)
 now separate 50 player slots and four cleanup intervals per deletion.
-The new mail sweep reproduces all six files in 12 runs but misses one
-tick each in five runs. Next trace why different entry positions converge
-during ship combat and diverge during candidate retries. Resolve the
-five early estimates before widening the replay. Derive hiring and
+[Pursuit rollover](yt-maint/ACTIVE_CHAIN.md#pursuit-rollover) resolves the
+five early readings on the November award route. All 57 cases match
+19,266 helper readings and 342 output hashes, including six changed
+sender/body controls excluded from calibration. Next derive the earlier
+combat paths that determine report entry and replace the fitted retry
+charge with per-candidate costs. Test new work offsets and launch phases
+before extending the public fingerprint list. Derive hiring and
 lottery timing across a tick before extending to other launches or the
 October award.
 Derive the shorter message paths independently of their measured

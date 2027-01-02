@@ -364,6 +364,7 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 	}
 	if timing.forecast {
 		timing.budget = newDeletionClock(before, players, deleted, day)
+		timing.budget.award = profile == activeDeleteAward && day == 309
 	}
 	copy(w[RecordSize:], players)
 
