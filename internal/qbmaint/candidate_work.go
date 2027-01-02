@@ -228,7 +228,9 @@ func (a *awardExecution) beginMobile(exits []byte) error {
 }
 
 func (a *awardExecution) complete() bool {
-	return !a.pending && len(a.path) == 0 && a.candidates == 306 && a.retries == 288 && a.interrupts == 1 && a.travelGroups == 18 && a.travelSteps == 457
+	// Three services of the final retry are consumed. The route and
+	// fighter costs have been generated but its remaining services are pending.
+	return !a.pending && len(a.path) == 18144-3 && a.battles[6] != 0 && a.searches[18] != 0 && a.candidates == 307 && a.retries == 288 && a.interrupts == 1 && a.travelGroups == 19 && a.travelSteps == 482
 }
 
 func (a *awardExecution) runCore(work uint32) {

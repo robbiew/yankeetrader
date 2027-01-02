@@ -24,7 +24,7 @@ func travelCompare(a, b int) int64 {
 // Use only service identities from the template. Each sector has two
 // seek/read pairs. Stop at the next helper or the separate ship encounter.
 func (a *awardExecution) travel(group, force int, steps []int, state uint32) error {
-	if group != a.travelGroups+1 || group > 18 || len(steps) == 0 {
+	if group != a.travelGroups+1 || group > 19 || len(steps) == 0 {
 		return fmt.Errorf("invalid award travel group")
 	}
 	path := a.path

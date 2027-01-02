@@ -391,6 +391,11 @@ func activeDay(before map[string][]byte, day int, profile activeProfile) (Active
 		tail = timing.tail(day, m.Seeds)
 		if timing.budget != nil {
 			row.forecast = timing.budget
+			if a := timing.budget.award; a != nil {
+				if err := a.scheduleTail(tail); err != nil {
+					return row, err
+				}
+			}
 		}
 	}
 	award := ActiveResult{Players: w[RecordSize : 51*RecordSize]}

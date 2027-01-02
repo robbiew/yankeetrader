@@ -37,8 +37,18 @@ func decodeAwardWork(raw []byte) ([]awardService, error) {
 	return rows, nil
 }
 
+//go:embed award_leader.gz
+var leaderData []byte
+
 var awardPrograms = sync.OnceValues(func() ([]awardService, error) {
-	r, err := gzip.NewReader(bytes.NewReader(awardWorkData))
+	return loadServices(awardWorkData, 42146+42446, "28ce89cd0173573231dfabba97a4841c26d693b371fc588acab88a2731ebe0f1")
+})
+var leaderProgram = sync.OnceValues(func() ([]awardService, error) {
+	return loadServices(leaderData, 18144, "3f95810254cb708e220ba26d1a9bb21157519adc90fdcece1cd794174c7f4270")
+})
+
+func loadServices(data []byte, count int, digest string) ([]awardService, error) {
+	r, err := gzip.NewReader(bytes.NewReader(data))
 	if err != nil {
 		return nil, err
 	}
@@ -47,11 +57,11 @@ var awardPrograms = sync.OnceValues(func() ([]awardService, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(raw) != (42146+42446)*12 || fmt.Sprintf("%x", sha256.Sum256(raw)) != "28ce89cd0173573231dfabba97a4841c26d693b371fc588acab88a2731ebe0f1" {
+	if len(raw) != count*12 || fmt.Sprintf("%x", sha256.Sum256(raw)) != digest {
 		return nil, fmt.Errorf("changed award service paths")
 	}
 	return decodeAwardWork(raw)
-})
+}
 
 // Repeat the retained message quartet and the deletion scan pair. The
 // last record exits each loop through a different path. Adjust the base port
@@ -114,6 +124,9 @@ func awardPath(extra int) ([]awardService, error) {
 const awardRate int64 = 2_000_000
 
 type awardExecution struct {
+	tailPositions                   []int64
+	searches                        [19]uint32
+	battles                         [7]uint32
 	queue                           novemberPIC
 	at                              int64
 	path                            []awardService
@@ -192,6 +205,13 @@ func (a *awardExecution) next(family int, caller uint16) (int64, error) {
 			if err := a.beginMobile(exits); err != nil {
 				return 0, err
 			}
+			// The old last helper was only a timestamp boundary. Replace
+			// it with the full retry and a private copy of the remaining work.
+			leader, err := leaderProgram()
+			if err != nil {
+				return 0, err
+			}
+			a.path = append(a.path[:len(a.path)-1], leader...)
 			if err := awardAppends(a.path, a.extra); err != nil {
 				return 0, err
 			}
@@ -245,6 +265,32 @@ func awardAppends(path []awardService, extra int) error {
 	}
 	if appends != 8 {
 		return fmt.Errorf("expected eight award appends, got %d", appends)
+	}
+	return nil
+}
+
+// Schedule from the final retry, including the last travel scan. Only
+// the entry to the last lottery helper is inside the observed interval.
+func (a *awardExecution) scheduleTail(clocks []ContinuationClock) error {
+	callers := [...]uint16{0x4546, 0x48cf, 0x48cf, 0x48cf, 0x53b4, 0x5442, 0x549f}
+	if !a.complete() || len(clocks) != len(callers) {
+		return fmt.Errorf("incomplete award tail")
+	}
+	for i := range clocks {
+		for len(a.path) > 0 && a.path[0].family() == 0 {
+			a.step()
+		}
+		if len(a.path) == 0 || clocks[i].Caller != callers[i] || clocks[i].Family != 1 || a.path[0].family() != 1 {
+			return fmt.Errorf("missing award tail helper %d", i)
+		}
+		a.tailPositions = append(a.tailPositions, a.at)
+		clocks[i].Timer = (&deletionClock{cycles: a.at}).read()
+		if i+1 < len(clocks) {
+			a.step()
+		}
+	}
+	if len(a.path) != 1 || a.interrupts != 1 {
+		return fmt.Errorf("unexpected lottery boundary")
 	}
 	return nil
 }

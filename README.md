@@ -3437,9 +3437,14 @@ the second read directly, including a first read with zero budget at
 The [award heap and travel model](research/yt-maint/ACTIVE_CHAIN.md#award-heap-and-travel)
 matches all 18,867 mobile positions. It calculates the four DOS service
 costs for each of 482 sector visits from the route, force, RNG and
-fleet-specific branches. The first 457 visits feed the forecast. The
-last 25 are verified separately. Setup, economy, route searches and
-combat still use measured work.
+fleet-specific branches. All 482 visits now feed the
+[day-309 award forecast](research/yt-maint/ACTIVE_CHAIN.md#award-search-combat-and-lottery).
+It counts 19 breadth-first searches and seven fighter battles, then
+schedules the final leader’s empty arrival, hiring, three Mercenary
+moves and lottery. All 19,266 helper positions match DOS, including
+399 after pursuit. These tails stay on tick 37. The timing model
+rejects a continuing fight once defender losses reach 512. Report formatting,
+setup, economy and later service paths still use measured work.
 The 56 modified starts remain test-only. Playable maintenance, saves and
 the public replay allowlist are unchanged.
 

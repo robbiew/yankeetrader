@@ -16,8 +16,8 @@ WORK = '28ce89cd0173573231dfabba97a4841c26d693b371fc588acab88a2731ebe0f1'
 CHECKS = '2e94b9a598c6b6b977092668cdcc56d6a3d724ac106b6058a9ed7854cfb520a4'
 
 
-def project(events, prior, count):
-    if len(events) != 42146+6*count:
+def project(events, prior, count, *, through_lottery=False):
+    if len(events) != (61262 if through_lottery else 42146)+6*count:
         raise ValueError('unexpected DOS service count')
     work, positions, samples = bytearray(), bytearray(), []
     for e in events:
@@ -43,7 +43,7 @@ def project(events, prior, count):
             if not 0 < cursor < core or ports != [[cursor, p] for p in (980, 981)*2]:
                 raise ValueError('unexpected external I/O')
         work.extend(struct.pack('<BBHII', ah, size, sp, core, cursor))
-    if samples != prior['samples'][:331]:
+    if samples != prior['samples'][:338 if through_lottery else 331]:
         raise ValueError('changed mobile samples')
     return bytes(work), bytes(positions)
 
