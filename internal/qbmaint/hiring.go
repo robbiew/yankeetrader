@@ -56,7 +56,7 @@ type hiringLedger struct {
 
 // hiringTail owns the unpublished mobile result. A rejected suffix discards
 // the entire day, including any placement attempts already made.
-func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult) (gatewayLedger, int, error) {
+func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution *awardExecution) (gatewayLedger, int, error) {
 	var s gatewayLedger
 	h := new(hiringLedger)
 	s.hiring = h
@@ -81,6 +81,11 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult) (gatewayLe
 	helper := func(family int, caller uint16, bound int) (int, error) {
 		if index >= len(in.Helpers) {
 			return 0, fmt.Errorf("missing helper %x", caller)
+		}
+		if execution != nil {
+			if err := execution.nextTail(in.Helpers, index); err != nil {
+				return 0, err
+			}
 		}
 		c := in.Helpers[index]
 		index++
@@ -172,9 +177,14 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult) (gatewayLe
 			}
 			target = n
 		}
-		route, ok := mercenaryPath(&warps, origin, target)
-		if !ok || len(route) < 2 {
+		route, _, work := fleetPath(&warps, origin, target, execution != nil)
+		if len(route) < 2 {
 			return fail("route")
+		}
+		if execution != nil {
+			if err := execution.move(route, work, force, rng.State()); err != nil {
+				return fail(err.Error())
+			}
 		}
 		for _, sector := range route[1:] {
 			r := 51 + sector
@@ -295,6 +305,16 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult) (gatewayLe
 	}
 	h.beforeLottery = rng.State()
 	if active != nil {
+		if execution != nil {
+			if index != 4 || len(in.Helpers) != 7 {
+				return fail("award helper count")
+			}
+			for i := index; i < len(in.Helpers); i++ {
+				if err := execution.nextTail(in.Helpers, i); err != nil {
+					return fail(err.Error())
+				}
+			}
+		}
 		clocks := in.Helpers[index:]
 		var timers [3][4]byte
 		if len(clocks) > len(timers) {

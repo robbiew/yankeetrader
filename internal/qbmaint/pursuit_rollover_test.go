@@ -196,7 +196,7 @@ func TestAwardLeaderBounds(t *testing.T) {
 		}
 	}
 	a := awardExecution{}
-	if a.scheduleTail(make([]ContinuationClock, 7)) == nil || a.search(1, 1, 1, 2, 1, 1) == nil || a.combat(8, 1, 1, 1) == nil {
+	if a.nextTail(make([]ContinuationClock, 7), 0) == nil || a.search(1, 1, 1, 2, 1, 1) == nil || a.combat(8, 1, 1, 1) == nil {
 		t.Fatal("accepted incomplete award")
 	}
 }

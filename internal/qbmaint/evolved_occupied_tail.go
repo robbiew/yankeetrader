@@ -270,19 +270,37 @@ func replayOccupiedTail(before []byte, in EvolvedTailInputs, survivor bool) ([]b
 }
 
 func mercenaryPath(warps *[3001][6]int, origin, target int) ([]int, bool) {
+	route, _, _ := fleetPath(warps, origin, target, false)
+	return route, route != nil
+}
+
+// Both fleets use the same FIFO search and predecessor walk.
+func fleetPath(warps *[3001][6]int, origin, target int, timed bool) ([]int, int, int64) {
+	var expanded int
+	var searchWork int64
 	var prev [3001]int
 	prev[origin] = -1
 	q := []int{origin}
 	for i := 0; i < len(q) && prev[target] == 0; i++ {
+		expanded++
+		if timed {
+			searchWork += 531 + queueIncrement(i+1)
+		}
 		for _, n := range warps[q[i]] {
+			if timed {
+				searchWork += searchSlot(n, n != 0 && prev[n] == 0, len(q))
+			}
 			if n != 0 && prev[n] == 0 {
 				prev[n] = q[i]
 				q = append(q, n)
 			}
 		}
+		if timed {
+			searchWork += travelCompare(i+2, len(q))
+		}
 	}
 	if prev[target] == 0 {
-		return nil, false
+		return nil, 0, 0
 	}
 	route := []int{target}
 	for route[len(route)-1] != origin {
@@ -291,5 +309,5 @@ func mercenaryPath(warps *[3001][6]int, origin, target int) ([]int, bool) {
 	for i, j := 0, len(route)-1; i < j; i, j = i+1, j-1 {
 		route[i], route[j] = route[j], route[i]
 	}
-	return route, true
+	return route, expanded, searchWork
 }

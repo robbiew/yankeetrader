@@ -455,45 +455,7 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 		putraw(72, 105, residue)
 		stats.Events = append(stats.Events, OccupiedCombatEvent{Kind: "revenge", news: " *** Xannor REVENGE! ***\a"})
 	}
-	expanded := 0
-	var searchWork int64
 	timed := budget != nil && budget.award != nil
-	path := func(origin, target int) ([]int, bool) {
-		expanded = 0
-		searchWork = 0
-		var prev [3001]int
-		prev[origin] = -1
-		q := []int{origin}
-		for i := 0; i < len(q) && prev[target] == 0; i++ {
-			expanded++
-			if timed {
-				searchWork += 531 + queueIncrement(i+1)
-			}
-			for _, n := range warps[q[i]] {
-				if timed {
-					searchWork += searchSlot(n, n != 0 && prev[n] == 0, len(q))
-				}
-				if n != 0 && prev[n] == 0 {
-					prev[n] = q[i]
-					q = append(q, n)
-				}
-			}
-			if timed {
-				searchWork += travelCompare(i+2, len(q))
-			}
-		}
-		if prev[target] == 0 {
-			return nil, false
-		}
-		route := []int{target}
-		for route[len(route)-1] != origin {
-			route = append(route, prev[route[len(route)-1]])
-		}
-		for i, j := 0, len(route)-1; i < j; i, j = i+1, j-1 {
-			route[i], route[j] = route[j], route[i]
-		}
-		return route, true
-	}
 	group20Travel := false
 	for g := 1; g < 20; g++ {
 		strength, origin := stats.Groups[g].Strength, stats.Groups[g].Sector
@@ -579,8 +541,8 @@ func replayScheduledMobile(before []byte, in ContinuationInputs, mode childMode,
 			if remaining*2000 < leader {
 				target = hq
 			}
-			route, ok := path(origin, target)
-			if !ok {
+			route, expanded, searchWork := fleetPath(&warps, origin, target, timed)
+			if route == nil {
 				return fail("unreachable route")
 			}
 			if timed {

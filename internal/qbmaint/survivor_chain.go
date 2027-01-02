@@ -118,7 +118,7 @@ func survivorDay(before map[string][]byte, d EvolvedOccupiedDayInputs, day int, 
 	var candidate int
 	tail := EvolvedTailInputs{State: m.FinalState, Helpers: d.TailHelpers}
 	if mode == hiringChild {
-		ledger, candidate, err = hiringTail(world, tail, nil)
+		ledger, candidate, err = hiringTail(world, tail, nil, nil)
 		if err != nil {
 			return zero, err
 		}
