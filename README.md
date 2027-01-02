@@ -3426,12 +3426,14 @@ the tested launch and do not change playable maintenance or saves.
 
 [Player costs and rollover](research/yt-maint/ACTIVE_CHAIN.md#player-costs-and-rollover)
 now cover 2,000 player intervals across 40 DOS scans, including planet,
-sector and player-reference cleanup. The [day-309 pursuit model](research/yt-maint/ACTIVE_CHAIN.md#pursuit-rollover)
-now accounts for the final combat report and corrects all five early
-readings. Across 57 DOS cases, Go matches all 19,266 helper readings
-and 342 output hashes. Report entry is calibrated to this launch.
-The 56 modified starts remain test-only. Playable maintenance, saves
-and the public replay allowlist are unchanged.
+sector and player-reference cleanup. The [day-309 pursuit replay](research/yt-maint/ACTIVE_CHAIN.md#award-service-work)
+uses measured DOS execution paths to calculate combat-report entry and
+individual retry costs. Across 57 cases, report entry is within one cycle
+and all 19,266 helper readings and 342 output hashes match DOS. Retry
+intervals can differ by up to 1,933 cycles in this sample. The research
+model depends on two captured paths and fixed launch boundaries. The
+56 modified starts remain test-only. Playable maintenance, saves and
+the public replay allowlist are unchanged.
 
 The private [November timing forecast](research/yt-maint/ACTIVE_CHAIN.md#radio-timing-holdouts)
 accepts all 504 read/unread combinations of three to eight template

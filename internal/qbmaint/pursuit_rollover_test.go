@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"maps"
+	"math"
 	"testing"
 )
 
@@ -19,7 +20,8 @@ func TestPursuitRolloverDOS(t *testing.T) {
 	base := readObservations(t, "award_309", "7042b1b78bcc782899f9a141e7e76cb58daf888f54ca5b19c75dfd9ac5d9cc8a")["309"].Before
 	mail := base["YTRMSG.DAT"]
 	delta := func(a, b int64) int64 { return max(a-b, b-a) }
-	var peak, burstDrift int64
+	var peak, burstDrift, retryDrift int64
+	var retries, exact, within int
 	for i := range len(traces) {
 		count := i
 		key := fmt.Sprintf("mail%d", count)
@@ -57,6 +59,19 @@ func TestPursuitRolloverDOS(t *testing.T) {
 		}
 		for i, pos := range day.forecast.positions {
 			peak = max(peak, delta(pos, trace.Samples[i][1]))
+			if i > 0 && day.Seeds[i-1].Clock.Caller == 0x3284 && day.Seeds[i].Clock.Caller == 0x3284 {
+				predicted := pos - day.forecast.positions[i-1]
+				observed := trace.Samples[i][1] - trace.Samples[i-1][1]
+				diff := delta(predicted, observed)
+				retries++
+				if diff == 0 {
+					exact++
+				}
+				if diff <= 1 {
+					within++
+				}
+				retryDrift = max(retryDrift, diff)
+			}
 		}
 		// Replay independently from the DOS burst entry to isolate the cost
 		// of writing the report from error in the preceding player scan.
@@ -73,19 +88,51 @@ func TestPursuitRolloverDOS(t *testing.T) {
 		if delta(burst[42]+7664, trace.Message) > 12 {
 			t.Error(key, "message position")
 		}
-		if delta(day.forecast.reportStart, trace.Burst[0][0]) > 6054 {
-			t.Error(key, "entry error exceeds one character")
+		if delta(day.forecast.reportStart, trace.Burst[0][0]) > 1 {
+			t.Error(key, "entry error exceeds one cycle")
 		}
 		burstDrift = max(burstDrift, delta(day.forecast.reportStart, trace.Burst[0][0]))
 	}
 	t.Log("maximum entry and pursuit drift", burstDrift, peak)
-	if peak > 80_000 {
+	t.Log("retries, exact, within one cycle, maximum error", retries, exact, within, retryDrift)
+	if retries != 57*288 || exact < 8971 || within < 16133 || retryDrift > 1953 {
+		t.Fatal("retry accuracy regression")
+	}
+	if peak > 14_000 {
 		t.Fatal("excessive pursuit drift")
 	}
 }
 
 func TestAwardReportBounds(t *testing.T) {
-	if awardReportStart(102_335_071) != 0 || awardReportStart(102_690_323) != 0 {
-		t.Fatal("extrapolated outside calibrated work range")
+	for _, n := range []int{-1, 51} {
+		if _, err := awardPath(n); err == nil {
+			t.Fatal("extrapolated outside observed work range")
+		}
 	}
+}
+
+// Historical isolated burst check, separate from the work replay.
+
+// Each ordinary character uses up to 5,991 cycles of the current slice
+// plus a 63-cycle return path. The last transfer and message append have
+// different tails. The interval is the existing text-mode scanline clock.
+func awardReportWrites(start int64) [43]int64 {
+	const phase = 102_281_644.0 // measured draw deadline in the pinned launch
+	line := math.Float64frombits(0x3fa0452179570b9e) * 2_000_000
+	deadline := phase + (math.Floor((float64(start)-phase)/line)+1)*line
+	var writes [43]int64
+	writes[0] = start
+	for i, at := range writes[:42] {
+		end := int64(math.Round(deadline))
+		if i == 41 {
+			// Final character before the line terminator.
+			writes[i+1] = min(at+6_169, end+71)
+		} else {
+			writes[i+1] = min(at+5_991, end) + 63
+		}
+		if writes[i+1] >= end {
+			deadline += line
+		}
+	}
+	return writes
 }
