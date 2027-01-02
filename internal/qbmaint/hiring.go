@@ -56,7 +56,7 @@ type hiringLedger struct {
 
 // hiringTail owns the unpublished mobile result. A rejected suffix discards
 // the entire day, including any placement attempts already made.
-func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution *awardExecution) (gatewayLedger, int, error) {
+func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution *awardExecution, singleTick *[4]byte) (gatewayLedger, int, error) {
 	var s gatewayLedger
 	h := new(hiringLedger)
 	s.hiring = h
@@ -84,6 +84,12 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 	draw := func() float32 { s.Draws++; return rng.Float32() }
 	one := func(bound int) int { return int(float32(draw()*float32(bound))) + 1 }
 	helper := func(family int, caller uint16, bound int) (int, error) {
+		if singleTick != nil {
+			if execution != nil || (family != 1 && !(family == 2 && caller == 0x4aa4)) || index >= 64 || len(in.Helpers) != index {
+				return 0, fmt.Errorf("unsupported single-tick helper")
+			}
+			in.Helpers = append(in.Helpers, ContinuationClock{family, caller, *singleTick})
+		}
 		if index >= len(in.Helpers) {
 			return 0, fmt.Errorf("missing helper %x", caller)
 		}
@@ -246,17 +252,18 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 				h.lines = append(h.lines, fmt.Sprintf(" *** Lost a total of %d fighters!", initial-force))
 			}
 			if link > 0 && (owner == 0 || owner == -2) {
-				// The capture line describes a sector garrison. The planet
-				// owner field remains neutral, including its raw zero mantissa.
+				// The garrison changes hands, the planet owner stays intact.
 				planet := 4051 + link
-				if active == nil || (link != 64 && link != 1) || owner != 0 || get(r, 81) != 0 || get(planet, 73) != 0 || force != 1 {
+				base := singleTick != nil && balance == 1000 && sector == 1434 && link == 99 && get(planet, 73) == -2
+				neutral := (link == 64 || link == 1) && get(planet, 73) == 0
+				if active == nil || (!neutral && !base) || owner != 0 || get(r, 81) != 0 || force != 1 {
 					return fail("planet pickup")
 				}
 				pos := (planet - 1) * RecordSize
 				name := strings.TrimRight(string(w[pos:pos+41]), " ")
 				stock := int(portSingleValue(activeRaw(w[pos:], 129)))
-				if stock <= 0 || stock > 250000 {
-					return fail("neutral stock")
+				if stock <= 0 || (!base && stock > 250000) || (base && stock != 4287577) {
+					return fail("planet stock")
 				}
 				h.lines = append(h.lines, fmt.Sprintf("  -  %d Mercenaries captured planet %s!", force, name), fmt.Sprintf("  -  %d Mercenaries taking %d fighters from planet %s!", force, stock, name))
 				h.collected += stock
@@ -353,13 +360,18 @@ func hiringTail(w []byte, in EvolvedTailInputs, active *ActiveResult, execution 
 		for i, c := range clocks {
 			timers[i] = c.Timer
 		}
+		if singleTick != nil {
+			for i := range timers {
+				timers[i] = *singleTick
+			}
+		}
 		stream := activeStream{rng: rng}
 		active.award(w, &stream, timers)
-		if len(clocks) != len(stream.seeds) {
+		if singleTick == nil && len(clocks) != len(stream.seeds) {
 			return fail("lottery clock count")
 		}
 		for i, seed := range stream.seeds {
-			if seed.Clock != clocks[i] {
+			if singleTick == nil && seed.Clock != clocks[i] {
 				return fail("lottery caller")
 			}
 		}
@@ -395,4 +407,8 @@ func mercenaryRounds(force, defenders int, draw func() float32) (int, int) {
 		}
 	}
 	return force, defenders
+}
+
+func controlBalance(day int, balance float64) bool {
+	return day == 309 && (balance == 90 || balance == 200 || balance == 900 || balance == 1000)
 }

@@ -37,6 +37,7 @@ func replayEvolvedPorts(before []byte, s EvolvedPortSchedule, survivor, hiring b
 }
 
 type portProfile struct {
+	hireControl                              bool
 	survivor, hiring, award, titled, partial bool
 	midnight                                 *midnightTiming
 }
@@ -88,7 +89,7 @@ func portEconomy(before []byte, s EvolvedPortSchedule, profile portProfile) ([]b
 		if get(45) != float64(last) || get(101) < 0 || get(101) >= 1 && !(profile.award && get(101) < 1440) {
 			return fail("initial or consecutive source dates/times required")
 		}
-		if (get(89) != 0 && !(profile.hiring && i == 1 && validHiringBalance(day, get(89)))) || (get(97) != 0 && !(profile.titled && ((i == 2 || i == 3) && get(97) == 2 || i == 4 && get(97) == 3))) {
+		if (get(89) != 0 && !(profile.hiring && i == 1 && (validHiringBalance(day, get(89)) || profile.hireControl && controlBalance(day, get(89))))) || (get(97) != 0 && !(profile.titled && ((i == 2 || i == 3) && get(97) == 2 || i == 4 && get(97) == 3))) {
 			return fail("zero treasury/asking-price profile required")
 		}
 		var rates [3][4]byte

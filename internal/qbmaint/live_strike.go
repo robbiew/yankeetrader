@@ -11,9 +11,33 @@ type strikeTiming struct {
 	Samples  [][3]int64 // guest PC, absolute cycle, RNG state before dispatch
 }
 
-// Time only the exposed day-310 hunts, from the common final report
-// write immediately before the route search through the first mail call.
-func liveStrike(world []byte, arrival leaderArrival, seed uint32) (strikeTiming, error) {
+// Replay the November launch and the sector-2322 foreground path before
+// searching for the live target. The supplied work contains no timestamps.
+func strikeLaunch(path []awardService) (*awardExecution, []int64, error) {
+	if len(path) != 22176 {
+		return nil, nil, fmt.Errorf("unexpected strike prefix")
+	}
+	a := startAward(path)
+	positions := make([]int64, 0, len(path))
+	helpers := 0
+	for _, e := range path {
+		if e.Core == 0 || e.Cursor >= e.Core {
+			return nil, nil, fmt.Errorf("invalid strike work")
+		}
+		if e.family() != 0 {
+			helpers++
+		}
+		positions = append(positions, a.at)
+		a.step()
+	}
+	if helpers != 39 {
+		return nil, nil, fmt.Errorf("unexpected strike helper count")
+	}
+	return a, positions, nil
+}
+
+// Continue the same event queue through the first mail call.
+func liveStrike(a *awardExecution, world []byte, arrival leaderArrival, seed uint32) (strikeTiming, error) {
 	var out strikeTiming
 	target := arrival.target
 	if len(world) < 3051*RecordSize || arrival.id != 3 || arrival.current != target || target != 2321 && target != 2559 || seed >= 1<<24 {
@@ -45,8 +69,7 @@ func liveStrike(world []byte, arrival leaderArrival, seed uint32) (strikeTiming,
 	if len(route) < 2 || len(route) > 13 {
 		return out, fmt.Errorf("unexpected leader route")
 	}
-	a := awardExecution{at: 112474843, queue: novemberVideoQueue()}
-	a.queue.enter(awardRate, a.at)
+
 	service := func(ah, size uint8, core int64) {
 		out.Services = append(out.Services, a.at)
 		a.mobileStep(awardService{Function: ah, Size: size, Core: uint32(core)})

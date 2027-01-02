@@ -3449,12 +3449,15 @@ now calculate decimal conversion and all 301 services in three movements,
 including reactivation at sector 426. The private
 [award scan and live strike tests](research/yt-maint/ACTIVE_CHAIN.md#award-scans-and-live-strike-timing)
 rebuild another 15,093 service costs for the base search, hiring,
-desertion checks and idle patrols. Both day-310 leader strikes match
-DOS at 154 instruction samples and 60 service positions from a shared
-measured report write through the first mail call. Setup, economy,
-lottery and the live entry position still depend on measured work.
-The 56 modified starts remain test-only. Playable maintenance, saves and
-the public replay allowlist are unchanged.
+desertion checks and idle patrols. The [launch replay and hiring controls](research/yt-maint/ACTIVE_CHAIN.md#strike-launch-and-hiring-controls)
+predict both day-310 strikes from launch through the first mail call.
+A third hunt supplies measured foreground work. Each strike matches
+22,176 earlier service positions, followed by 154 instruction samples
+and 60 services across both fights. Four alternate balances, four
+garrison strengths and six patrol variations match all six DOS files.
+The alternate hiring paths use one clock tick. Their exact cycle costs,
+mail processing and lottery rollover remain open. These experiments
+leave playable maintenance, saves and public replay admission unchanged.
 
 The private [November timing forecast](research/yt-maint/ACTIVE_CHAIN.md#radio-timing-holdouts)
 accepts all 504 read/unread combinations of three to eight template

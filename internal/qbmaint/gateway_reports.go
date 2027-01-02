@@ -7,6 +7,9 @@ func gatewayReports(before map[string][]byte, world []byte, in AuxInputs, mobile
 	var stats OccupiedReportStats
 	var extra, merc []string
 	human := 0
+	// DOS adds each sector's points to a SINGLE accumulator in ascending
+	// record order. Rounding the combined fighter count once loses that order.
+	var mercScore float32
 	for i, w := range [][]byte{before["YTDATA.DAT"], world} {
 		for r := 52; r <= 3051; r++ {
 			a := (r - 1) * RecordSize
@@ -35,6 +38,9 @@ func gatewayReports(before map[string][]byte, world []byte, in AuxInputs, mobile
 				column = 2
 			}
 			stats.Physical[i][column] += n
+			if i == 1 && owner == -2 {
+				mercScore = float32(mercScore + float32(100*n))
+			}
 		}
 	}
 	events := mobile.Events
@@ -135,7 +141,7 @@ func gatewayReports(before map[string][]byte, world []byte, in AuxInputs, mobile
 	if world[RecordSize+88] != 0 || world[2*RecordSize+88] != 0 {
 		roster = world[RecordSize : 53*RecordSize]
 	}
-	files, _, err := formatChildReports(before, in, stats, extra, merc, roster, mobile.Regeneration)
+	files, _, err := formatChildReports(before, in, stats, extra, merc, roster, mobile.Regeneration, int(mercScore))
 	if err == nil && roster != nil {
 		files["YTRMSG.DAT"] = append(append([]byte{}, before["YTRMSG.DAT"]...), mobile.ShipRadio...)
 		if tail.hiring != nil {
