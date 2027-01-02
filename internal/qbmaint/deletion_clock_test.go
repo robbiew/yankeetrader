@@ -9,6 +9,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"slices"
 	"testing"
 )
 
@@ -18,9 +19,9 @@ type deletionTrace struct {
 	Before, After map[string]string
 }
 
-func deletionTraces(t *testing.T) map[string]deletionTrace {
+func deletionTraces[T any](t *testing.T, name, digest string, count int) map[string]T {
 	t.Helper()
-	f, err := os.Open("testdata/deletion_clock.json.gz")
+	f, err := os.Open("testdata/" + name + ".json.gz")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,18 +32,20 @@ func deletionTraces(t *testing.T) map[string]deletionTrace {
 	}
 	defer z.Close()
 	raw, err := io.ReadAll(z)
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != "40191773ef95638b6025566d05c75f14f478b0596e6ea6e039325dece5893fb6" {
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != digest {
 		t.Fatal("changed DOS timing archive", err)
 	}
-	var traces map[string]deletionTrace
-	if err := json.Unmarshal(raw, &traces); err != nil || len(traces) != 24 {
+	var traces map[string]T
+	if err := json.Unmarshal(raw, &traces); err != nil || len(traces) != count {
 		t.Fatal("incomplete DOS timing archive", err)
 	}
 	return traces
 }
 
 func TestDeletionClockDOS(t *testing.T) {
-	traces := deletionTraces(t)
+	traces := deletionTraces[deletionTrace](t, "deletion_clock", "40191773ef95638b6025566d05c75f14f478b0596e6ea6e039325dece5893fb6", 24)
+	scans := deletionTraces[playerTrace](t, "player_cost", "0b5e39aef5246d25683d39c01fcd6a8654301d07268c0ec90d6be1ae04d0c200", 40)
+	var base, award map[string][]byte
 	check := func(key string, before map[string][]byte, row ActiveDay) {
 		t.Helper()
 		d, ok := traces[key]
@@ -72,7 +75,7 @@ func TestDeletionClockDOS(t *testing.T) {
 			}
 		}
 		delta := func(a, b int64) int64 { return max(a-b, b-a) }
-		startupError := delta(row.forecast.firstPort, d.FirstPort)
+		startupError := delta(row.forecast.players.firstPort(), d.FirstPort)
 		var worst int64
 		for i, v := range d.Samples {
 			seed := row.Seeds[i].Clock
@@ -85,7 +88,7 @@ func TestDeletionClockDOS(t *testing.T) {
 			}
 		}
 		t.Log(key, len(row.forecast.positions), len(d.Samples), startupError, worst)
-		if startupError > 30000 || worst > 500000 {
+		if startupError > 4000 || worst > 500000 {
 			t.Errorf("%s: first port drift %d, pursuit drift %d", key, startupError, worst)
 		}
 	}
@@ -104,6 +107,12 @@ func TestDeletionClockDOS(t *testing.T) {
 		if before == nil {
 			before = data["310"].Before
 		}
+		if name == "award_309" {
+			award = before
+		}
+		if name == "events_jackpot" {
+			base = before
+		}
 		rows, err := ReplayDeletionChain(before)
 		if err != nil {
 			t.Fatal(name, err)
@@ -116,7 +125,14 @@ func TestDeletionClockDOS(t *testing.T) {
 			if name == "award_309" && row.Day == 310 {
 				key = "award_310-310"
 			}
+			scan := scans[key]
+			old := traces[key]
+			if !maps.Equal(scan.After, old.After) || !slices.Equal(scan.Samples, old.Samples) {
+				t.Fatal(key, "new observer disagrees with prior DOS evidence")
+			}
 			check(key, before, row)
+			checkPlayerScan(t, key, scan, before, row.forecast.players)
+			delete(scans, key)
 			before = row.Files
 		}
 		if name != "events_jackpot" {
@@ -150,6 +166,7 @@ func TestDeletionClockDOS(t *testing.T) {
 			check(fmt.Sprintf("fleet-%d", strength), files, row)
 		}
 	}
+	checkPlayerVariants(t, scans, base, award)
 	if len(traces) != 0 {
 		t.Fatal("unchecked observations")
 	}

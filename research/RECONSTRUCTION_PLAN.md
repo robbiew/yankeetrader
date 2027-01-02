@@ -716,10 +716,14 @@ eight new DOS checks.
 [November deletion clock prediction](yt-maint/ACTIVE_CHAIN.md#november-deletion-clock-prediction)
 replaces recorded pursuit transitions on 18 days. Six new fleet, cloak
 and mail variants verify the same model. All 144 output hashes and
-2,068 helper readings agree with DOS. Next isolate individual player
-record costs, vary deletions and ownership independently, and qualify
-calls closer to rollover. Derive hiring and lottery timing across a
-tick before extending to other launches or the October award.
+2,068 helper readings agree with DOS. [Player costs and rollover](yt-maint/ACTIVE_CHAIN.md#player-costs-and-rollover)
+now separate 50 player slots and four cleanup intervals per deletion.
+The new mail sweep reproduces all six files in 12 runs but misses one
+tick each in five runs. Next trace why different entry positions converge
+during ship combat and diverge during candidate retries. Resolve the
+five early estimates before widening the replay. Derive hiring and
+lottery timing across a tick before extending to other launches or the
+October award.
 Derive the shorter message paths independently of their measured
 instruction counts.
 The 64 original paths still use observed dispatch counts and string lengths.

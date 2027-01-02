@@ -3409,6 +3409,13 @@ files and 2,068 helper readings. The six experiments remain test-only.
 October still uses measured transitions. The estimates are specific to
 the tested launch and do not change playable maintenance or saves.
 
+[Player costs and rollover](research/yt-maint/ACTIVE_CHAIN.md#player-costs-and-rollover)
+now cover 2,000 player intervals across 40 DOS scans, including planet,
+sector and player-reference cleanup. Twelve extended mail cases match
+all 72 output hashes. Five of their 4,056 helper readings disagree near
+rollover. These cases remain diagnostic and cannot be selected by
+`ReplayDeletionChain`.
+
 The private [November timing forecast](research/yt-maint/ACTIVE_CHAIN.md#radio-timing-holdouts)
 accepts all 504 read/unread combinations of three to eight template
 messages at 14,750 cycles/ms with a 60-byte mount. Eight additional
